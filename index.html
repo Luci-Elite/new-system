@@ -1,0 +1,1592 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { color-scheme: light; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    text-align: left;
+    color: #131a2e;
+    min-height: 100vh;
+    background: #eef1fb;
+    overflow-x: hidden;
+  }
+  button, input { font-family: inherit; }
+  button { color: inherit; }
+
+  /* ================= background blobs ================= */
+  .bgBlobs { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; animation: drift 14s ease-in-out infinite alternate; }
+  .blob1 { width: 460px; height: 460px; background: #a5b4fc; top: -140px; left: -80px; }
+  .blob2 { width: 420px; height: 420px; background: #67e8f9; bottom: -160px; right: 6%; animation-delay: -5s; }
+  .blob3 { width: 300px; height: 300px; background: #f0abfc; top: 42%; left: 38%; opacity: .35; animation-delay: -9s; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(50px, 36px) scale(1.12); } }
+
+  .pageWrap {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px 18px 20px;
+  }
+
+  /* ================= login shell ================= */
+  .shell {
+    width: 100%; max-width: 1060px;
+    display: grid; grid-template-columns: 1.02fr 1fr;
+    background: #fff;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(49, 46, 129, .22), 0 4px 18px rgba(49, 46, 129, .10);
+    animation: shellIn .7s cubic-bezier(.2,.8,.25,1) both;
+  }
+  @keyframes shellIn { from { opacity: 0; transform: translateY(26px) scale(.985); } to { opacity: 1; transform: none; } }
+
+  /* ================= left animation panel ================= */
+  .brandPanel {
+    position: relative;
+    overflow: hidden;
+    min-height: 640px;
+    background:
+      radial-gradient(1100px 620px at 18% -10%, rgba(124,58,237,.85), transparent 60%),
+      radial-gradient(900px 560px at 95% 105%, rgba(8,145,178,.75), transparent 60%),
+      linear-gradient(155deg, #1e1033 0%, #2e1065 45%, #172554 100%);
+  }
+  #animCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .aurora { position: absolute; border-radius: 50%; filter: blur(46px); pointer-events: none; }
+  .aurora1 { width: 380px; height: 380px; background: rgba(167,139,250,.50); top: -110px; right: -70px; animation: auroraMove 11s ease-in-out infinite alternate; }
+  .aurora2 { width: 320px; height: 320px; background: rgba(34,211,238,.38); bottom: -90px; left: -70px; animation: auroraMove 13s ease-in-out infinite alternate-reverse; }
+  .aurora3 { width: 220px; height: 220px; background: rgba(242,132,250,.30); top: 44%; left: 30%; animation: auroraMove 9s ease-in-out infinite alternate; }
+  @keyframes auroraMove { from { transform: translate(0,0) scale(1); } to { transform: translate(-46px, 42px) scale(1.18); } }
+
+  .orbitScene { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .orbitRing {
+    position: absolute; top: 50%; left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+  }
+  .ringOuter { width: 360px; height: 360px; border: 1.5px dashed rgba(255,255,255,.28); animation: spin 46s linear infinite; }
+  .ringMid   { width: 250px; height: 250px; border: 1.5px solid rgba(103,232,249,.35); animation: spinRev 30s linear infinite; }
+  .ringInner { width: 155px; height: 155px; border: 1px solid rgba(255,255,255,.18); animation: spin 22s linear infinite; }
+  @keyframes spin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+  @keyframes spinRev { from { transform: translate(-50%,-50%) rotate(360deg); } to { transform: translate(-50%,-50%) rotate(0deg); } }
+
+  .sat { position: absolute; border-radius: 50%; }
+  .sat1 { width: 14px; height: 14px; background: #67e8f9; top: -7px; left: 50%; box-shadow: 0 0 18px 4px rgba(103,232,249,.8); }
+  .sat2 { width: 9px;  height: 9px;  background: #f0abfc; bottom: 12%; right: 4%; box-shadow: 0 0 14px 3px rgba(240,171,252,.8); }
+  .sat3 { width: 11px; height: 11px; background: #fff; top: 16%; left: -5px; box-shadow: 0 0 16px 4px rgba(255,255,255,.75); }
+  .sat4 { width: 8px;  height: 8px;  background: #c4b5fd; bottom: -4px; left: 42%; box-shadow: 0 0 12px 3px rgba(196,181,253,.8); }
+
+  .coreOrb {
+    position: absolute; top: 50%; left: 50%;
+    width: 92px; height: 92px; border-radius: 50%;
+    transform: translate(-50%,-50%);
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
+      linear-gradient(135deg, #a78bfa, #7c3aed 45%, #0891b2);
+    box-shadow: 0 0 0 10px rgba(167,139,250,.16), 0 0 60px 14px rgba(124,58,237,.55);
+    animation: corePulse 4.2s ease-in-out infinite;
+  }
+  @keyframes corePulse { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.09); } }
+
+  .floatOrb {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.65), rgba(255,255,255,.06) 62%);
+    border: 1px solid rgba(255,255,255,.30);
+    box-shadow: inset 0 0 18px rgba(255,255,255,.18);
+    animation: floaty 7s ease-in-out infinite;
+  }
+  .fo1 { width: 54px; height: 54px; top: 13%; left: 15%; animation-delay: 0s; }
+  .fo2 { width: 30px; height: 30px; top: 22%; right: 16%; animation-delay: -2s; }
+  .fo3 { width: 72px; height: 72px; bottom: 20%; left: 10%; animation-delay: -4s; }
+  .fo4 { width: 24px; height: 24px; bottom: 30%; right: 12%; animation-delay: -1s; }
+  .fo5 { width: 40px; height: 40px; top: 58%; right: 26%; animation-delay: -5.5s; }
+  .fo6 { width: 18px; height: 18px; top: 34%; left: 30%; animation-delay: -3s; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+  .shoot {
+    position: absolute; width: 130px; height: 2px; border-radius: 99px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), #fff);
+    transform: rotate(-32deg); opacity: 0;
+  }
+  .shoot1 { top: 16%; right: 8%; animation: shootAnim 7s ease-in infinite; }
+  .shoot2 { top: 34%; right: 30%; animation: shootAnim 11s ease-in infinite 3.4s; }
+  @keyframes shootAnim {
+    0%, 72% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+    78% { opacity: 1; }
+    92%, 100% { opacity: 0; transform: rotate(-32deg) translateX(-240px); }
+  }
+
+  /* ================= form panel ================= */
+  .formPanel { padding: 42px 44px 34px; animation: fadeUp .8s .12s cubic-bezier(.2,.8,.25,1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  .formTitle { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; }
+  .formSub { margin: 0 0 24px; color: #5b6478; font-size: 15px; line-height: 1.5; }
+
+  .tabRow {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: #eef1f8; border-radius: 13px; padding: 4px; margin-bottom: 24px;
+  }
+  .tabBtn {
+    border: 0; background: transparent; cursor: pointer;
+    padding: 10px 8px; border-radius: 10px;
+    font-size: 15px; font-weight: 600; color: #5b6478 !important;
+    transition: all .18s ease;
+  }
+  .tabBtn.active { background: #fff; color: #131a2e !important; box-shadow: 0 2px 8px rgba(19,26,46,.12); }
+
+  .fieldWrap { margin-bottom: 16px; }
+  .fieldLabel { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 7px; color: #2a3247; }
+  .inputRow { position: relative; }
+  .inputIcon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; color: #8a93a8; pointer-events: none;
+  }
+  .textInput {
+    width: 100%; padding: 13px 44px 13px 42px;
+    border: 1.5px solid #dfe3ee; border-radius: 12px;
+    font-size: 15px; color: #131a2e; background: #fbfcfe;
+    outline: none; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease, transform .15s ease;
+  }
+  .textInput:hover { border-color: #c6cfe2; }
+  .textInput::placeholder { color: #9aa3b8; }
+  .textInput:focus { border-color: #7c3aed; background: #fff; box-shadow: 0 0 0 4px rgba(124,58,237,.14); transform: translateY(-1px); }
+  .textInput.hasError { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.12); }
+  .eyeBtn {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; cursor: pointer;
+    color: #7c8499 !important; font-size: 12.5px; font-weight: 700;
+    padding: 8px 10px; border-radius: 8px;
+  }
+  .eyeBtn:hover { color: #4c1d95 !important; background: #f1eefe; }
+
+  .fieldError { display: none; margin-top: 6px; font-size: 13px; color: #dc2626; font-weight: 500; }
+  .fieldError.show { display: block; }
+  .capsWarn { display: none; margin-top: 6px; font-size: 13px; color: #b45309; font-weight: 600; }
+  .capsWarn.show { display: block; }
+
+  .strengthWrap { display: none; margin: -4px 0 16px; }
+  .strengthWrap.show { display: block; }
+  .strengthBars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+  .sBar { height: 6px; border-radius: 99px; background: #e5e8f0; transition: background .2s ease; }
+  .sBar.on1 { background: #ef4444; } .sBar.on2 { background: #f59e0b; }
+  .sBar.on3 { background: #84cc16; } .sBar.on4 { background: #16a34a; }
+  .strengthText { font-size: 12.5px; color: #8a93a8; font-weight: 500; }
+
+  .formRow { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 20px; }
+  .rememberLabel { display: flex; align-items: center; gap: 9px; font-size: 14px; color: #3c4459; cursor: pointer; user-select: none; }
+  .rememberLabel input { width: 17px; height: 17px; accent-color: #7c3aed; cursor: pointer; }
+  .linkBtn { border: 0; background: none; padding: 0; cursor: pointer; font-size: 14px; font-weight: 600; color: #7c3aed !important; }
+  .linkBtn:hover { color: #4c1d95 !important; text-decoration: underline; }
+
+  .banner {
+    display: none; border-radius: 12px; padding: 12px 15px; margin-bottom: 18px;
+    font-size: 14px; line-height: 1.5; font-weight: 500;
+  }
+  .banner.show { display: block; }
+  .banner.error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+  .banner.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+
+  .submitBtn {
+    position: relative; overflow: hidden;
+    width: 100%; border: 0; cursor: pointer;
+    padding: 15px 18px; border-radius: 13px;
+    background: linear-gradient(90deg, #7c3aed, #4f46e5, #0891b2);
+    background-size: 180% 100%;
+    color: #fff !important; font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 10px 24px rgba(124,58,237,.32);
+    transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease, background-position .5s ease;
+  }
+  .submitBtn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(124,58,237,.38); background-position: 90% 0; }
+  .submitBtn:active:not(:disabled) { transform: translateY(0); }
+  .submitBtn:disabled { opacity: .65; cursor: wait; }
+  .submitBtn::after {
+    content: ""; position: absolute; top: 0; left: -80%;
+    width: 55%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+    transform: skewX(-20deg);
+    transition: left .55s ease;
+  }
+  .submitBtn:hover:not(:disabled)::after { left: 130%; }
+  .submitBtn > * { position: relative; z-index: 1; }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto;
+    border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff;
+    animation: spinBtn .7s linear infinite; display: none;
+  }
+  .spinner.show { display: block; }
+  @keyframes spinBtn { to { transform: rotate(360deg); } }
+
+  .shake { animation: shake .4s ease; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+
+  .divider { display: flex; align-items: center; gap: 14px; margin: 24px 0 18px; color: #9aa3b8; font-size: 13px; font-weight: 600; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #e5e8f0; }
+
+  .socialRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .socialBtn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 12px 8px; border-radius: 12px; cursor: pointer;
+    background: #fff; border: 1.5px solid #dfe3ee;
+    font-size: 14.5px; font-weight: 600; color: #2a3247 !important;
+    transition: all .15s ease;
+  }
+  .socialBtn:hover { border-color: #b9c2d8; background: #f8faff; transform: translateY(-1px); }
+  .socialBtn svg { width: 19px; height: 19px; flex: 0 0 auto; }
+
+  .demoBox {
+    margin-top: 20px; background: #f5f3ff; border: 1px dashed #c4b5fd;
+    border-radius: 12px; padding: 12px 15px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 13.5px; color: #4c1d95; line-height: 1.45;
+  }
+  .demoBox button {
+    flex: 0 0 auto; border: 0; cursor: pointer; border-radius: 9px;
+    background: #7c3aed; color: #fff !important; font-weight: 700; font-size: 13px; padding: 9px 13px;
+  }
+  .demoBox button:hover { background: #6d28d9; }
+  .demoBox code { font-weight: 700; }
+
+  .finePrint { margin-top: 18px; font-size: 12.5px; line-height: 1.55; color: #9aa3b8; text-align: center; }
+  .pageFooter { position: relative; z-index: 1; margin-top: 16px; font-size: 12.5px; color: #8a93a8; text-align: center; }
+
+  /* ================= dashboard ================= */
+  .dashboardApp { position: relative; z-index: 1; min-height: 100vh; background: #eef1f8; animation: fadeUp .55s ease both; }
+  .dashLayout { display: grid; grid-template-columns: 258px 1fr; min-height: 100vh; }
+
+  .dashSidebar {
+    background: linear-gradient(180deg, #1e1b4b 0%, #2e1065 55%, #172554 100%);
+    color: #fff; padding: 24px 16px 18px;
+    display: flex; flex-direction: column; gap: 8px;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .sideLogo { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 17px; padding: 2px 8px 18px; }
+  .logoMark {
+    width: 36px; height: 36px; border-radius: 11px; flex: 0 0 auto;
+    background: linear-gradient(135deg, #a78bfa, #22d3ee);
+    display: grid; place-items: center;
+    font-size: 17px; color: #fff;
+    box-shadow: 0 8px 20px rgba(34,211,238,.35);
+  }
+  .sideNav { display: flex; flex-direction: column; gap: 5px; }
+  .sideNavBtn {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 12px 13px; border-radius: 12px;
+    border: 0; background: transparent; cursor: pointer;
+    color: rgba(255,255,255,.72) !important;
+    font-size: 14.5px; font-weight: 600; text-align: left;
+    transition: all .15s ease;
+  }
+  .sideNavBtn svg { width: 19px; height: 19px; flex: 0 0 auto; }
+  .sideNavBtn:hover { background: rgba(255,255,255,.08); color: #fff !important; }
+  .sideNavBtn.active { background: linear-gradient(90deg, rgba(124,58,237,.55), rgba(8,145,178,.35)); color: #fff !important; box-shadow: inset 3px 0 0 #67e8f9; }
+  .navBadge {
+    margin-left: auto; background: #f43f5e; color: #fff !important;
+    font-size: 11px; font-weight: 800; border-radius: 99px;
+    padding: 2px 8px; line-height: 1.4;
+  }
+  .sideUserCard {
+    margin-top: auto;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.15);
+    border-radius: 16px; padding: 14px;
+  }
+  .sideUserRow { display: flex; align-items: center; gap: 11px; margin-bottom: 12px; }
+  .avatarCircle {
+    width: 42px; height: 42px; border-radius: 50%; flex: 0 0 auto;
+    background: linear-gradient(135deg, #7c3aed, #0891b2);
+    color: #fff; font-weight: 800; font-size: 15px;
+    display: grid; place-items: center;
+  }
+  .sideUserName { font-size: 14.5px; font-weight: 700; line-height: 1.25; word-break: break-word; }
+  .sideUserEmail { font-size: 12px; color: rgba(255,255,255,.62); word-break: break-all; }
+  .sideLogoutBtn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 10px; border-radius: 11px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10);
+    color: #fff !important; font-size: 14px; font-weight: 700;
+    transition: all .15s ease;
+  }
+  .sideLogoutBtn:hover { background: rgba(244,63,94,.35); border-color: rgba(244,63,94,.6); }
+  .sideLogoutBtn svg { width: 17px; height: 17px; }
+
+  .dashMain { padding: 0 30px 44px; min-width: 0; }
+  .dashTopbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 0 16px;
+    background: rgba(238,241,248,.88); backdrop-filter: blur(10px);
+  }
+  .dashTopbar h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+  .dashTopbar p { margin: 3px 0 0; font-size: 13.5px; color: #8a93a8; font-weight: 500; }
+  .topActions { display: flex; align-items: center; gap: 12px; }
+  .dashSearch { position: relative; }
+  .dashSearch svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: #9aa3b8; pointer-events: none; }
+  .dashSearchInput {
+    width: 230px; padding: 11px 14px 11px 38px; border-radius: 12px;
+    border: 1.5px solid #dfe3ee; background: #fff; font-size: 14px; color: #131a2e; outline: none;
+    transition: all .15s ease;
+  }
+  .dashSearchInput:focus { border-color: #7c3aed; box-shadow: 0 0 0 4px rgba(124,58,237,.13); }
+  .iconBtn {
+    position: relative; width: 42px; height: 42px; border-radius: 12px; flex: 0 0 auto;
+    border: 1.5px solid #dfe3ee; background: #fff; cursor: pointer; color: #3c4459 !important;
+    display: grid; place-items: center; transition: all .15s ease;
+  }
+  .iconBtn:hover { border-color: #c4b5fd; color: #7c3aed !important; }
+  .iconBtn svg { width: 19px; height: 19px; }
+  .bellDot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: #f43f5e; border: 2px solid #fff; }
+  .topAvatar { cursor: pointer; border: 0; padding: 0; }
+
+  .greetTitle { font-size: clamp(23px, 3vw, 31px); font-weight: 800; letter-spacing: -.02em; margin: 10px 0 5px; }
+  .greetSub { color: #5b6478; font-size: 15px; margin: 0 0 22px; }
+
+  .statsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .statCard {
+    background: #fff; border: 1px solid #e4e8f2; border-radius: 18px; padding: 19px;
+    display: flex; align-items: center; gap: 15px;
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .statCard:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(31,38,135,.12); }
+  .statIcon { width: 48px; height: 48px; border-radius: 14px; flex: 0 0 auto; display: grid; place-items: center; }
+  .statIcon svg { width: 22px; height: 22px; }
+  .siViolet { background: #ede9fe; color: #7c3aed; }
+  .siCyan { background: #cffafe; color: #0891b2; }
+  .siGreen { background: #dcfce7; color: #16a34a; }
+  .siAmber { background: #fef3c7; color: #d97706; }
+  .statLabel { font-size: 13px; font-weight: 600; color: #8a93a8; }
+  .statValue { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .statDelta { font-size: 12.5px; font-weight: 700; color: #16a34a; }
+  .statDelta.down { color: #dc2626; }
+
+  .dashGrid2 { display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .dashCard {
+    background: #fff; border: 1px solid #e4e8f2; border-radius: 18px; padding: 21px 22px;
+  }
+  .dashCard h3 { margin: 0; font-size: 16.5px; font-weight: 800; }
+  .dashCard .cardSub { margin: 4px 0 16px; font-size: 13.5px; color: #8a93a8; }
+  .chartSvg { width: 100%; height: auto; display: block; }
+  .chartLine { stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+  .chartPlay .chartLine { animation: drawLine 1.9s ease forwards; }
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+
+  .activityItem { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eff2f8; align-items: flex-start; }
+  .activityItem:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .actAvatar { width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 800; }
+  .actText { font-size: 14px; line-height: 1.45; color: #2a3247; }
+  .actText b { color: #131a2e; }
+  .actTime { font-size: 12px; color: #9aa3b8; margin-top: 2px; }
+
+  .progRow { margin-bottom: 17px; }
+  .progRow:last-child { margin-bottom: 2px; }
+  .progHead { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .progHead .pct { color: #7c3aed; font-weight: 800; }
+  .progTrack { height: 10px; border-radius: 99px; background: #edf0f7; overflow: hidden; }
+  .progFill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #7c3aed, #0891b2); transition: width 1.3s cubic-bezier(.2,.8,.25,1); }
+
+  .teamRow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eff2f8; }
+  .teamRow:last-child { border-bottom: 0; }
+  .onlineWrap { position: relative; flex: 0 0 auto; }
+  .onlineDot { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }
+  .onlineDot.away { background: #f59e0b; }
+  .teamName { font-size: 14.5px; font-weight: 700; }
+  .teamRole { font-size: 12.5px; color: #8a93a8; }
+
+  /* tasks */
+  .taskAddForm { display: flex; gap: 10px; margin-bottom: 18px; }
+  .taskAddInput {
+    flex: 1; padding: 13px 15px; border-radius: 12px; min-width: 0;
+    border: 1.5px solid #dfe3ee; background: #fbfcfe; font-size: 15px; outline: none;
+  }
+  .taskAddInput:focus { border-color: #7c3aed; box-shadow: 0 0 0 4px rgba(124,58,237,.13); background: #fff; }
+  .primaryBtn {
+    border: 0; cursor: pointer; border-radius: 12px; padding: 13px 20px;
+    background: linear-gradient(90deg, #7c3aed, #4f46e5); color: #fff !important;
+    font-size: 15px; font-weight: 700; box-shadow: 0 8px 20px rgba(124,58,237,.28);
+    transition: transform .12s ease;
+  }
+  .primaryBtn:hover { transform: translateY(-1px); }
+  .taskItem {
+    display: flex; align-items: center; gap: 12px;
+    background: #fff; border: 1px solid #e4e8f2; border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 10px;
+  }
+  .taskItem input[type="checkbox"] { width: 19px; height: 19px; accent-color: #7c3aed; cursor: pointer; flex: 0 0 auto; }
+  .taskText { flex: 1; font-size: 15px; font-weight: 500; color: #2a3247; }
+  .taskItem.done .taskText { text-decoration: line-through; color: #9aa3b8; }
+  .taskDelete {
+    border: 0; background: #fef2f2; color: #dc2626 !important; cursor: pointer;
+    width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+    display: grid; place-items: center;
+  }
+  .taskDelete:hover { background: #fee2e2; }
+  .taskDelete svg { width: 16px; height: 16px; }
+  .emptyNote { text-align: center; color: #8a93a8; font-size: 14.5px; padding: 26px 10px; }
+
+  /* empty / placeholder sections */
+  .placeholderCard {
+    background: #fff; border: 2px dashed #cfd6e8; border-radius: 20px;
+    padding: 64px 24px; text-align: center; margin-top: 10px;
+  }
+  .placeholderIcon {
+    width: 78px; height: 78px; margin: 0 auto 18px; border-radius: 24px;
+    background: #ede9fe; color: #7c3aed; display: grid; place-items: center;
+  }
+  .placeholderIcon svg { width: 34px; height: 34px; }
+  .placeholderCard h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+  .placeholderCard p { margin: 0 auto; max-width: 46ch; color: #5b6478; line-height: 1.6; font-size: 15px; }
+
+  /* settings */
+  .settingsGrid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+  .setField { margin-bottom: 16px; }
+  .setField .fieldLabel { margin-bottom: 7px; }
+  .setInput {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 1.5px solid #dfe3ee; background: #fbfcfe; font-size: 15px; outline: none; color: #131a2e;
+  }
+  .setInput:focus { border-color: #7c3aed; box-shadow: 0 0 0 4px rgba(124,58,237,.13); background: #fff; }
+  .setInput:disabled { opacity: .6; }
+  .prefRow { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eff2f8; }
+  .prefRow:last-child { border-bottom: 0; }
+  .prefLabel { font-size: 15px; font-weight: 600; }
+  .prefSub { font-size: 13px; color: #8a93a8; margin-top: 2px; line-height: 1.45; }
+  .switch { position: relative; width: 50px; height: 28px; flex: 0 0 auto; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switchTrack {
+    position: absolute; inset: 0; border-radius: 99px; background: #d4dae8;
+    transition: background .18s ease;
+  }
+  .switchTrack::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 22px; height: 22px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.22); transition: transform .18s ease;
+  }
+  .switch input:checked + .switchTrack { background: #7c3aed; }
+  .switch input:checked + .switchTrack::after { transform: translateX(22px); }
+  .dangerBtn {
+    width: 100%; padding: 13px; border-radius: 12px; cursor: pointer;
+    border: 1.5px solid #fecaca; background: #fff5f5; color: #b91c1c !important;
+    font-size: 15px; font-weight: 700;
+  }
+  .dangerBtn:hover { background: #fee2e2; }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 80px);
+    background: #131a2e; color: #fff; font-size: 14.5px; font-weight: 500;
+    padding: 13px 20px; border-radius: 13px; max-width: min(92vw, 480px);
+    box-shadow: 0 16px 40px rgba(0,0,0,.3); z-index: 60;
+    transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .3s ease;
+    opacity: 0; pointer-events: none; text-align: center; line-height: 1.45;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+  /* ================= responsive ================= */
+  @media (max-width: 1020px) {
+    .dashGrid2, .settingsGrid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; grid-template-rows: 160px auto; }
+    .brandPanel { min-height: 0; }
+    .ringOuter { width: 220px; height: 220px; }
+    .ringMid { width: 150px; height: 150px; }
+    .ringInner { width: 92px; height: 92px; }
+    .coreOrb { width: 56px; height: 56px; }
+    .fo3, .fo5 { display: none; }
+    .formPanel { padding: 26px 24px 24px; }
+    .formTitle { font-size: 24px; }
+
+    .dashLayout { grid-template-columns: 1fr; }
+    .dashSidebar {
+      position: static; height: auto; padding: 14px 14px 12px;
+      min-width: 0; max-width: 100%;
+    }
+    .sideLogo { padding-bottom: 12px; }
+    .sideNav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; min-width: 0; max-width: 100%; scrollbar-width: none; }
+    .sideNav::-webkit-scrollbar { display: none; }
+    .sideNavBtn { width: auto; white-space: nowrap; padding: 10px 13px; }
+    .sideNavBtn.active { box-shadow: inset 0 -3px 0 #67e8f9; }
+    .sideUserCard { margin-top: 10px; }
+    .sideUserRow { margin-bottom: 10px; }
+    .dashMain { padding: 0 16px 36px; }
+    .dashSearchInput { width: 150px; }
+  }
+  @media (max-width: 520px) {
+    .dashTopbar { flex-wrap: wrap; }
+    .dashSearch { order: 3; flex: 1 1 100%; }
+    .dashSearchInput { width: 100%; }
+    .socialRow { grid-template-columns: 1fr; }
+    .demoBox { flex-direction: column; align-items: stretch; text-align: center; }
+    .taskAddForm { flex-direction: column; }
+  }
+  @media (max-width: 420px) {
+    .pageWrap { padding: 14px 10px 14px; }
+  }
+</style>
+
+<!-- ======================= LOGIN VIEW ======================= -->
+<div class="bgBlobs" aria-hidden="true">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="pageWrap" id="pageWrapEl">
+  <main class="shell" id="shellEl">
+
+    <!-- Left: pure animation (no text) -->
+    <section class="brandPanel" id="brandPanelEl" aria-hidden="true">
+      <div class="aurora aurora1"></div>
+      <div class="aurora aurora2"></div>
+      <div class="aurora aurora3"></div>
+      <canvas id="animCanvas"></canvas>
+      <div class="orbitScene">
+        <div class="floatOrb fo1"></div>
+        <div class="floatOrb fo2"></div>
+        <div class="floatOrb fo3"></div>
+        <div class="floatOrb fo4"></div>
+        <div class="floatOrb fo5"></div>
+        <div class="floatOrb fo6"></div>
+        <div class="shoot shoot1"></div>
+        <div class="shoot shoot2"></div>
+        <div class="orbitRing ringOuter"><span class="sat sat1"></span><span class="sat sat2"></span></div>
+        <div class="orbitRing ringMid"><span class="sat sat3"></span></div>
+        <div class="orbitRing ringInner"><span class="sat sat4"></span></div>
+        <div class="coreOrb"></div>
+      </div>
+    </section>
+
+    <!-- Right: auth form -->
+    <section class="formPanel">
+      <div id="loginViewEl">
+        <h2 class="formTitle" id="formTitleEl">Welcome back</h2>
+        <p class="formSub" id="formSubEl">Enter your details to sign in to your account.</p>
+
+        <div class="tabRow" id="tabRowEl" role="tablist">
+          <button type="button" class="tabBtn active" id="loginTabBtn" role="tab">Sign In</button>
+          <button type="button" class="tabBtn" id="signupTabBtn" role="tab">Create Account</button>
+        </div>
+
+        <div class="banner" id="bannerEl" role="alert"></div>
+
+        <form id="authFormEl" novalidate>
+          <div class="fieldWrap" id="nameFieldWrapEl" hidden>
+            <label class="fieldLabel" for="nameInput">Full name</label>
+            <div class="inputRow">
+              <svg class="inputIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input class="textInput" id="nameInput" type="text" placeholder="e.g. Jordan Lee" autocomplete="name">
+            </div>
+            <div class="fieldError" id="nameErrorEl"></div>
+          </div>
+
+          <div class="fieldWrap">
+            <label class="fieldLabel" for="emailInput">Email address</label>
+            <div class="inputRow">
+              <svg class="inputIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              <input class="textInput" id="emailInput" type="email" placeholder="you@example.com" autocomplete="email">
+            </div>
+            <div class="fieldError" id="emailErrorEl"></div>
+          </div>
+
+          <div class="fieldWrap" id="passwordFieldWrapEl">
+            <label class="fieldLabel" for="passwordInput">Password</label>
+            <div class="inputRow">
+              <svg class="inputIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input class="textInput" id="passwordInput" type="password" placeholder="Enter your password" autocomplete="current-password">
+              <button type="button" class="eyeBtn" id="togglePasswordBtn">Show</button>
+            </div>
+            <div class="fieldError" id="passwordErrorEl"></div>
+            <div class="capsWarn" id="capsWarnEl">⚠ Caps Lock is on</div>
+          </div>
+
+          <div class="strengthWrap" id="strengthWrapEl">
+            <div class="strengthBars">
+              <div class="sBar" id="sBar1El"></div>
+              <div class="sBar" id="sBar2El"></div>
+              <div class="sBar" id="sBar3El"></div>
+              <div class="sBar" id="sBar4El"></div>
+            </div>
+            <div class="strengthText" id="strengthTextEl">Use at least 8 characters with a mix of letters and numbers.</div>
+          </div>
+
+          <div class="fieldWrap" id="confirmFieldWrapEl" hidden>
+            <label class="fieldLabel" for="confirmInput">Confirm password</label>
+            <div class="inputRow">
+              <svg class="inputIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input class="textInput" id="confirmInput" type="password" placeholder="Repeat your password" autocomplete="new-password">
+              <button type="button" class="eyeBtn" id="toggleConfirmBtn">Show</button>
+            </div>
+            <div class="fieldError" id="confirmErrorEl"></div>
+          </div>
+
+          <div class="formRow" id="formRowEl">
+            <label class="rememberLabel">
+              <input type="checkbox" id="rememberInput" checked>
+              Remember me
+            </label>
+            <button type="button" class="linkBtn" id="forgotBtn">Forgot password?</button>
+          </div>
+
+          <button type="submit" class="submitBtn" id="submitBtn">
+            <span class="spinner" id="spinnerEl"></span>
+            <span id="submitLabelEl">Sign In</span>
+          </button>
+        </form>
+
+        <div id="socialSectionEl">
+          <div class="divider">or continue with</div>
+          <div class="socialRow">
+            <button type="button" class="socialBtn" data-provider="Google">
+              <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.2-6.9-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.1 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.8-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.8 2.9c1-2.9 3.7-5 6.9-5z"/></svg>
+              Google
+            </button>
+            <button type="button" class="socialBtn" data-provider="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 1.6.4.3.8 1.2 0 .8 1.6 0 1.1-.1.8-1.2-.1-.6-.1-2.2-.1-2.2 0-.5.2-.7.8-.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+              GitHub
+            </button>
+            <button type="button" class="socialBtn" data-provider="Discord">
+              <svg viewBox="0 0 24 24" fill="#5865F2"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a18 18 0 0 1 .4 1.6 15.7 15.7 0 0 0-7.2 0c.1-.6.3-1.1.4-1.6L8.6 3a19.8 19.8 0 0 0-4.9 1.5A20.4 20.4 0 0 0 .2 18.1a19.9 19.9 0 0 0 6 3c.5-.7.9-1.4 1.3-2.1-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1 .4.7.8 1.4 1.3 2.1a19.8 19.8 0 0 0 6-3 20.3 20.3 0 0 0-3.5-13.7zM8 15.3c-1.2 0-2.1-1.1-2.1-2.4S6.8 10.5 8 10.5s2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg>
+              Discord
+            </button>
+          </div>
+
+          <div class="demoBox">
+            <span>Just want a look? Use the demo account:<br><code>demo@nova.app</code> · <code>Demo1234!</code></span>
+            <button type="button" id="demoFillBtn">Fill it in</button>
+          </div>
+        </div>
+
+        <p class="finePrint" id="finePrintEl">Demo only — accounts are saved in this browser’s local storage and are never sent to a server.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="pageFooter">Demo login screen · Sign in, create an account, or reset your password</div>
+</div>
+
+<!-- ======================= DASHBOARD VIEW ======================= -->
+<div class="dashboardApp" id="dashboardAppEl" hidden>
+  <div class="dashLayout">
+
+    <aside class="dashSidebar">
+      <div class="sideLogo">
+        <span class="logoMark">✦</span>
+        <span>Dashboard</span>
+      </div>
+
+      <nav class="sideNav">
+        <button type="button" class="sideNavBtn active" data-section="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button type="button" class="sideNavBtn" data-section="tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          My Tasks
+          <span class="navBadge" id="taskCountBadgeEl">0</span>
+        </button>
+        <button type="button" class="sideNavBtn" data-section="projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Projects
+        </button>
+        <button type="button" class="sideNavBtn" data-section="messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Messages
+          <span class="navBadge">3</span>
+        </button>
+        <button type="button" class="sideNavBtn" data-section="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <div class="sideUserCard">
+        <div class="sideUserRow">
+          <div class="avatarCircle js-user-initials">?</div>
+          <div style="min-width:0;">
+            <div class="sideUserName js-user-name">—</div>
+            <div class="sideUserEmail js-user-email">—</div>
+          </div>
+        </div>
+        <button type="button" class="sideLogoutBtn js-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dashMain">
+      <header class="dashTopbar">
+        <div>
+          <h1 id="dashPageTitleEl">Overview</h1>
+          <p id="dashDateEl">—</p>
+        </div>
+        <div class="topActions">
+          <div class="dashSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="dashSearchInput" id="dashSearchInput" type="text" placeholder="Search tasks…">
+          </div>
+          <button type="button" class="iconBtn" id="bellBtnEl" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bellDot"></span>
+          </button>
+          <button type="button" class="avatarCircle topAvatar js-user-initials" id="topAvatarEl" aria-label="Open settings">?</button>
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section id="section-overview">
+        <h2 class="greetTitle"><span id="greetTimeEl">Hello</span>, <span class="js-user-first">there</span>!</h2>
+        <p class="greetSub">Here’s what’s happening with your work today.</p>
+
+        <div class="statsGrid">
+          <div class="statCard">
+            <div class="statIcon siViolet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+            <div>
+              <div class="statLabel">Total Projects</div>
+              <div class="statValue" data-count="24">0</div>
+              <div class="statDelta">▲ 12% this month</div>
+            </div>
+          </div>
+          <div class="statCard">
+            <div class="statIcon siCyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div>
+              <div class="statLabel">Active Tasks</div>
+              <div class="statValue" data-count="8">0</div>
+              <div class="statDelta">▲ 3 due today</div>
+            </div>
+          </div>
+          <div class="statCard">
+            <div class="statIcon siGreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+            <div>
+              <div class="statLabel">Completed</div>
+              <div class="statValue" data-count="132">0</div>
+              <div class="statDelta">▲ 18% vs last month</div>
+            </div>
+          </div>
+          <div class="statCard">
+            <div class="statIcon siAmber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div>
+              <div class="statLabel">Team Members</div>
+              <div class="statValue" data-count="16">0</div>
+              <div class="statDelta down">▼ 1 on leave</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashGrid2">
+          <div class="dashCard">
+            <h3>Activity Overview</h3>
+            <p class="cardSub">Work completed over the last 12 months</p>
+            <div id="chartWrapEl">
+              <svg class="chartSvg" viewBox="0 0 640 240" role="img" aria-label="Activity chart trending upward">
+                <defs>
+                  <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="chartStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#7c3aed"/>
+                    <stop offset="55%" stop-color="#4f46e5"/>
+                    <stop offset="100%" stop-color="#0891b2"/>
+                  </linearGradient>
+                </defs>
+                <g stroke="#e6eaf3" stroke-width="1" stroke-dasharray="5 6">
+                  <line x1="30" y1="60" x2="610" y2="60"/>
+                  <line x1="30" y1="110" x2="610" y2="110"/>
+                  <line x1="30" y1="160" x2="610" y2="160"/>
+                  <line x1="30" y1="210" x2="610" y2="210"/>
+                </g>
+                <path d="M30 170 C 60 155, 75 148, 90 150 S 130 168, 150 165 S 190 125, 210 120 S 250 140, 270 135 S 310 100, 330 95 S 370 115, 390 110 S 430 80, 450 75 S 490 95, 510 90 S 550 60, 570 55 S 600 65, 610 68 L610 210 L30 210 Z" fill="url(#chartFill)"/>
+                <path class="chartLine" d="M30 170 C 60 155, 75 148, 90 150 S 130 168, 150 165 S 190 125, 210 120 S 250 140, 270 135 S 310 100, 330 95 S 370 115, 390 110 S 430 80, 450 75 S 490 95, 510 90 S 550 60, 570 55 S 600 65, 610 68" fill="none" stroke="url(#chartStroke)" stroke-width="3.5" stroke-linecap="round"/>
+                <g fill="#fff" stroke="#7c3aed" stroke-width="2.5">
+                  <circle cx="30" cy="170" r="4.5"/><circle cx="150" cy="165" r="4.5"/><circle cx="270" cy="135" r="4.5"/><circle cx="390" cy="110" r="4.5"/><circle cx="510" cy="90" r="4.5"/><circle cx="610" cy="68" r="5" fill="#0891b2"/>
+                </g>
+                <g fill="#9aa3b8" font-size="11.5" font-weight="600" text-anchor="middle">
+                  <text x="30" y="232">Jan</text><text x="150" y="232">Mar</text><text x="270" y="232">May</text><text x="390" y="232">Jul</text><text x="510" y="232">Sep</text><text x="605" y="232">Dec</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="dashCard">
+            <h3>Recent Activity</h3>
+            <p class="cardSub">Latest updates from your team</p>
+            <div class="activityItem">
+              <div class="actAvatar" style="background:#7c3aed">AM</div>
+              <div><div class="actText"><b>Ayesha M.</b> finished the landing page design</div><div class="actTime">12 min ago</div></div>
+            </div>
+            <div class="activityItem">
+              <div class="actAvatar" style="background:#0891b2">RK</div>
+              <div><div class="actText"><b>Ruwan K.</b> uploaded 4 new files to <b>Website Redesign</b></div><div class="actTime">1 hour ago</div></div>
+            </div>
+            <div class="activityItem">
+              <div class="actAvatar" style="background:#16a34a">TS</div>
+              <div><div class="actText"><b>Tharindu S.</b> commented on <b>Mobile App</b></div><div class="actTime">3 hours ago</div></div>
+            </div>
+            <div class="activityItem">
+              <div class="actAvatar" style="background:#d97706">NP</div>
+              <div><div class="actText"><b>Nethmi P.</b> created a new task in <b>Sprint 12</b></div><div class="actTime">Yesterday</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashGrid2">
+          <div class="dashCard">
+            <h3>Project Progress</h3>
+            <p class="cardSub">Completion across active projects</p>
+            <div class="progRow">
+              <div class="progHead"><span>Website Redesign</span><span class="pct">82%</span></div>
+              <div class="progTrack"><div class="progFill" data-w="82"></div></div>
+            </div>
+            <div class="progRow">
+              <div class="progHead"><span>Mobile App Launch</span><span class="pct">64%</span></div>
+              <div class="progTrack"><div class="progFill" data-w="64"></div></div>
+            </div>
+            <div class="progRow">
+              <div class="progHead"><span>Brand Identity</span><span class="pct">45%</span></div>
+              <div class="progTrack"><div class="progFill" data-w="45"></div></div>
+            </div>
+          </div>
+
+          <div class="dashCard">
+            <h3>Team</h3>
+            <p class="cardSub">Who’s online right now</p>
+            <div class="teamRow">
+              <div class="onlineWrap"><div class="avatarCircle" style="width:38px;height:38px;font-size:13px;background:#7c3aed">AM</div><span class="onlineDot"></span></div>
+              <div><div class="teamName">Ayesha Manage</div><div class="teamRole">UI Designer</div></div>
+            </div>
+            <div class="teamRow">
+              <div class="onlineWrap"><div class="avatarCircle" style="width:38px;height:38px;font-size:13px;background:#0891b2">RK</div><span class="onlineDot"></span></div>
+              <div><div class="teamName">Ruwan Karunarathne</div><div class="teamRole">Frontend Developer</div></div>
+            </div>
+            <div class="teamRow">
+              <div class="onlineWrap"><div class="avatarCircle" style="width:38px;height:38px;font-size:13px;background:#16a34a">TS</div><span class="onlineDot away"></span></div>
+              <div><div class="teamName">Tharindu Silva</div><div class="teamRole">Backend Developer</div></div>
+            </div>
+            <div class="teamRow">
+              <div class="onlineWrap"><div class="avatarCircle" style="width:38px;height:38px;font-size:13px;background:#d97706">NP</div><span class="onlineDot"></span></div>
+              <div><div class="teamName">Nethmi Perera</div><div class="teamRole">Project Manager</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASKS -->
+      <section id="section-tasks" hidden>
+        <h2 class="greetTitle">My Tasks</h2>
+        <p class="greetSub">Add, complete and remove your tasks. Saved in this browser.</p>
+        <form class="taskAddForm" id="taskFormEl">
+          <input class="taskAddInput" id="newTaskInput" type="text" placeholder="Type a new task and press Enter…" maxlength="120">
+          <button type="submit" class="primaryBtn">Add Task</button>
+        </form>
+        <div id="taskListEl"></div>
+        <p class="emptyNote" id="taskEmptyEl" hidden>No tasks here yet — add your first one above.</p>
+      </section>
+
+      <!-- PROJECTS (next step) -->
+      <section id="section-projects" hidden>
+        <div class="placeholderCard">
+          <div class="placeholderIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+          <h3>Projects</h3>
+          <p>This section comes next — tell me what you want here (project cards, files, deadlines…) and I’ll build it.</p>
+        </div>
+      </section>
+
+      <!-- MESSAGES (next step) -->
+      <section id="section-messages" hidden>
+        <div class="placeholderCard">
+          <div class="placeholderIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h3>Messages</h3>
+          <p>This section comes next — tell me what you want here (chat box, inbox…) and I’ll build it.</p>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="section-settings" hidden>
+        <h2 class="greetTitle">Settings</h2>
+        <p class="greetSub">Manage your profile and preferences.</p>
+        <div class="settingsGrid">
+          <div class="dashCard">
+            <h3>Profile</h3>
+            <p class="cardSub">Your name shows in the sidebar and greeting.</p>
+            <form id="profileFormEl">
+              <div class="setField">
+                <label class="fieldLabel" for="settingsNameInput">Full name</label>
+                <input class="setInput" id="settingsNameInput" type="text" maxlength="60">
+              </div>
+              <div class="setField">
+                <label class="fieldLabel" for="settingsEmailInput">Email address</label>
+                <input class="setInput" id="settingsEmailInput" type="email" disabled>
+              </div>
+              <button type="submit" class="primaryBtn">Save changes</button>
+            </form>
+          </div>
+
+          <div>
+            <div class="dashCard" style="margin-bottom:16px;">
+              <h3>Preferences</h3>
+              <p class="cardSub">Saved automatically on this device.</p>
+              <div class="prefRow">
+                <div>
+                  <div class="prefLabel">Email notifications</div>
+                  <div class="prefSub">Get an email for mentions and updates</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="prefNotifInput" checked><span class="switchTrack"></span></label>
+              </div>
+              <div class="prefRow">
+                <div>
+                  <div class="prefLabel">Weekly summary</div>
+                  <div class="prefSub">A short report every Monday morning</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="prefSummaryInput"><span class="switchTrack"></span></label>
+              </div>
+            </div>
+
+            <div class="dashCard">
+              <h3>Session</h3>
+              <p class="cardSub">Signed in as <b class="js-user-email">—</b></p>
+              <button type="button" class="dangerBtn js-logout">Log out</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toastEl" role="status"></div>
+
+<script>
+  // ================= helpers =================
+  const $ = (id) => document.getElementById(id);
+  const shellEl = $("shellEl"), pageWrapEl = $("pageWrapEl"), dashboardAppEl = $("dashboardAppEl");
+  const formTitleEl = $("formTitleEl"), formSubEl = $("formSubEl"), tabRowEl = $("tabRowEl");
+  const loginTabBtn = $("loginTabBtn"), signupTabBtn = $("signupTabBtn");
+  const bannerEl = $("bannerEl"), authFormEl = $("authFormEl");
+  const nameInput = $("nameInput"), emailInput = $("emailInput");
+  const passwordInput = $("passwordInput"), confirmInput = $("confirmInput");
+  const nameFieldWrapEl = $("nameFieldWrapEl"), passwordFieldWrapEl = $("passwordFieldWrapEl");
+  const confirmFieldWrapEl = $("confirmFieldWrapEl"), strengthWrapEl = $("strengthWrapEl");
+  const formRowEl = $("formRowEl"), socialSectionEl = $("socialSectionEl"), finePrintEl = $("finePrintEl");
+  const submitBtn = $("submitBtn"), submitLabelEl = $("submitLabelEl"), spinnerEl = $("spinnerEl");
+  const capsWarnEl = $("capsWarnEl"), toastEl = $("toastEl"), rememberInput = $("rememberInput");
+
+  let mode = "login";
+  let toastTimer = null;
+  let currentUser = null;
+  let currentSection = "overview";
+
+  const USERS_KEY = "nova_users_v1";
+  const SESSION_KEY = "nova_session_v1";
+  const DEMO = { name: "Demo User", email: "demo@nova.app", password: "Demo1234!" };
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
+  }
+  function showBanner(msg, kind) {
+    bannerEl.textContent = msg;
+    bannerEl.className = "banner show " + kind;
+  }
+  function hideBanner() { bannerEl.className = "banner"; bannerEl.textContent = ""; }
+  function setFieldError(inputEl, errorEl, msg) {
+    errorEl.textContent = msg || "";
+    errorEl.classList.toggle("show", !!msg);
+    inputEl.classList.toggle("hasError", !!msg);
+    return !msg;
+  }
+  function clearFieldError(inputEl, errorEl) { setFieldError(inputEl, errorEl, ""); }
+  const delay = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // ================= storage (local only, demo) =================
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+  async function hashPassword(text) {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nova::" + text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch (e) {
+      let h = 5381;
+      const s = "nova::" + text;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+      return "djb2_" + h.toString(16);
+    }
+  }
+  async function ensureDemoUser() {
+    const users = loadUsers();
+    if (!users.some(u => u.email === DEMO.email)) {
+      users.push({ name: DEMO.name, email: DEMO.email, passHash: await hashPassword(DEMO.password), createdAt: Date.now() });
+      saveUsers(users);
+    }
+  }
+  function findUser(email) {
+    const norm = email.trim().toLowerCase();
+    return loadUsers().find(u => u.email === norm) || null;
+  }
+  function saveSession(user) {
+    const data = JSON.stringify({ email: user.email, name: user.name, at: Date.now() });
+    if (rememberInput.checked) localStorage.setItem(SESSION_KEY, data);
+    else sessionStorage.setItem(SESSION_KEY, data);
+  }
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+  }
+
+  // ================= auth UI =================
+  function setMode(next) {
+    mode = next;
+    hideBanner();
+    clearFieldError(nameInput, $("nameErrorEl"));
+    clearFieldError(emailInput, $("emailErrorEl"));
+    clearFieldError(passwordInput, $("passwordErrorEl"));
+    clearFieldError(confirmInput, $("confirmErrorEl"));
+
+    const isLogin = mode === "login";
+    const isSignup = mode === "signup";
+    const isForgot = mode === "forgot";
+
+    loginTabBtn.classList.toggle("active", isLogin);
+    signupTabBtn.classList.toggle("active", isSignup);
+    tabRowEl.style.display = isForgot ? "none" : "grid";
+
+    nameFieldWrapEl.hidden = !isSignup;
+    confirmFieldWrapEl.hidden = !isSignup;
+    strengthWrapEl.classList.toggle("show", isSignup);
+    passwordFieldWrapEl.hidden = isForgot;
+    formRowEl.hidden = isForgot;
+    $("forgotBtn").hidden = isSignup;
+    socialSectionEl.hidden = isForgot;
+
+    passwordInput.autocomplete = isSignup ? "new-password" : "current-password";
+
+    if (isLogin) {
+      formTitleEl.textContent = "Welcome back";
+      formSubEl.textContent = "Enter your details to sign in to your account.";
+      submitLabelEl.textContent = "Sign In";
+      finePrintEl.textContent = "Demo only — accounts are saved in this browser’s local storage and are never sent to a server.";
+    } else if (isSignup) {
+      formTitleEl.textContent = "Create your account";
+      formSubEl.textContent = "Join in under a minute. No credit card needed.";
+      submitLabelEl.textContent = "Create Account";
+      finePrintEl.textContent = "By creating an account you agree to the Terms & Privacy Policy. Stored locally in this browser (demo).";
+      updateStrength();
+    } else {
+      formTitleEl.textContent = "Reset your password";
+      formSubEl.textContent = "Enter the email you signed up with and we’ll send you a reset link.";
+      submitLabelEl.textContent = "Send Reset Link";
+      finePrintEl.textContent = "For your privacy, we always show the same message — whether or not an account exists.";
+    }
+    setTimeout(() => (isSignup ? nameInput : emailInput).focus(), 60);
+  }
+  loginTabBtn.addEventListener("click", () => setMode("login"));
+  signupTabBtn.addEventListener("click", () => setMode("signup"));
+  $("forgotBtn").addEventListener("click", () => setMode("forgot"));
+
+  function wireToggle(btnId, inputEl) {
+    $(btnId).addEventListener("click", () => {
+      const show = inputEl.type === "password";
+      inputEl.type = show ? "text" : "password";
+      $(btnId).textContent = show ? "Hide" : "Show";
+      inputEl.focus();
+    });
+  }
+  wireToggle("togglePasswordBtn", passwordInput);
+  wireToggle("toggleConfirmBtn", confirmInput);
+
+  passwordInput.addEventListener("keyup", (e) => {
+    const on = e.getModifierState && e.getModifierState("CapsLock");
+    capsWarnEl.classList.toggle("show", !!on);
+  });
+  passwordInput.addEventListener("blur", () => capsWarnEl.classList.remove("show"));
+
+  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
+  function passwordScore(v) {
+    let s = 0;
+    if (v.length >= 8) s++;
+    if (v.length >= 12) s++;
+    if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+    if (/\d/.test(v)) s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    return Math.min(s, 4);
+  }
+  function updateStrength() {
+    const v = passwordInput.value;
+    const score = passwordScore(v);
+    const labels = ["", "Weak — add more characters", "Fair — mix cases, numbers & symbols", "Good — almost there", "Strong password ✓"];
+    for (let i = 1; i <= 4; i++) {
+      $("sBar" + i + "El").className = "sBar" + (i <= score ? " on" + score : "");
+    }
+    $("strengthTextEl").textContent = v ? labels[score] : "Use at least 8 characters with a mix of letters and numbers.";
+    $("strengthTextEl").style.color = score >= 3 ? "#15803d" : score === 2 ? "#b45309" : "";
+  }
+  passwordInput.addEventListener("input", () => {
+    if (mode === "signup") updateStrength();
+    clearFieldError(passwordInput, $("passwordErrorEl"));
+  });
+  confirmInput.addEventListener("input", () => clearFieldError(confirmInput, $("confirmErrorEl")));
+  emailInput.addEventListener("input", () => clearFieldError(emailInput, $("emailErrorEl")));
+  nameInput.addEventListener("input", () => clearFieldError(nameInput, $("nameErrorEl")));
+
+  function validate() {
+    let ok = true;
+    hideBanner();
+    if (mode === "signup" && nameInput.value.trim().length < 2) {
+      setFieldError(nameInput, $("nameErrorEl"), "Please enter your full name."); ok = false;
+    }
+    if (!emailInput.value.trim()) {
+      setFieldError(emailInput, $("emailErrorEl"), "Please enter your email address."); ok = false;
+    } else if (!emailOk(emailInput.value)) {
+      setFieldError(emailInput, $("emailErrorEl"), "That doesn’t look like a valid email address."); ok = false;
+    }
+    if (mode === "login") {
+      if (!passwordInput.value) {
+        setFieldError(passwordInput, $("passwordErrorEl"), "Please enter your password."); ok = false;
+      }
+    } else if (mode === "signup") {
+      const v = passwordInput.value;
+      if (v.length < 8) {
+        setFieldError(passwordInput, $("passwordErrorEl"), "Password must be at least 8 characters."); ok = false;
+      } else if (!/[a-zA-Z]/.test(v) || !/\d/.test(v)) {
+        setFieldError(passwordInput, $("passwordErrorEl"), "Include at least one letter and one number."); ok = false;
+      }
+      if (confirmInput.value !== v) {
+        setFieldError(confirmInput, $("confirmErrorEl"), "Passwords don’t match."); ok = false;
+      }
+    }
+    return ok;
+  }
+
+  function setLoading(on) {
+    submitBtn.disabled = on;
+    spinnerEl.classList.toggle("show", on);
+    if (!on) submitLabelEl.textContent = mode === "forgot" ? "Send Reset Link" : mode === "signup" ? "Create Account" : "Sign In";
+    else submitLabelEl.textContent = mode === "forgot" ? "Sending…" : mode === "signup" ? "Creating account…" : "Signing in…";
+  }
+  function shakeCard() {
+    shellEl.classList.remove("shake");
+    void shellEl.offsetWidth;
+    shellEl.classList.add("shake");
+  }
+
+  authFormEl.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!validate()) { shakeCard(); return; }
+    setLoading(true);
+    try {
+      await delay(750);
+
+      if (mode === "forgot") {
+        setLoading(false);
+        showBanner("If an account exists for " + emailInput.value.trim() + ", a password reset link has been sent to it. (Demo: nothing was actually sent.)", "success");
+        showToast("Reset link sent (demo). Check your inbox.");
+        return;
+      }
+
+      const email = emailInput.value.trim().toLowerCase();
+
+      if (mode === "signup") {
+        if (findUser(email)) {
+          setLoading(false);
+          setFieldError(emailInput, $("emailErrorEl"), "An account with this email already exists. Try signing in.");
+          shakeCard();
+          return;
+        }
+        const user = {
+          name: nameInput.value.trim(),
+          email: email,
+          passHash: await hashPassword(passwordInput.value),
+          createdAt: Date.now()
+        };
+        const users = loadUsers();
+        users.push(user);
+        saveUsers(users);
+        saveSession(user);
+        setLoading(false);
+        showDashboard(user);
+        showToast("Account created — welcome, " + user.name.split(/\s+/)[0] + "!");
+        return;
+      }
+
+      const user = findUser(email);
+      const hash = await hashPassword(passwordInput.value);
+      if (!user || user.passHash !== hash) {
+        setLoading(false);
+        showBanner("Incorrect email or password. Please try again — or use the demo account below.", "error");
+        setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
+        shakeCard();
+        return;
+      }
+      saveSession(user);
+      setLoading(false);
+      showDashboard(user);
+      showToast("Welcome back, " + user.name.split(/\s+/)[0] + "!");
+    } finally {
+      if (submitBtn.disabled) setLoading(false);
+    }
+  });
+
+  $("demoFillBtn").addEventListener("click", () => {
+    setMode("login");
+    emailInput.value = DEMO.email;
+    passwordInput.value = DEMO.password;
+    clearFieldError(emailInput, $("emailErrorEl"));
+    clearFieldError(passwordInput, $("passwordErrorEl"));
+    hideBanner();
+    showToast("Demo details filled in — hit “Sign In” to try it.");
+    passwordInput.focus();
+  });
+
+  document.querySelectorAll(".socialBtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      showToast(btn.dataset.provider + " sign-in is a demo in this screen — use the demo account button below to log in.");
+    });
+  });
+
+  // ================= dashboard =================
+  function initialsOf(name) {
+    return (name || "?").trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+  }
+
+  function paintUser() {
+    if (!currentUser) return;
+    const initials = initialsOf(currentUser.name);
+    const first = currentUser.name.trim().split(/\s+/)[0] || "there";
+    document.querySelectorAll(".js-user-name").forEach(el => el.textContent = currentUser.name);
+    document.querySelectorAll(".js-user-email").forEach(el => el.textContent = currentUser.email);
+    document.querySelectorAll(".js-user-first").forEach(el => el.textContent = first);
+    document.querySelectorAll(".js-user-initials").forEach(el => el.textContent = initials);
+    $("settingsNameInput").value = currentUser.name;
+    $("settingsEmailInput").value = currentUser.email;
+  }
+
+  function animateCounters() {
+    document.querySelectorAll("[data-count]").forEach(el => {
+      const target = parseInt(el.dataset.count, 10) || 0;
+      const dur = 950;
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function playOverviewAnimations() {
+    animateCounters();
+    document.querySelectorAll(".progFill").forEach(bar => { bar.style.width = "0"; });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelectorAll(".progFill").forEach(bar => { bar.style.width = bar.dataset.w + "%"; });
+    }));
+    const chartWrap = $("chartWrapEl");
+    chartWrap.classList.remove("chartPlay");
+    void chartWrap.offsetWidth;
+    chartWrap.classList.add("chartPlay");
+  }
+
+  function showDashboard(user) {
+    currentUser = { name: user.name, email: user.email };
+    pageWrapEl.hidden = true;
+    dashboardAppEl.hidden = false;
+
+    const hour = new Date().getHours();
+    $("greetTimeEl").textContent = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    $("dashDateEl").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+    paintUser();
+    loadPrefs();
+    loadTasks();
+    renderTasks();
+    showSection("overview");
+    playOverviewAnimations();
+    window.scrollTo({ top: 0 });
+  }
+
+  function showLogin() {
+    dashboardAppEl.hidden = true;
+    pageWrapEl.hidden = false;
+    currentUser = null;
+    passwordInput.value = "";
+    confirmInput.value = "";
+    capsWarnEl.classList.remove("show");
+    window.scrollTo({ top: 0 });
+  }
+
+  function doLogout() {
+    clearSession();
+    showLogin();
+    setMode("login");
+    showToast("You’ve been logged out. See you soon!");
+  }
+  document.querySelectorAll(".js-logout").forEach(btn => btn.addEventListener("click", doLogout));
+
+  // ---- sections / nav ----
+  const SECTION_TITLES = { overview: "Overview", tasks: "My Tasks", projects: "Projects", messages: "Messages", settings: "Settings" };
+  function showSection(name) {
+    currentSection = name;
+    ["overview", "tasks", "projects", "messages", "settings"].forEach(s => {
+      $("section-" + s).hidden = s !== name;
+    });
+    document.querySelectorAll(".sideNavBtn").forEach(b => {
+      b.classList.toggle("active", b.dataset.section === name);
+    });
+    $("dashPageTitleEl").textContent = SECTION_TITLES[name] || name;
+    $("dashSearchInput").placeholder = name === "tasks" ? "Search tasks…" : "Search…";
+    window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll(".sideNavBtn").forEach(btn => {
+    btn.addEventListener("click", () => showSection(btn.dataset.section));
+  });
+  $("topAvatarEl").addEventListener("click", () => showSection("settings"));
+  $("bellBtnEl").addEventListener("click", () => showToast("You have 3 new notifications (demo)."));
+  $("dashSearchInput").addEventListener("input", () => {
+    if (currentSection === "tasks") renderTasks();
+  });
+
+  // ---- tasks ----
+  let tasks = [];
+  function tasksKey() { return "dashboard_tasks_" + (currentUser ? currentUser.email : "guest"); }
+  function loadTasks() {
+    try {
+      const raw = localStorage.getItem(tasksKey());
+      if (raw) { tasks = JSON.parse(raw); return; }
+    } catch (e) { tasks = []; }
+    tasks = [
+      { id: Date.now() + 1, text: "Review the new login screen design", done: true },
+      { id: Date.now() + 2, text: "Prepare presentation for Friday’s meeting", done: false },
+      { id: Date.now() + 3, text: "Message the team about Sprint 13", done: false }
+    ];
+    saveTasks();
+  }
+  function saveTasks() {
+    try { localStorage.setItem(tasksKey(), JSON.stringify(tasks)); } catch (e) {}
+  }
+  function renderTasks() {
+    const listEl = $("taskListEl");
+    const query = ($("dashSearchInput").value || "").trim().toLowerCase();
+    const visible = tasks.filter(t => !query || t.text.toLowerCase().includes(query));
+    listEl.innerHTML = "";
+
+    visible.forEach(task => {
+      const row = document.createElement("div");
+      row.className = "taskItem" + (task.done ? " done" : "");
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = task.done;
+      cb.setAttribute("aria-label", "Mark task complete");
+      cb.addEventListener("change", () => {
+        task.done = cb.checked;
+        saveTasks();
+        renderTasks();
+      });
+
+      const label = document.createElement("span");
+      label.className = "taskText";
+      label.textContent = task.text;
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "taskDelete";
+      del.setAttribute("aria-label", "Delete task");
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+      del.addEventListener("click", () => {
+        tasks = tasks.filter(t => t.id !== task.id);
+        saveTasks();
+        renderTasks();
+        showToast("Task deleted.");
+      });
+
+      row.appendChild(cb);
+      row.appendChild(label);
+      row.appendChild(del);
+      listEl.appendChild(row);
+    });
+
+    $("taskEmptyEl").hidden = visible.length > 0;
+    $("taskEmptyEl").textContent = query
+      ? "No tasks match your search."
+      : "No tasks here yet — add your first one above.";
+    const open = tasks.filter(t => !t.done).length;
+    $("taskCountBadgeEl").textContent = open;
+    $("taskCountBadgeEl").hidden = open === 0;
+  }
+  $("taskFormEl").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("newTaskInput").value.trim();
+    if (!text) { $("newTaskInput").focus(); return; }
+    tasks.unshift({ id: Date.now(), text: text, done: false });
+    saveTasks();
+    $("newTaskInput").value = "";
+    $("dashSearchInput").value = "";
+    renderTasks();
+    showToast("Task added.");
+  });
+
+  // ---- settings / preferences ----
+  function prefsKey() { return "dashboard_prefs_" + (currentUser ? currentUser.email : "guest"); }
+  function loadPrefs() {
+    let prefs = { notif: true, summary: false };
+    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(prefsKey())) || {}); } catch (e) {}
+    $("prefNotifInput").checked = !!prefs.notif;
+    $("prefSummaryInput").checked = !!prefs.summary;
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem(prefsKey(), JSON.stringify({
+        notif: $("prefNotifInput").checked,
+        summary: $("prefSummaryInput").checked
+      }));
+    } catch (e) {}
+  }
+  $("prefNotifInput").addEventListener("change", () => { savePrefs(); showToast("Preferences saved."); });
+  $("prefSummaryInput").addEventListener("change", () => { savePrefs(); showToast("Preferences saved."); });
+
+  $("profileFormEl").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const newName = $("settingsNameInput").value.trim();
+    if (newName.length < 2) { showToast("Please enter your full name."); $("settingsNameInput").focus(); return; }
+    const users = loadUsers().map(u => u.email === currentUser.email ? Object.assign({}, u, { name: newName }) : u);
+    saveUsers(users);
+    currentUser.name = newName;
+    paintUser();
+    showToast("Profile updated.");
+  });
+
+  // ================= left-panel canvas animation =================
+  (function initAnimation() {
+    const panel = $("brandPanelEl");
+    const canvas = $("animCanvas");
+    if (!panel || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 0, H = 0, particles = [];
+    let mouse = { x: -9999, y: -9999 };
+    let t = 0;
+
+    function resize() {
+      const r = panel.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      W = r.width; H = r.height;
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const count = Math.max(26, Math.min(85, Math.round(W * H / 16000)));
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          r: Math.random() * 1.9 + 0.6,
+          hue: Math.random() < 0.55 ? "167,139,250" : (Math.random() < 0.6 ? "103,232,249" : "240,171,252")
+        });
+      }
+    }
+
+    panel.addEventListener("mousemove", (e) => {
+      const r = panel.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+    });
+    panel.addEventListener("mouseleave", () => { mouse.x = -9999; mouse.y = -9999; });
+    window.addEventListener("resize", resize);
+
+    function drawWave(baseY, amp, len, speed, color, phase) {
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 6) {
+        const y = baseY + Math.sin(x / len + t * speed + phase) * amp + Math.sin(x / (len * 0.55) + t * speed * 1.4 + phase) * amp * 0.4;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function frame() {
+      requestAnimationFrame(frame);
+      if (!dashboardAppEl.hidden) return;               // dashboard open — pause
+      if (canvas.clientWidth !== Math.round(W) || canvas.clientHeight !== Math.round(H)) resize();
+      if (W < 10) return;
+      t += 0.016;
+      ctx.clearRect(0, 0, W, H);
+
+      // waves along the bottom
+      drawWave(H * 0.90, 10, 95, 0.9, "rgba(103,232,249,0.10)", 0);
+      drawWave(H * 0.94, 8, 70, 1.25, "rgba(167,139,250,0.14)", 2.1);
+
+      // links between near particles
+      for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        for (let j = i + 1; j < particles.length; j++) {
+          const b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 120 * 120) {
+            ctx.strokeStyle = "rgba(196,181,253," + (0.20 * (1 - Math.sqrt(d2) / 120)).toFixed(3) + ")";
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        // link + glow to mouse
+        const mdx = a.x - mouse.x, mdy = a.y - mouse.y;
+        const md = Math.sqrt(mdx * mdx + mdy * mdy);
+        if (md < 150) {
+          ctx.strokeStyle = "rgba(103,232,249," + (0.45 * (1 - md / 150)).toFixed(3) + ")";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+
+      // particles
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < -6) p.x = W + 6; else if (p.x > W + 6) p.x = -6;
+        if (p.y < -6) p.y = H + 6; else if (p.y > H + 6) p.y = -6;
+        const tw = 0.62 + 0.38 * Math.sin(t * 2.2 + p.x * 0.05);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(" + p.hue + "," + (0.85 * tw).toFixed(3) + ")";
+        ctx.shadowColor = "rgba(" + p.hue + ",0.9)";
+        ctx.shadowBlur = 7;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+    resize();
+    requestAnimationFrame(frame);
+  })();
+
+  // ================= init =================
+  (async () => {
+    await ensureDemoUser();
+    const session = loadSession();
+    if (session && findUser(session.email)) {
+      showDashboard({ name: session.name, email: session.email });
+    } else {
+      setMode("login");
+    }
+  })();
+</script>
