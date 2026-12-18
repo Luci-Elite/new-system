@@ -1873,6 +1873,16 @@
           <button type="button" class="docTabBtn" id="usersTabApprovalsBtn" data-users-tab="approvals" role="tab" aria-selected="false" hidden>Owner Approvals <span class="docTabCount" id="pendingUsersCountEl" hidden>0</span></button>
         </div>
 
+        <div class="dashCard" id="masterAccountCardEl" style="margin-bottom:16px;" hidden>
+          <h3>Master (Owner) Account</h3>
+          <p class="cardSub">You are logged in as the Master of this system. Logged in as: <strong id="masterAccountEmailEl"></strong></p>
+          <div class="presetRow">
+            <button type="button" class="miniBtn miniBtnPrimary" id="editMasterBtn">Edit Master email / password</button>
+            <button type="button" class="miniBtn" id="gotoApprovalsBtn2">Approve new signups</button>
+          </div>
+          <p class="cardSub">Change the Master email or password with the Edit button (the form below opens filled with your account). Create new users with the Add form below, or approve people who made their own account in the Owner Approvals tab. The Master password is kept only on the server as a secure hash &mdash; it is never written in this file, so nobody can become Master just by viewing the page source.</p>
+        </div>
+
         <div class="dashCard" id="usersFormCardEl" style="margin-bottom:16px;">
           <h3 id="userFormTitleEl">Add team user</h3>
           <p class="cardSub">Admins get every permission. For regular users, tick only what they may do.</p>
@@ -5429,9 +5439,37 @@ self.rpc = {
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
+    paintMasterCard();
     if (tab === "approvals") renderUsers();
   }
+  function paintMasterCard() {
+    const c = $("masterAccountCardEl");
+    if (!c) return;
+    const show = !!(currentUser && currentUser.role === "owner" && currentUsersTab === "list");
+    c.hidden = !show;
+    if (show) { const e = $("masterAccountEmailEl"); if (e) e.textContent = currentUser.email; }
+  }
   document.querySelectorAll("[data-users-tab]").forEach(btn => btn.addEventListener("click", () => setUsersTab(btn.dataset.usersTab)));
+  $("editMasterBtn").addEventListener("click", () => {
+    if (!currentUser || currentUser.role !== "owner") return;
+    editingUserId = currentUser.email;
+    setUsersTab("list");
+    $("userFormTitleEl").textContent = "Edit Master account \u2014 " + currentUser.name;
+    $("userSubmitBtn").textContent = "Save Master Account";
+    $("userCancelEditBtn").hidden = false;
+    $("teamUserPasswordLabel").textContent = "New password (blank = keep current)";
+    $("teamUserPassword").value = "";
+    $("teamUserName").value = currentUser.name;
+    $("teamUserEmail").value = currentUser.email;
+    $("teamUserRole").value = "user";
+    $("teamUserRole").disabled = true;
+    $("teamUserActive").checked = true;
+    setTickedPerms(ALL_PERM_IDS);
+    updatePermTicksState();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("teamUserEmail").focus();
+  });
+  $("gotoApprovalsBtn2").addEventListener("click", () => setUsersTab("approvals"));
   function updatePendingBadge() {
     const btn = $("usersTabApprovalsBtn"), badge = $("pendingUsersCountEl");
     const isOwner = !!(currentUser && currentUser.role === "owner");
@@ -5477,6 +5515,7 @@ self.rpc = {
     if (empty) empty.hidden = pendings.length > 0;
   }
   function renderUsers() {
+    paintMasterCard();
     const tbody = $("userTbodyEl");
     if (!tbody) return;
     tbody.innerHTML = "";
