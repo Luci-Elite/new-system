@@ -345,6 +345,30 @@
   .greetSub { color: #5b6478; font-size: 15px; margin: 0 0 22px; }
   .sectionHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
   .sectionHead .greetSub { margin-bottom: 18px; }
+  .docTabs {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    background: #fff; border: 1px solid #e4e8f2; border-radius: 16px;
+    padding: 8px; margin-bottom: 20px;
+  }
+  .docTabBtn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 10px 18px; border-radius: 11px; border: 0; cursor: pointer;
+    background: transparent; color: #5b6478 !important;
+    font-size: 15px; font-weight: 700; transition: all .15s ease;
+  }
+  .docTabBtn svg { width: 18px; height: 18px; }
+  .docTabBtn:hover { background: #f1f0fb; color: #4c1d95 !important; }
+  .docTabBtn.active { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff !important; box-shadow: 0 6px 16px rgba(124,58,237,.30); }
+  .docTabBtn.active .docTabCount { background: rgba(255,255,255,.25); color: #fff; }
+  .docTabBtn[hidden], #documentsNavBtn[hidden] { display: none !important; }
+  .docTabCount {
+    background: #ede9fe; color: #6d28d9; font-size: 11.5px; font-weight: 800;
+    border-radius: 99px; padding: 2px 9px; line-height: 1.4;
+  }
+  @media (max-width: 560px) {
+    .docTabs { padding: 6px; }
+    .docTabBtn { flex: 1 1 auto; justify-content: center; padding: 10px 12px; font-size: 14px; }
+  }
 
   .statsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 18px; }
   .statCard {
@@ -904,14 +928,10 @@
         </button>
 
         <div class="navGroup">BUSINESS</div>
-        <button type="button" class="sideNavBtn" data-section="invoices" data-perm="invoices">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          Invoices
+        <button type="button" class="sideNavBtn" id="documentsNavBtn" data-section="documents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Invoices &amp; Quotations
           <span class="navBadge" id="invCountBadgeEl" hidden>0</span>
-        </button>
-        <button type="button" class="sideNavBtn" data-section="quotations" data-perm="quotations">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9.5 13.5 2 2 3.5-4"/></svg>
-          Quotations
         </button>
         <button type="button" class="sideNavBtn" data-section="stock" data-perm="stock">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
@@ -1101,8 +1121,29 @@
         </div>
       </section>
 
-      <!-- ============ INVOICES ============ -->
-      <section id="section-invoices" hidden>
+      <!-- ============ INVOICES & QUOTATIONS (tabbed editors) ============ -->
+      <section id="section-documents" hidden>
+        <div class="sectionHead">
+          <div>
+            <h2 class="greetTitle">Invoices &amp; Quotations</h2>
+            <p class="greetSub">Invoice and quotation editors together in tabs — switch tabs to create, print and track documents.</p>
+          </div>
+        </div>
+
+        <div class="docTabs" role="tablist" aria-label="Invoice and quotation editor tabs">
+          <button type="button" class="docTabBtn active" id="docTabInvoicesBtn" data-doc-tab="invoices" data-perm="invoices" role="tab" aria-selected="true" aria-controls="section-invoices">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Invoices
+            <span class="docTabCount" id="docTabInvCountEl">0</span>
+          </button>
+          <button type="button" class="docTabBtn" id="docTabQuotationsBtn" data-doc-tab="quotations" data-perm="quotations" role="tab" aria-selected="false" aria-controls="section-quotations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9.5 13.5 2 2 3.5-4"/></svg>
+            Quotations
+            <span class="docTabCount" id="docTabQuoCountEl">0</span>
+          </button>
+        </div>
+
+      <div id="section-invoices" role="tabpanel">
         <div class="sectionHead">
           <div>
             <h2 class="greetTitle">Invoices</h2>
@@ -1186,10 +1227,10 @@
             <tbody id="invTbodyEl"></tbody>
           </table>
         </div>
-      </section>
+      </div>
 
-      <!-- ============ QUOTATIONS ============ -->
-      <section id="section-quotations" hidden>
+      <!-- quotations tab panel -->
+      <div id="section-quotations" role="tabpanel" hidden>
         <div class="sectionHead">
           <div>
             <h2 class="greetTitle">Quotations</h2>
@@ -1268,6 +1309,7 @@
             <tbody id="quoTbodyEl"></tbody>
           </table>
         </div>
+      </div>
       </section>
 
       <!-- ============ STOCK ============ -->
@@ -1820,6 +1862,7 @@
   let toastTimer = null;
   let currentUser = null;
   let currentSection = "overview";
+  let currentDocTab = "invoices";
 
   const USERS_KEY = "nova_users_v1";
   const SESSION_KEY = "nova_session_v1";
@@ -1837,7 +1880,7 @@
   ];
   const ALL_PERM_IDS = PERMISSIONS.map(p => p.id);
   const SECTION_PERM = {
-    invoices: "invoices", quotations: "quotations", stock: "stock", grn: "grn",
+    stock: "stock", grn: "grn",
     cheques: "cheques", warranty: "warranty", users: "users", settings: "settings"
   };
 
@@ -2259,7 +2302,41 @@
     document.querySelectorAll("[data-perm]").forEach(node => {
       node.hidden = !hasPerm(node.dataset.perm);
     });
+    const docsBtn = $("documentsNavBtn");
+    if (docsBtn) docsBtn.hidden = !hasPerm("invoices") && !hasPerm("quotations");
+    setDocTab(currentDocTab);
   }
+  function accessibleDocTab() {
+    if (hasPerm("invoices")) return "invoices";
+    if (hasPerm("quotations")) return "quotations";
+    return null;
+  }
+  function setDocTab(tab) {
+    const fallback = accessibleDocTab();
+    if (!fallback) return;
+    if (tab !== "invoices" && tab !== "quotations") tab = fallback;
+    if (!hasPerm(tab)) tab = fallback;
+    currentDocTab = tab;
+    const invPanel = $("section-invoices"), quoPanel = $("section-quotations");
+    if (invPanel) invPanel.hidden = tab !== "invoices";
+    if (quoPanel) quoPanel.hidden = tab !== "quotations";
+    const invBtn = $("docTabInvoicesBtn"), quoBtn = $("docTabQuotationsBtn");
+    if (invBtn) { invBtn.classList.toggle("active", tab === "invoices"); invBtn.setAttribute("aria-selected", tab === "invoices" ? "true" : "false"); }
+    if (quoBtn) { quoBtn.classList.toggle("active", tab === "quotations"); quoBtn.setAttribute("aria-selected", tab === "quotations" ? "true" : "false"); }
+    if (currentSection === "documents") {
+      $("dashSearchInput").placeholder = tab === "invoices" ? "Search invoices…" : "Search quotations…";
+    }
+  }
+  function showDocuments(tab) {
+    if (tab) setDocTab(tab);
+    showSection("documents");
+  }
+  document.querySelectorAll("[data-doc-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setDocTab(btn.dataset.docTab);
+      if (currentSection === "documents") renderAllBusiness();
+    });
+  });
   function requirePerm(p, actionLabel) {
     if (hasPerm(p)) return true;
     showToast("You don't have permission to " + (actionLabel || "do that") + ". Ask an administrator.");
@@ -2355,18 +2432,28 @@
   // ---- sections / nav ----
   const SECTION_TITLES = {
     overview: "Overview",
-    invoices: "Invoices", quotations: "Quotations", stock: "Stock Management",
+    documents: "Invoices & Quotations", stock: "Stock Management",
     grn: "GRN", cheques: "Cheques", warranty: "Warranty", users: "Team Users", settings: "Settings"
   };
   const SECTION_SEARCH = {
-    invoices: "Search invoices…", quotations: "Search quotations…",
     stock: "Search stock…", grn: "Search GRNs…", cheques: "Search cheques…", warranty: "Search serial, customer…", users: "Search users…"
   };
   function showSection(name) {
-    const need = SECTION_PERM[name];
-    if (need && !hasPerm(need)) {
-      showToast("You don't have permission to open this section.");
-      name = "overview";
+    if (name === "invoices" || name === "quotations") {
+      setDocTab(name);
+      name = "documents";
+    }
+    if (name === "documents") {
+      if (!hasPerm("invoices") && !hasPerm("quotations")) {
+        showToast("You don't have permission to open this section.");
+        name = "overview";
+      }
+    } else {
+      const need = SECTION_PERM[name];
+      if (need && !hasPerm(need)) {
+        showToast("You don't have permission to open this section.");
+        name = "overview";
+      }
     }
     currentSection = name;
     Object.keys(SECTION_TITLES).forEach(s => {
@@ -2379,6 +2466,7 @@
     $("dashPageTitleEl").textContent = SECTION_TITLES[name] || name;
     $("dashSearchInput").value = "";
     $("dashSearchInput").placeholder = SECTION_SEARCH[name] || "Search…";
+    if (name === "documents") setDocTab(currentDocTab);
     if (name === "overview") playOverviewAnimations();
     window.scrollTo({ top: 0 });
   }
@@ -2395,7 +2483,10 @@
     renderAllBusiness();
   });
   function searchQueryFor(section) {
-    return currentSection === section ? ($("dashSearchInput").value || "").trim().toLowerCase() : "";
+    const active = (section === "invoices" || section === "quotations")
+      ? (currentSection === "documents" && currentDocTab === section)
+      : currentSection === section;
+    return active ? ($("dashSearchInput").value || "").trim().toLowerCase() : "";
   }
 
   // ---- small DOM builders ----
@@ -2508,6 +2599,8 @@
     const low = bizDB.stock.filter(s => (Number(s.qty) || 0) <= (Number(s.reorder) || 0)).length;
     const set = (id, n) => { const b = $(id); b.textContent = n; b.hidden = n === 0; };
     set("invCountBadgeEl", unpaid);
+    const invCountEl = $("docTabInvCountEl"); if (invCountEl) invCountEl.textContent = bizDB.invoices.length;
+    const quoCountEl = $("docTabQuoCountEl"); if (quoCountEl) quoCountEl.textContent = bizDB.quotations.length;
     set("chqCountBadgeEl", pendingChq);
     set("stockCountBadgeEl", low);
   }
@@ -2705,7 +2798,8 @@
   Object.values(EDITORS).forEach(bindEditor);
 
   function openEditor(section, wrapId, focusId) {
-    showSection(section);
+    if (section === "invoices" || section === "quotations") showDocuments(section);
+    else showSection(section);
     $(wrapId).hidden = false;
     setTimeout(() => { const f = $(focusId); if (f) f.focus(); }, 80);
   }
@@ -2993,7 +3087,7 @@
           doc.status = "Converted";
           saveBizDB();
           renderAllBusiness();
-          showSection("invoices");
+          showDocuments("invoices");
           showToast(doc.number + " converted to " + inv.number + ".");
         }));
       }
