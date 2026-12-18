@@ -1576,7 +1576,7 @@
             </div>
             <div class="chqDetailBar">
               <label class="chqSelectAllLbl"><input type="checkbox" id="chqSelectAllInput"> <span>Select all shown</span></label>
-              <span class="chqDetailHint">Tick cheques, or tick a date to select that whole day.</span>
+              <span class="chqDetailHint">Tick cheques, or tick a date to select that whole group.</span>
               <button type="button" class="primaryBtn" id="chqMarkPaidBtn" data-perm="cheques" style="margin-left:auto;">Mark selected as Paid</button>
             </div>
             <div class="emptyDocs" id="chqDetailsEmptyEl" hidden>No cheques match the current filter.</div>
@@ -4092,6 +4092,7 @@
     $("supCountNoteEl").textContent = allSupplierNames().length + " supplier(s)";
   }
   function chqGroupDate(c) { return c.dueDate || c.date || ""; }
+  function chqDetailTier(c) { return chqIsUnpaid(c) ? 0 : (c.status === "Cleared" ? 2 : 1); }
   function markChqPaid(c) {
     c.status = "Cleared";
     c.paidAmount = Number(c.amount) || 0;
@@ -4107,24 +4108,26 @@
     let docs = chqApplyFilters(bizDB.cheques);
     const topQ = searchQueryFor("cheques");
     if (topQ) docs = docs.filter(c => (c.number || "").toLowerCase().includes(topQ) || chqSupplierName(c).toLowerCase().includes(topQ));
-    // Pending/unpaid cheques first (nearest due date at top, later dates below), then the rest date-wise.
-    docs = docs.slice().sort((a, b) => ((chqIsUnpaid(a) ? 0 : 1) - (chqIsUnpaid(b) ? 0 : 1)) || chqGroupDate(a).localeCompare(chqGroupDate(b)) || String(a.number || "").localeCompare(String(b.number || ""), undefined, { numeric: true }));
+    // Pending/unpaid first (nearest date at top, later dates below), then Stopped/Bounced, cleared cheques at the very bottom.
+    docs = docs.slice().sort((a, b) => (chqDetailTier(a) - chqDetailTier(b)) || chqGroupDate(a).localeCompare(chqGroupDate(b)) || String(a.number || "").localeCompare(String(b.number || ""), undefined, { numeric: true }));
     chqDetailsShown = docs.map(c => c.id);
     const valid = new Set(chqDetailsShown);
     Array.from(chqDetailSelected).forEach(id => { if (!valid.has(id)) chqDetailSelected.delete(id); });
     const groups = new Map();
     docs.forEach(c => {
-      const k = chqGroupDate(c) || "No date";
+      const k = chqDetailTier(c) + "|" + (chqGroupDate(c) || "No date");
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(c);
     });
-    groups.forEach((list, day) => {
+    groups.forEach((list, key) => {
+      const day = key.slice(2);
       const gtr = el("tr", "chqGroupRow");
       const gCheckTd = el("td");
       const gcb = document.createElement("input");
       gcb.type = "checkbox";
       gcb.className = "chqGroupCheck";
       gcb.dataset.day = day;
+      gcb.dataset.tier = key.slice(0, 1);
       const selCount = list.filter(c => chqDetailSelected.has(c.id)).length;
       gcb.checked = list.length > 0 && selCount === list.length;
       gcb.indeterminate = selCount > 0 && selCount < list.length;
@@ -4205,7 +4208,7 @@
     });
     $("chqDetailsEmptyEl").hidden = docs.length > 0;
     $("chqDetailsWrapEl").hidden = docs.length === 0;
-    $("chqDetailsNoteEl").textContent = docs.length ? ("Pending cheques first, nearest date first, then later dates \u2014 showing " + docs.length + " cheque(s) under the current filter, grouped by date.") : "Pending cheques first, nearest date first, grouped by date.";
+    $("chqDetailsNoteEl").textContent = docs.length ? ("Pending cheques first, nearest date first, cleared cheques at the bottom \u2014 showing " + docs.length + " cheque(s) under the current filter, grouped by date.") : "Pending cheques first, cleared cheques at the bottom, grouped by date.";
     const all = $("chqSelectAllInput");
     if (all) {
       const sel = docs.filter(c => chqDetailSelected.has(c.id)).length;
@@ -4222,7 +4225,7 @@
     }
     if (t.classList.contains("chqGroupCheck")) {
       const day = t.dataset.day;
-      bizDB.cheques.filter(c => chqDetailsShown.indexOf(c.id) >= 0 && (chqGroupDate(c) || "No date") === day).forEach(c => {
+      bizDB.cheques.filter(c => chqDetailsShown.indexOf(c.id) >= 0 && (chqGroupDate(c) || "No date") === day && String(chqDetailTier(c)) === t.dataset.tier).forEach(c => {
         if (t.checked) chqDetailSelected.add(c.id); else chqDetailSelected.delete(c.id);
       });
       renderChqDetails();
