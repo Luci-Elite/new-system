@@ -2346,25 +2346,31 @@ self.rpc = {
     const email = cleanEmail(d.email), name = String(d.name || "").trim(), pw = String(d.password || "");
     if (!validEmail(email) || name.length < 2 || pw.length < 8) return fail("invalid");
     const s = readSections(), users = s.users;
+    const userKeys = Object.keys(users);
     if (users[email]) return fail("exists");
-    const isFirst = Object.keys(users).length === 0;
+    // No auto-master: a fresh system is only created when this connection is
+    // proven to be the generator owner (conn.isDev, set by socket.proveDev())
+    // and no Owner exists yet. Everyone else stays pending until the Master
+    // approves them in Team Users -> Owner Approvals.
+    const hasOwner = userKeys.some(k => users[k].role === "owner");
+    const isMasterSignup = !hasOwner && !!conn && conn.isDev === true;
     const salt = newSalt();
     const u = {
       name: name, email: email, salt: salt, hash: hashPw(salt, pw),
-      role: isFirst ? "owner" : "user", status: isFirst ? "approved" : "pending", active: true,
-      permissions: isFirst ? [] : (Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : ["invoices", "quotations"]),
+      role: isMasterSignup ? "owner" : "user", status: isMasterSignup ? "approved" : "pending", active: true,
+      permissions: isMasterSignup ? [] : (Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : ["invoices", "quotations"]),
       token: "", createdAt: Date.now()
     };
-    if (isFirst) u.token = crypto.randomUUID();
+    if (isMasterSignup) u.token = crypto.randomUUID();
     users[email] = u;
     let bizRaw = s.bizRaw;
-    if (!bizRaw && typeof d.initialBiz === "string" && d.initialBiz.length > 2 && d.initialBiz.length < 40000000) {
+    if (isMasterSignup && !bizRaw && typeof d.initialBiz === "string" && d.initialBiz.length > 2 && d.initialBiz.length < 40000000) {
       try { const parsed = JSON.parse(d.initialBiz); if (parsed && typeof parsed === "object") bizRaw = JSON.stringify({ v: 1, json: d.initialBiz }); } catch (e) {}
     }
     try { writeState(users, bizRaw); } catch (e) { return fail("full"); }
-    if (!isFirst) publishUsers("signup");
+    if (!isMasterSignup) publishUsers("signup");
     const bi = bizInfoFromRaw(bizRaw);
-    return ok({ pending: !isFirst, profile: pubProfile(u), token: isFirst ? u.token : "", bizVersion: bi.v, bizSize: bi.json.length });
+    return ok({ pending: !isMasterSignup, profile: pubProfile(u), token: isMasterSignup ? u.token : "", bizVersion: bi.v, bizSize: bi.json.length });
   },
   login({ conn }, data) {
     const d = parseData(data); if (!d) return fail("bad");
@@ -2773,6 +2779,7 @@ self.rpc = {
 
   // ================= shared server (accounts + company data sync) =================
   let serverMode = false;
+  let serverNoUserSeen = false;
   let serverBizReady = false;
   let serverSocket = null;
   let serverToken = null;
@@ -2848,7 +2855,7 @@ self.rpc = {
           scheduleServerReconnect();
         });
       } catch (e) { finish(null); }
-      setTimeout(() => finish(sock && sock.readyState === 1 ? sock : null), 9000);
+      setTimeout(() => finish(sock && sock.readyState === 1 ? sock : null), 20000);
     });
   }
   async function rpc(method, payload, timeoutMs) {
@@ -2963,6 +2970,11 @@ self.rpc = {
     const email = emailInput.value.trim().toLowerCase();
     try {
       if (mode === "signup") {
+        // Prove generator ownership (only succeeds for the generator's own
+        // editor/owner browser). The server only creates the Master account
+        // for a proven-dev connection when no Owner exists yet; everyone
+        // else's account waits for the Master's approval.
+        try { if (sock && typeof sock.proveDev === "function") await sock.proveDev(); } catch (e) {}
         let initialBiz = "";
         try { const raw = localStorage.getItem(bizKey()); if (raw && raw.length < 900000) initialBiz = raw; } catch (e) {}
         const res = await rpc("signup", { name: nameInput.value.trim(), email: email, password: passwordInput.value, permissions: ["invoices", "quotations"], initialBiz: initialBiz });
@@ -2974,7 +2986,7 @@ self.rpc = {
         if (res.pending) {
           setMode("login");
           emailInput.value = email;
-          showBanner("Account created for " + email + ". The 1st Owner still needs to approve it \u2014 after approval you can sign in with the same email and password on any phone or computer.", "success");
+          showBanner("Account created for " + email + ". The Master (Owner) must approve it first \u2014 after approval you can sign in with the same email and password on any phone or computer.", "success");
           showToast("Waiting for Owner approval.");
           return true;
         }
@@ -2985,7 +2997,7 @@ self.rpc = {
       const res = await rpc("login", { email: email, password: passwordInput.value });
       if (!res || !res.ok) {
         if (res && res.err === "pending") {
-          showBanner("Your account is waiting for the 1st Owner\u2019s approval. Please try signing in again after the Owner approves it.", "error");
+          showBanner("Your account is waiting for the Master (Owner)\u2019s approval. Please try signing in again after the Master approves it.", "error");
           shakeCard(); return true;
         }
         if (res && res.err === "disabled") {
@@ -2997,6 +3009,7 @@ self.rpc = {
           setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
           shakeCard(); return true;
         }
+        if (res && res.err === "nouser") serverNoUserSeen = true;
         return false;
       }
       await enterServerSession(res);
@@ -3073,7 +3086,7 @@ self.rpc = {
       formTitleEl.textContent = "Create your account";
       formSubEl.textContent = "Join in under a minute. No credit card needed.";
       submitLabelEl.textContent = "Create Account";
-      finePrintEl.textContent = "By creating an account you agree to the Terms & Privacy Policy. First account becomes Owner; later accounts need the Owner\u2019s approval.";
+      finePrintEl.textContent = "By creating an account you agree to the Terms & Privacy Policy. New accounts need the Master (Owner)\u2019s approval before they can sign in.";
       updateStrength();
     } else {
       formTitleEl.textContent = "Reset your password";
@@ -3227,7 +3240,8 @@ self.rpc = {
       const hash = await hashPassword(passwordInput.value);
       if (!user || user.passHash !== hash) {
         setLoading(false);
-        showBanner("Incorrect email or password. Please try again, or create an account if you are new here.", "error");
+        if (serverNoUserSeen) showBanner("No shared account found for this email on the server yet. If you are the Master: open this link (perchance.org/" + window.generatorName + ") in the editor while logged in as the generator owner and Create Account once \u2014 that becomes the Master account. Everyone else: Create Account on this link and wait for the Master\u2019s approval, then sign in on any device. Accounts made on the GitHub copy cannot log in here.", "error");
+        else showBanner("Incorrect email or password. Please try again, or create an account if you are new here.", "error");
         setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
         shakeCard();
         return;
@@ -5320,7 +5334,7 @@ self.rpc = {
     if (name.length < 2) { showToast("Please enter the user's full name."); $("teamUserName").focus(); return; }
     if (!emailOk(email)) { showToast("Please enter a valid email address."); $("teamUserEmail").focus(); return; }
     if (serverMode) {
-      if (!currentUser || currentUser.role !== "owner") { showToast("Only the 1st Owner can manage accounts."); return; }
+      if (!currentUser || currentUser.role !== "owner") { showToast("Only the Master (Owner) can manage accounts."); return; }
       const cache = serverUsersCache || [];
       const editingS = editingUserId ? cache.find(u => u.email === editingUserId) : null;
       if (cache.some(u => u.email === email && (!editingS || u.email !== editingS.email))) { showToast("A user with this email already exists."); $("teamUserEmail").focus(); return; }
