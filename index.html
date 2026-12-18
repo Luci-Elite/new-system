@@ -4107,7 +4107,8 @@
     let docs = chqApplyFilters(bizDB.cheques);
     const topQ = searchQueryFor("cheques");
     if (topQ) docs = docs.filter(c => (c.number || "").toLowerCase().includes(topQ) || chqSupplierName(c).toLowerCase().includes(topQ));
-    docs = docs.slice().sort((a, b) => chqGroupDate(a).localeCompare(chqGroupDate(b)) || String(a.number || "").localeCompare(String(b.number || "")));
+    // Pending/unpaid cheques first (nearest due date at top, later dates below), then the rest date-wise.
+    docs = docs.slice().sort((a, b) => ((chqIsUnpaid(a) ? 0 : 1) - (chqIsUnpaid(b) ? 0 : 1)) || chqGroupDate(a).localeCompare(chqGroupDate(b)) || String(a.number || "").localeCompare(String(b.number || ""), undefined, { numeric: true }));
     chqDetailsShown = docs.map(c => c.id);
     const valid = new Set(chqDetailsShown);
     Array.from(chqDetailSelected).forEach(id => { if (!valid.has(id)) chqDetailSelected.delete(id); });
@@ -4204,7 +4205,7 @@
     });
     $("chqDetailsEmptyEl").hidden = docs.length > 0;
     $("chqDetailsWrapEl").hidden = docs.length === 0;
-    $("chqDetailsNoteEl").textContent = docs.length ? ("Showing " + docs.length + " cheque(s) under the current filter, grouped by date.") : "Grouped by cheque date.";
+    $("chqDetailsNoteEl").textContent = docs.length ? ("Pending cheques first, nearest date first, then later dates \u2014 showing " + docs.length + " cheque(s) under the current filter, grouped by date.") : "Pending cheques first, nearest date first, grouped by date.";
     const all = $("chqSelectAllInput");
     if (all) {
       const sel = docs.filter(c => chqDetailSelected.has(c.id)).length;
