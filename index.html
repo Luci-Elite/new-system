@@ -470,11 +470,11 @@
   }
   .docTypeBadge.quo { background: #cffafe; color: #0e7490; }
 
-  .itemsHead, .itemRow {
+  .itemsHead, .itemTop {
     display: grid; grid-template-columns: 2.2fr .55fr .95fr .95fr 34px; gap: 9px; align-items: center;
   }
   .itemsHead { font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #8a93a8; text-transform: uppercase; padding: 0 2px 7px; }
-  .itemRow { margin-bottom: 9px; }
+  .itemRow { margin-bottom: 10px; border: 1.5px solid #e9e4fb; border-radius: 14px; padding: 11px; background: #fdfcff; }
   .itemRow input {
     width: 100%; padding: 11px 12px; border-radius: 11px; min-width: 0;
     border: 1.5px solid #dfe3ee; background: #fbfcfe; font-size: 14px; outline: none;
@@ -491,6 +491,24 @@
     border-radius: 11px; padding: 10px 16px; font-size: 14px; font-weight: 700; margin-top: 2px;
   }
   .addItemBtn:hover { background: #f1eefe; }
+  .itSpecsToggle { border: 0; background: none; color: #6d28d9; font-size: 12.5px; font-weight: 800; cursor: pointer; padding: 8px 2px 0; }
+  .itemSpecs { margin-top: 9px; border-top: 1px dashed #ddd6fe; padding-top: 10px; }
+  .specHead { font-size: 12.5px; font-weight: 800; color: #5b21b6; letter-spacing: .03em; margin-bottom: 8px; }
+  .specRow { display: grid; grid-template-columns: .85fr 2fr 30px 30px 30px; gap: 7px; align-items: center; margin-bottom: 7px; }
+  .specRow input { width: 100%; padding: 8px 10px; border-radius: 10px; min-width: 0; border: 1.5px solid #dfe3ee; background: #fff; font-size: 13px; outline: none; }
+  .specRow input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+  .specBtn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #e2ddf7; background: #faf8ff; color: #6d28d9; font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1; }
+  .specBtn:hover { background: #f1eefe; }
+  .specBtn.specDelBtn { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+  .specAddBtn { border: 1.5px dashed #b9a5f5; background: #faf8ff; color: #6d28d9; cursor: pointer; border-radius: 10px; padding: 7px 13px; font-size: 13px; font-weight: 700; }
+  .specAddBtn:hover { background: #f1eefe; }
+  .pasteText, .specImportText { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1.5px solid #dfe3ee; background: #fbfcfe; font-size: 13px; font-family: inherit; outline: none; resize: vertical; box-sizing: border-box; }
+  .pasteText:focus, .specImportText:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.12); background: #fff; }
+  .pasteItemsBox { margin-top: 14px; border-top: 1px dashed #ddd6fe; padding-top: 12px; }
+  .printSpecs { width: 100%; border-collapse: collapse; margin: 4px 0 6px; }
+  .printSpecs td { border: 1px solid #e6e2f5; padding: 5px 10px; font-size: 12.5px; }
+  .printSpecs td:first-child { width: 30%; font-weight: 700; background: #f4f1fd; color: #3b0764; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; }
+  .printSpecsTitle { font-size: 12px; font-weight: 800; color: var(--docAccent); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 6px; }
 
   .totalsBox {
     margin-top: 18px; margin-left: auto; width: 320px; max-width: 100%;
@@ -835,12 +853,13 @@
   }
   @media (max-width: 560px) {
     .itemsHead { display: none; }
-    .itemRow { grid-template-columns: 1fr 64px 92px 34px; grid-template-areas: "name name name del" "qty rate total del"; row-gap: 7px; }
-    .itemRow .itName { grid-area: name; }
-    .itemRow .itQty { grid-area: qty; }
-    .itemRow .itRate { grid-area: rate; }
-    .itemRow .itTotal { grid-area: total; align-self: center; }
-    .itemRow .itRemove { grid-area: del; align-self: center; }
+    .itemTop { grid-template-columns: 1fr 64px 92px 34px; grid-template-areas: "name name name del" "qty rate total del"; row-gap: 7px; }
+    .itemTop .itName { grid-area: name; }
+    .itemTop .itQty { grid-area: qty; }
+    .itemTop .itRate { grid-area: rate; }
+    .itemTop .itTotal { grid-area: total; align-self: center; }
+    .itemTop .itRemove { grid-area: del; align-self: center; }
+    .specRow { grid-template-columns: 1fr 1.4fr 28px 28px 28px; }
     #printSheet { padding: 26px 20px 22px; }
     .printHead { flex-direction: column; }
     .printDocTitle, .printMeta { text-align: left; }
@@ -1280,6 +1299,13 @@
               <button type="button" class="addItemBtn" id="invAddItemBtn">+ Add item</button>
             </div>
 
+            <div class="pasteItemsBox">
+              <label class="bizLabel" for="invPasteItems">Paste products (from Excel or text)</label>
+              <p class="editorHint" style="margin:0 0 8px;">One product per line: Qty, Description, Unit price separated by a Tab or a comma — e.g. <b>10&nbsp;&nbsp;Logitech B100 USB Optical Mouse&nbsp;&nbsp;1900</b></p>
+              <textarea class="pasteText" id="invPasteItems" rows="3" placeholder="10	Logitech B100 USB Optical Mouse	1900"></textarea>
+              <button type="button" class="addItemBtn" id="invImportItemsBtn" style="margin-top:9px;">Import lines</button>
+            </div>
+
             <div class="formGrid3" style="margin-top:16px;">
               <div>
                 <label class="bizLabel" for="invDiscount">Discount (Rs.)</label>
@@ -1361,6 +1387,13 @@
               <div class="itemsHead"><span>Item / Product</span><span>Qty</span><span>Rate (Rs.)</span><span style="text-align:right;">Amount</span><span></span></div>
               <div id="quoItemsRows"></div>
               <button type="button" class="addItemBtn" id="quoAddItemBtn">+ Add item</button>
+            </div>
+
+            <div class="pasteItemsBox">
+              <label class="bizLabel" for="quoPasteItems">Paste products (from Excel or text)</label>
+              <p class="editorHint" style="margin:0 0 8px;">One product per line: Qty, Description, Unit price separated by a Tab or a comma — e.g. <b>10&nbsp;&nbsp;Logitech B100 USB Optical Mouse&nbsp;&nbsp;1900</b></p>
+              <textarea class="pasteText" id="quoPasteItems" rows="3" placeholder="10	Logitech B100 USB Optical Mouse	1900"></textarea>
+              <button type="button" class="addItemBtn" id="quoImportItemsBtn" style="margin-top:9px;">Import lines</button>
             </div>
 
             <div class="formGrid3" style="margin-top:16px;">
@@ -1835,7 +1868,12 @@
         <h2 class="greetTitle">Team Users</h2>
         <p class="greetSub">Create team accounts and tick exactly which permissions each person gets. They log in with their email and password.</p>
 
-        <div class="dashCard" style="margin-bottom:16px;">
+        <div class="docTabs" role="tablist" aria-label="Team users tabs" style="margin-bottom:16px;">
+          <button type="button" class="docTabBtn active" id="usersTabListBtn" data-users-tab="list" role="tab" aria-selected="true">Team Users</button>
+          <button type="button" class="docTabBtn" id="usersTabApprovalsBtn" data-users-tab="approvals" role="tab" aria-selected="false" hidden>Owner Approvals <span class="docTabCount" id="pendingUsersCountEl" hidden>0</span></button>
+        </div>
+
+        <div class="dashCard" id="usersFormCardEl" style="margin-bottom:16px;">
           <h3 id="userFormTitleEl">Add team user</h3>
           <p class="cardSub">Admins get every permission. For regular users, tick only what they may do.</p>
           <form id="userFormEl" novalidate>
@@ -1882,11 +1920,18 @@
           </form>
         </div>
 
-        <div class="dashCard tableWrap">
+        <div class="dashCard tableWrap" id="usersTableCardEl">
           <table class="bizTable">
             <thead><tr><th>User</th><th>Role</th><th>Permissions</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="userTbodyEl"></tbody>
           </table>
+        </div>
+
+        <div class="dashCard" id="ownerApprovalsPanelEl" hidden>
+          <h3>Waiting for your approval</h3>
+          <p class="cardSub">New accounts that signed up but cannot log in yet. Approve to let them in, or Reject to remove the request.</p>
+          <div id="pendingUsersEl"></div>
+          <div class="emptyDocs" id="pendingUsersEmptyEl" hidden>No accounts waiting for approval.</div>
         </div>
       </section>
 
@@ -2226,6 +2271,265 @@
 
 <div class="toast" id="toastEl" role="status"></div>
 
+<script type="text/x-server-plugin">
+// Shared accounts + company database for the Business System.
+// State layout (durable Uint8Array):
+//   [0] version byte = 1
+//   [1..5) uint32 LE: users JSON byte length
+//   [5..9) uint32 LE: biz wrapper JSON byte length ({v:version, json:"<bizDB string>"})
+//   then users JSON bytes, then biz wrapper bytes (UTF-8).
+const TE = new TextEncoder(), TD = new TextDecoder();
+function u32get(off) { return state[off] | (state[off + 1] << 8) | (state[off + 2] << 16) | (state[off + 3] << 24); }
+function u32set(off, v) { state[off] = v & 255; state[off + 1] = (v >> 8) & 255; state[off + 2] = (v >> 16) & 255; state[off + 3] = (v >> 24) & 255; }
+function readSections() {
+  if (state[0] !== 1) return { users: {}, bizRaw: "" };
+  const ul = u32get(1), bl = u32get(5);
+  let users = {};
+  try { users = JSON.parse(ul > 0 ? TD.decode(state.subarray(9, 9 + ul)) : "{}"); } catch (e) { users = {}; }
+  const bizRaw = bl > 0 ? TD.decode(state.subarray(9 + ul, 9 + ul + bl)) : "";
+  return { users: users, bizRaw: bizRaw };
+}
+function bizInfoFromRaw(bizRaw) {
+  if (!bizRaw) return { v: 0, json: "" };
+  try { const w = JSON.parse(bizRaw); return { v: w.v || 0, json: w.json || "" }; } catch (e) { return { v: 0, json: "" }; }
+}
+function writeState(usersObj, bizRawStr) {
+  const ub = TE.encode(JSON.stringify(usersObj));
+  const bb = bizRawStr ? TE.encode(bizRawStr) : new Uint8Array(0);
+  const total = 9 + ub.length + bb.length;
+  if (total > state.length) throw new Error("storage full");
+  state[0] = 1; u32set(1, ub.length); u32set(5, bb.length);
+  state.set(ub, 9); state.set(bb, 9 + ub.length);
+  state.fill(0, total);
+}
+function hex(bytes) { let out = ""; for (let i = 0; i < bytes.length; i++) { const h = bytes[i].toString(16); out += (h.length < 2 ? "0" : "") + h; } return out; }
+function hashPw(salt, pw) { return hex(util.sha256(salt + ":" + pw)); }
+function newSalt() { return hex(crypto.getRandomValues(new Uint8Array(8))); }
+function pubProfile(u) { return { name: u.name, email: u.email, role: u.role, status: u.status, active: u.active !== false, permissions: u.permissions || [], createdAt: u.createdAt || 0 }; }
+function parseData(data) { try { return JSON.parse(data || "{}"); } catch (e) { return null; } }
+function fail(err) { return JSON.stringify({ ok: false, err: err }); }
+function ok(obj) { obj.ok = true; return JSON.stringify(obj); }
+function cleanEmail(v) { return String(v || "").trim().toLowerCase(); }
+function validEmail(e) { return e.length > 3 && e.includes("@") && e.includes("."); }
+const uploads = {};
+const attempts = {};
+function rateOk(conn) {
+  const now = Date.now();
+  let a = attempts[conn.id];
+  if (!a || now - a.start > 60000) { a = { n: 0, start: now }; attempts[conn.id] = a; }
+  a.n++;
+  return a.n <= 15;
+}
+function authUser(token) {
+  if (!token) return null;
+  const s = readSections();
+  for (const email in s.users) {
+    const u = s.users[email];
+    if (u.token && u.token === token && u.status === "approved" && u.active !== false) return { email: email, u: u, users: s.users, bizRaw: s.bizRaw };
+  }
+  return null;
+}
+function ownerUser(token) {
+  const a = authUser(token);
+  if (!a || a.u.role !== "owner") return null;
+  return a;
+}
+function publishUsers(action) { try { pubsub.publish("usersupdates", JSON.stringify({ action: action })); } catch (e) {} }
+function allProfiles(users) { return Object.keys(users).map(k => pubProfile(users[k])); }
+
+self.onopen = ({ conn }) => { try { conn.subscribe("bizupdates"); conn.subscribe("usersupdates"); } catch (e) {} };
+
+self.rpc = {
+  signup({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    if (!rateOk(conn)) return fail("busy");
+    const email = cleanEmail(d.email), name = String(d.name || "").trim(), pw = String(d.password || "");
+    if (!validEmail(email) || name.length < 2 || pw.length < 8) return fail("invalid");
+    const s = readSections(), users = s.users;
+    if (users[email]) return fail("exists");
+    const isFirst = Object.keys(users).length === 0;
+    const salt = newSalt();
+    const u = {
+      name: name, email: email, salt: salt, hash: hashPw(salt, pw),
+      role: isFirst ? "owner" : "user", status: isFirst ? "approved" : "pending", active: true,
+      permissions: isFirst ? [] : (Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : ["invoices", "quotations"]),
+      token: "", createdAt: Date.now()
+    };
+    if (isFirst) u.token = crypto.randomUUID();
+    users[email] = u;
+    let bizRaw = s.bizRaw;
+    if (!bizRaw && typeof d.initialBiz === "string" && d.initialBiz.length > 2 && d.initialBiz.length < 40000000) {
+      try { const parsed = JSON.parse(d.initialBiz); if (parsed && typeof parsed === "object") bizRaw = JSON.stringify({ v: 1, json: d.initialBiz }); } catch (e) {}
+    }
+    try { writeState(users, bizRaw); } catch (e) { return fail("full"); }
+    if (!isFirst) publishUsers("signup");
+    const bi = bizInfoFromRaw(bizRaw);
+    return ok({ pending: !isFirst, profile: pubProfile(u), token: isFirst ? u.token : "", bizVersion: bi.v, bizSize: bi.json.length });
+  },
+  login({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    if (!rateOk(conn)) return fail("busy");
+    const email = cleanEmail(d.email), pw = String(d.password || "");
+    const s = readSections(), u = s.users[email];
+    if (!u) return fail("nouser");
+    if (u.status !== "approved") return fail("pending");
+    if (u.active === false) return fail("disabled");
+    if (hashPw(u.salt, pw) !== u.hash) return fail("badpass");
+    u.token = crypto.randomUUID();
+    try { writeState(s.users, s.bizRaw); } catch (e) { return fail("full"); }
+    const bi = bizInfoFromRaw(s.bizRaw);
+    return ok({ profile: pubProfile(u), token: u.token, bizVersion: bi.v, bizSize: bi.json.length });
+  },
+  resume({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = authUser(d.token);
+    if (!a) return fail("session");
+    const bi = bizInfoFromRaw(a.bizRaw);
+    return ok({ profile: pubProfile(a.u), bizVersion: bi.v, bizSize: bi.json.length });
+  },
+  logout({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = authUser(d.token);
+    if (a) { a.u.token = ""; try { writeState(a.users, a.bizRaw); } catch (e) {} }
+    return ok({});
+  },
+  listUsers({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = authUser(d.token);
+    if (!a) return fail("session");
+    const list = a.u.role === "owner" ? allProfiles(a.users).sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0)) : [pubProfile(a.u)];
+    return ok({ users: list });
+  },
+  adminCreateUser({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = ownerUser(d.token); if (!a) return fail("forbidden");
+    const email = cleanEmail(d.email), name = String(d.name || "").trim(), pw = String(d.password || "");
+    if (!validEmail(email) || name.length < 2 || pw.length < 8) return fail("invalid");
+    if (a.users[email]) return fail("exists");
+    const salt = newSalt();
+    a.users[email] = {
+      name: name, email: email, salt: salt, hash: hashPw(salt, pw),
+      role: d.role === "admin" ? "admin" : "user", status: "approved", active: d.active !== false,
+      permissions: Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : [],
+      token: "", createdAt: Date.now()
+    };
+    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
+    publishUsers("create");
+    return ok({ users: allProfiles(a.users) });
+  },
+  updateUser({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = ownerUser(d.token); if (!a) return fail("forbidden");
+    const targetEmail = cleanEmail(d.targetEmail);
+    const u = a.users[targetEmail];
+    if (!u) return fail("nouser");
+    const newEmail = cleanEmail(d.email) || targetEmail;
+    if (newEmail !== targetEmail && a.users[newEmail]) return fail("exists");
+    if (targetEmail === a.email && d.active === false) return fail("selfdisable");
+    if (d.password && String(d.password).length < 8) return fail("invalid");
+    u.name = String(d.name || u.name).trim() || u.name;
+    if (u.role !== "owner") u.role = d.role === "admin" ? "admin" : "user";
+    if (Array.isArray(d.permissions)) u.permissions = d.permissions.slice(0, 64);
+    if (typeof d.active === "boolean") u.active = d.active;
+    if (d.password) { u.salt = newSalt(); u.hash = hashPw(u.salt, String(d.password)); }
+    if (newEmail !== targetEmail) { delete a.users[targetEmail]; u.email = newEmail; a.users[newEmail] = u; }
+    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
+    publishUsers("update");
+    return ok({ users: allProfiles(a.users), profile: pubProfile(u) });
+  },
+  approveUser({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = ownerUser(d.token); if (!a) return fail("forbidden");
+    const u = a.users[cleanEmail(d.email)];
+    if (!u) return fail("nouser");
+    u.status = "approved";
+    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
+    publishUsers("approve");
+    return ok({ users: allProfiles(a.users) });
+  },
+  rejectUser({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = ownerUser(d.token); if (!a) return fail("forbidden");
+    const email = cleanEmail(d.email), u = a.users[email];
+    if (!u) return fail("nouser");
+    if (u.status !== "pending") return fail("notpending");
+    delete a.users[email];
+    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
+    publishUsers("reject");
+    return ok({ users: allProfiles(a.users) });
+  },
+  setUserActive({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = ownerUser(d.token); if (!a) return fail("forbidden");
+    const u = a.users[cleanEmail(d.email)];
+    if (!u) return fail("nouser");
+    if (cleanEmail(d.email) === a.email && d.active === false) return fail("selfdisable");
+    u.active = !!d.active;
+    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
+    publishUsers("active");
+    return ok({ users: allProfiles(a.users) });
+  },
+  deleteUser({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = ownerUser(d.token); if (!a) return fail("forbidden");
+    const email = cleanEmail(d.email), u = a.users[email];
+    if (!u) return fail("nouser");
+    if (email === a.email) return fail("selfdelete");
+    if (u.role === "owner") return fail("owner");
+    delete a.users[email];
+    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
+    publishUsers("delete");
+    return ok({ users: allProfiles(a.users) });
+  },
+  getBizMeta({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = authUser(d.token); if (!a) return fail("session");
+    const bi = bizInfoFromRaw(a.bizRaw);
+    return ok({ version: bi.v, size: bi.json.length });
+  },
+  getBizChunk({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = authUser(d.token); if (!a) return fail("session");
+    const bi = bizInfoFromRaw(a.bizRaw);
+    const off = Math.max(0, Math.min(Number(d.offset) || 0, bi.json.length));
+    return ok({ version: bi.v, size: bi.json.length, chunk: bi.json.slice(off, off + 300000) });
+  },
+  saveBizBegin({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = authUser(d.token); if (!a) return fail("session");
+    const id = crypto.randomUUID();
+    uploads[id] = { email: a.email, data: "", started: Date.now(), next: 0 };
+    return ok({ uploadId: id });
+  },
+  saveBizChunk({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = authUser(d.token); if (!a) return fail("session");
+    const up = uploads[String(d.uploadId || "")];
+    if (!up || up.email !== a.email) return fail("upload");
+    if ((Number(d.index) || 0) !== up.next) return fail("order");
+    const chunk = String(d.data || "");
+    if (up.data.length + chunk.length > 45000000) return fail("toobig");
+    up.data += chunk;
+    up.next++;
+    return ok({ received: up.data.length });
+  },
+  saveBizCommit({ conn }, data) {
+    const d = parseData(data); if (!d) return fail("bad");
+    const a = authUser(d.token); if (!a) return fail("session");
+    const id = String(d.uploadId || "");
+    const up = uploads[id];
+    if (!up || up.email !== a.email) return fail("upload");
+    try { const parsed = JSON.parse(up.data); if (!parsed || typeof parsed !== "object") return fail("invalid"); } catch (e) { return fail("invalid"); }
+    const bi = bizInfoFromRaw(a.bizRaw);
+    const version = bi.v + 1;
+    try { writeState(a.users, JSON.stringify({ v: version, json: up.data })); } catch (e) { return fail("full"); }
+    delete uploads[id];
+    try { pubsub.publish("bizupdates", JSON.stringify({ version: version })); } catch (e) {}
+    return ok({ version: version });
+  }
+};
+</script>
+
 <script>
   // ================= helpers =================
   // Phone home-screen ("app") support: fullscreen open + app icon when added from the phone browser.
@@ -2252,11 +2556,11 @@
     }
     if (!document.title) document.title = "Business System";
     // Proper installable PWA only when served as a top-level site (e.g. GitHub Pages):
-    // copy manifest.webmanifest + sw.js + icon-192/512.png next to index.html in the repo root.
+    // copy .web + sw.js + icon-192/512.png next to index.html in the repo root.
     // Inside the Perchance iframe this stays off — there the $meta icon home-screen shortcut is used.
     if (/github\.io$/i.test(location.hostname)) {
-      if (!document.querySelector('link[rel="manifest"]')) {
-        const mf = document.createElement("link"); mf.rel = "manifest"; mf.href = "manifest.webmanifest"; head.appendChild(mf);
+      if (!document.querySelector('link[rel=""]')) {
+        const mf = document.createElement("link"); mf.rel = ""; mf.href = ".web"; head.appendChild(mf);
       }
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     }
@@ -2411,7 +2715,7 @@
     return loadUsers().find(u => u.email === norm) || null;
   }
   function saveSession(user) {
-    const data = JSON.stringify({ email: user.email, name: user.name, at: Date.now() });
+    const data = JSON.stringify({ email: user.email, name: user.name, at: Date.now(), token: serverMode ? serverToken : undefined, server: serverMode || undefined });
     if (rememberInput.checked) localStorage.setItem(SESSION_KEY, data);
     else sessionStorage.setItem(SESSION_KEY, data);
   }
@@ -2464,6 +2768,241 @@
   }
   function saveBizDB() {
     try { localStorage.setItem(bizKey(), JSON.stringify(bizDB)); } catch (e) {}
+    scheduleServerPush();
+  }
+
+  // ================= shared server (accounts + company data sync) =================
+  let serverMode = false;
+  let serverBizReady = false;
+  let serverSocket = null;
+  let serverToken = null;
+  let bizVersion = 0;
+  let bizPushTimer = null;
+  let bizPushing = false;
+  let bizPushAgain = false;
+  let downloadingBiz = false;
+  let bizDownloadTimer = null;
+  let reconnectTries = 0;
+  let serverUsersCache = null;
+
+  function serverProfileToUser(p) {
+    const perms = (p.role === "owner" || p.role === "admin") ? ALL_PERM_IDS.slice() : (p.permissions || []).slice();
+    return { name: p.name, email: p.email, role: p.role, permissions: perms, active: p.active !== false, status: p.status };
+  }
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  }
+  function attachServerSocketHandlers(sock) {
+    if (sock.__bizHandlersAttached) return;
+    sock.__bizHandlersAttached = true;
+    sock.addEventListener("message", (ev) => {
+      try {
+        const m = JSON.parse(ev.data);
+        if (!m || typeof m !== "object") return;
+        if (typeof m.version === "number" && serverMode && serverToken && !downloadingBiz && m.version > bizVersion) {
+          clearTimeout(bizDownloadTimer);
+          bizDownloadTimer = setTimeout(() => {
+            downloadBizFromServer().then((changed) => { if (changed && !dashboardAppEl.hidden) renderAllBusiness(); });
+          }, 600);
+        } else if (m.action !== undefined && serverMode && serverToken) {
+          refreshServerUsers();
+        }
+      } catch (e) {}
+    });
+  }
+  function scheduleServerReconnect() {
+    if (!serverMode || !serverToken || reconnectTries > 12) return;
+    reconnectTries++;
+    setTimeout(async () => {
+      const sock = await ensureServerSocket();
+      if (!sock || !serverToken) return;
+      reconnectTries = 0;
+      try {
+        const res = await rpc("resume", { token: serverToken }, 15000);
+        if (res && res.ok) {
+          const changed = await downloadBizFromServer();
+          if (changed && !dashboardAppEl.hidden) renderAllBusiness();
+          refreshServerUsers();
+        }
+      } catch (e) {}
+    }, Math.min(30000, 3000 * reconnectTries));
+  }
+  function ensureServerSocket() {
+    if (serverSocket && serverSocket.readyState === 1) return Promise.resolve(serverSocket);
+    return new Promise((resolve) => {
+      let factory = null;
+      try { factory = root.createServerSocket; } catch (e) {}
+      if (!factory) factory = window.createServerSocket;
+      if (!factory) { resolve(null); return; }
+      let sock = null;
+      try { sock = factory(); } catch (e) { resolve(null); return; }
+      serverSocket = sock;
+      let done = false;
+      const finish = (v) => { if (!done) { done = true; resolve(v); } };
+      try {
+        sock.addEventListener("open", () => { attachServerSocketHandlers(sock); finish(sock); });
+        sock.addEventListener("error", () => finish(null));
+        sock.addEventListener("close", () => {
+          if (serverSocket === sock) serverSocket = null;
+          finish(null);
+          scheduleServerReconnect();
+        });
+      } catch (e) { finish(null); }
+      setTimeout(() => finish(sock && sock.readyState === 1 ? sock : null), 9000);
+    });
+  }
+  async function rpc(method, payload, timeoutMs) {
+    const sock = await ensureServerSocket();
+    if (!sock) throw new Error("noserver");
+    const raw = await withTimeout(sock.rpc[method](JSON.stringify(payload || {})), timeoutMs || 25000);
+    return JSON.parse(raw);
+  }
+  async function downloadBizFromServer() {
+    if (downloadingBiz || !serverToken) return false;
+    downloadingBiz = true;
+    let changed = false;
+    try {
+      const meta = await rpc("getBizMeta", { token: serverToken });
+      if (!meta || !meta.ok) return false;
+      if (meta.size > 0) {
+        let json = "";
+        let offset = 0;
+        let okAll = true;
+        while (offset < meta.size) {
+          const part = await rpc("getBizChunk", { token: serverToken, offset: offset });
+          if (!part || !part.ok || typeof part.chunk !== "string" || part.version !== meta.version) { okAll = false; break; }
+          json += part.chunk;
+          offset += part.chunk.length;
+          if (!part.chunk.length) break;
+        }
+        if (okAll && json.length === meta.size) {
+          bizDB = normalizeDB(JSON.parse(json));
+          bizVersion = meta.version;
+          changed = true;
+          try { localStorage.setItem(bizKey(), json); } catch (e) {}
+        }
+      } else if (meta.size === 0) {
+        bizVersion = meta.version;
+        if (!bizDB) loadBizDB();
+        serverBizReady = true;
+        await pushBizToServer();
+      } else {
+        bizVersion = meta.version;
+      }
+      return changed;
+    } catch (e) { return false; }
+    finally { downloadingBiz = false; }
+  }
+  function scheduleServerPush() {
+    if (!serverMode || !serverBizReady || !serverToken || !currentUser) return;
+    clearTimeout(bizPushTimer);
+    bizPushTimer = setTimeout(() => { pushBizToServer(); }, 900);
+  }
+  async function pushBizToServer() {
+    if (!serverToken || !bizDB || bizPushing) { if (bizPushing) bizPushAgain = true; return false; }
+    bizPushing = true;
+    let okPush = false;
+    try {
+      const json = JSON.stringify(bizDB);
+      const begin = await rpc("saveBizBegin", { token: serverToken });
+      if (!begin || !begin.ok) return false;
+      const CH = 300000;
+      let idx = 0;
+      for (let off = 0; off < json.length; off += CH, idx++) {
+        const r = await rpc("saveBizChunk", { token: serverToken, uploadId: begin.uploadId, index: idx, data: json.slice(off, off + CH) });
+        if (!r || !r.ok) return false;
+      }
+      const commit = await rpc("saveBizCommit", { token: serverToken, uploadId: begin.uploadId });
+      if (commit && commit.ok) { bizVersion = commit.version; okPush = true; }
+      return okPush;
+    } catch (e) { return false; }
+    finally {
+      bizPushing = false;
+      if (bizPushAgain) { bizPushAgain = false; scheduleServerPush(); }
+    }
+  }
+  async function refreshServerUsers() {
+    if (!serverMode || !serverToken) return null;
+    try {
+      const r = await rpc("listUsers", { token: serverToken });
+      if (r && r.ok) { serverUsersCache = r.users; renderUsers(); return r.users; }
+    } catch (e) {}
+    return null;
+  }
+  async function enterServerSession(res) {
+    serverMode = true;
+    serverToken = res.token || serverToken;
+    bizVersion = res.bizVersion || 0;
+    const user = serverProfileToUser(res.profile);
+    saveSession(user);
+    await downloadBizFromServer();
+    serverBizReady = true;
+    showDashboard(user);
+    refreshServerUsers();
+  }
+  async function resumeServerSession(session) {
+    try {
+      const sock = await ensureServerSocket();
+      if (!sock) return false;
+      serverToken = session.token;
+      const res = await rpc("resume", { token: session.token }, 15000);
+      if (!res || !res.ok) { serverToken = null; clearSession(); return false; }
+      serverMode = true;
+      bizVersion = res.bizVersion || 0;
+      await downloadBizFromServer();
+      serverBizReady = true;
+      showDashboard(serverProfileToUser(res.profile));
+      refreshServerUsers();
+      return true;
+    } catch (e) { serverToken = null; return false; }
+  }
+  async function tryServerAuth() {
+    let sock = null;
+    try { sock = await ensureServerSocket(); } catch (e) { sock = null; }
+    if (!sock) return false;
+    const email = emailInput.value.trim().toLowerCase();
+    try {
+      if (mode === "signup") {
+        let initialBiz = "";
+        try { const raw = localStorage.getItem(bizKey()); if (raw && raw.length < 900000) initialBiz = raw; } catch (e) {}
+        const res = await rpc("signup", { name: nameInput.value.trim(), email: email, password: passwordInput.value, permissions: ["invoices", "quotations"], initialBiz: initialBiz });
+        if (!res || !res.ok) {
+          if (res && res.err === "exists") { setFieldError(emailInput, $("emailErrorEl"), "An account with this email already exists. Try signing in."); shakeCard(); return true; }
+          if (res && res.err === "busy") { showBanner("Too many attempts \u2014 please wait a minute and try again.", "error"); return true; }
+          return false;
+        }
+        if (res.pending) {
+          setMode("login");
+          emailInput.value = email;
+          showBanner("Account created for " + email + ". The 1st Owner still needs to approve it \u2014 after approval you can sign in with the same email and password on any phone or computer.", "success");
+          showToast("Waiting for Owner approval.");
+          return true;
+        }
+        await enterServerSession(res);
+        showToast("Account created \u2014 welcome, " + res.profile.name.split(/\s+/)[0] + "!");
+        return true;
+      }
+      const res = await rpc("login", { email: email, password: passwordInput.value });
+      if (!res || !res.ok) {
+        if (res && res.err === "pending") {
+          showBanner("Your account is waiting for the 1st Owner\u2019s approval. Please try signing in again after the Owner approves it.", "error");
+          shakeCard(); return true;
+        }
+        if (res && res.err === "disabled") {
+          showBanner("This account has been disabled. Please contact your administrator.", "error");
+          shakeCard(); return true;
+        }
+        if (res && (res.err === "badpass" || res.err === "busy")) {
+          showBanner("Incorrect email or password. Please try again.", "error");
+          setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
+          shakeCard(); return true;
+        }
+        return false;
+      }
+      await enterServerSession(res);
+      showToast("Welcome back, " + res.profile.name.split(/\s+/)[0] + "!");
+      return true;
+    } catch (e) { return false; }
   }
   function nextNumber(kind) {
     const prefix = kind === "invoice" ? "INV" : kind === "quotation" ? "QUO" : "GRN";
@@ -2529,12 +3068,12 @@
       formTitleEl.textContent = "Welcome back";
       formSubEl.textContent = "Enter your details to sign in to your account.";
       submitLabelEl.textContent = "Sign In";
-      finePrintEl.textContent = "Your account and company data are saved in this browser. Use Settings → Backup to export your data.";
+      finePrintEl.textContent = "Same email + password works on phone and computer \u2014 your account and company data are shared on this system\u2019s server. (The GitHub copy keeps data in that browser only.)";
     } else if (isSignup) {
       formTitleEl.textContent = "Create your account";
       formSubEl.textContent = "Join in under a minute. No credit card needed.";
       submitLabelEl.textContent = "Create Account";
-      finePrintEl.textContent = "By creating an account you agree to the Terms & Privacy Policy. Stored locally in this browser.";
+      finePrintEl.textContent = "By creating an account you agree to the Terms & Privacy Policy. First account becomes Owner; later accounts need the Owner\u2019s approval.";
       updateStrength();
     } else {
       formTitleEl.textContent = "Reset your password";
@@ -2647,6 +3186,11 @@
         showBanner("If an account exists for " + emailInput.value.trim() + ", a password reset link has been sent to it. (Browser-only version: no email is actually sent.)", "success");
         showToast("Reset request noted. (Browser-only version: no email is sent.)");
         return;
+      }
+
+      if (mode === "login" || mode === "signup") {
+        const handled = await tryServerAuth();
+        if (handled) return;
       }
 
       const email = emailInput.value.trim().toLowerCase();
@@ -2809,7 +3353,7 @@
   }
 
   function showDashboard(user) {
-    const record = findUser(user.email) || user;
+    const record = serverMode ? user : (findUser(user.email) || user);
     currentUser = Object.assign({}, record, { permissions: (record.permissions || []).slice() });
     pageWrapEl.hidden = true;
     dashboardAppEl.hidden = false;
@@ -2844,6 +3388,12 @@
   }
 
   function doLogout() {
+    if (serverMode && serverToken) {
+      try { rpc("logout", { token: serverToken }, 5000).catch(() => {}); } catch (e) {}
+    }
+    serverMode = false;
+    serverBizReady = false;
+    serverToken = null;
     clearSession();
     showLogin();
     setMode("login");
@@ -3071,8 +3621,69 @@
   }
 
   // ================= document editors (invoice / quotation / GRN) =================
-  function createItemRow(item) {
+  function createSpecRow(spec) {
+    const r = el("div", "specRow");
+    const k = el("input", "specK"); k.type = "text"; k.placeholder = "Spec name (e.g. Processor)"; k.value = spec && spec.k ? spec.k : "";
+    const v = el("input", "specV"); v.type = "text"; v.placeholder = "Value (e.g. Intel Core i5, 13th Gen)"; v.value = spec && spec.v ? spec.v : "";
+    const up = el("button", "specBtn specUpBtn", "\u2191"); up.type = "button"; up.title = "Move up";
+    const dn = el("button", "specBtn specDownBtn", "\u2193"); dn.type = "button"; dn.title = "Move down";
+    const del = el("button", "specBtn specDelBtn", "\u00d7"); del.type = "button"; del.title = "Remove spec";
+    r.appendChild(k); r.appendChild(v); r.appendChild(up); r.appendChild(dn); r.appendChild(del);
+    return r;
+  }
+  function updateSpecToggle(row) {
+    const btn = row.querySelector(".itSpecsToggle");
+    const panel = row.querySelector(".itemSpecs");
+    if (!btn || !panel) return;
+    const n = row.querySelectorAll(".specRow").length;
+    btn.textContent = (panel.hidden ? "\u25b8" : "\u25be") + " Specifications" + (n ? " (" + n + ")" : "");
+  }
+  function parseSpecLines(text) {
+    const out = [];
+    String(text || "").split(/\r?\n/).forEach(line => {
+      const t = line.trim();
+      if (!t) return;
+      let k = "", v = "";
+      if (t.includes("\t")) { const i = t.indexOf("\t"); k = t.slice(0, i).trim(); v = t.slice(i + 1).trim(); }
+      else if (t.includes("|")) { const i = t.indexOf("|"); k = t.slice(0, i).trim(); v = t.slice(i + 1).trim(); }
+      else if (t.includes(": ")) { const i = t.indexOf(": "); k = t.slice(0, i).trim(); v = t.slice(i + 2).trim(); }
+      else if (t.includes(" - ")) { const i = t.indexOf(" - "); k = t.slice(0, i).trim(); v = t.slice(i + 3).trim(); }
+      else if (t.includes("=")) { const i = t.indexOf("="); k = t.slice(0, i).trim(); v = t.slice(i + 1).trim(); }
+      else { v = t; }
+      if (k || v) out.push({ k: k, v: v });
+    });
+    return out;
+  }
+  function parseProductLines(text) {
+    const out = [];
+    const num = (p) => { const n = parseFloat(String(p || "").replace(/[^\d.\-]/g, "")); return isNaN(n) ? null : n; };
+    String(text || "").split(/\r?\n/).forEach(line => {
+      const t = line.trim();
+      if (!t) return;
+      let parts = null;
+      if (t.includes("\t")) parts = t.split("\t").map(s => s.trim()).filter(s => s !== "");
+      else if (t.includes(",")) parts = t.split(",").map(s => s.trim()).filter(s => s !== "");
+      if (parts && parts.length >= 2) {
+        const last = num(parts[parts.length - 1]);
+        if (last !== null) {
+          let qty = 1;
+          let nameParts = parts.slice(0, -1);
+          const first = num(parts[0]);
+          if (parts.length >= 3 && first !== null && /^\d/.test(parts[0])) { qty = first; nameParts = parts.slice(1, -1); }
+          const name = nameParts.join(" ").trim();
+          if (name) { out.push({ qty: qty, name: name, rate: last }); return; }
+        }
+      }
+      let m = t.match(/^(\d+(?:\.\d+)?)\s+(.+?)\s+([\d,]+(?:\.\d+)?)$/);
+      if (m) { out.push({ qty: parseFloat(m[1]), name: m[2].trim(), rate: num(m[3]) }); return; }
+      m = t.match(/^(.+?)\s+([\d,]+(?:\.\d+)?)$/);
+      if (m) out.push({ qty: 1, name: m[1].trim(), rate: num(m[2]) });
+    });
+    return out;
+  }
+  function createItemRow(item, withSpecsFlag) {
     const row = el("div", "itemRow");
+    const top = el("div", "itemTop");
     const name = el("input", "itName");
     name.type = "text";
     name.setAttribute("list", "stockNameList");
@@ -3088,7 +3699,32 @@
     const del = el("button", "itRemove", "×");
     del.type = "button";
     del.setAttribute("aria-label", "Remove item");
-    row.appendChild(name); row.appendChild(qty); row.appendChild(rate); row.appendChild(total); row.appendChild(del);
+    top.appendChild(name); top.appendChild(qty); top.appendChild(rate); top.appendChild(total); top.appendChild(del);
+    row.appendChild(top);
+    const withSpecs = withSpecsFlag !== undefined ? withSpecsFlag : !(item && item.withSpecs === false);
+    if (withSpecs) {
+      const toggle = el("button", "itSpecsToggle", "\u25b8 Specifications"); toggle.type = "button";
+      row.appendChild(toggle);
+      const panel = el("div", "itemSpecs");
+      panel.hidden = !(item && item.specs && item.specs.length);
+      panel.appendChild(el("div", "specHead", "Technical specifications (rows with an empty value are not printed)"));
+      const list = el("div", "specList");
+      (item && item.specs ? item.specs : []).forEach(s => list.appendChild(createSpecRow(s)));
+      if (!list.children.length) list.appendChild(createSpecRow());
+      panel.appendChild(list);
+      const add = el("button", "specAddBtn specAddRowBtn", "+ Add spec row"); add.type = "button";
+      panel.appendChild(add);
+      const impHint = el("div", "editorHint", "Paste spec lines copied from a specs table \u2014 one per line as Label, then Tab / | / : , then the value:");
+      impHint.style.margin = "10px 0 6px";
+      panel.appendChild(impHint);
+      const ta = el("textarea", "specImportText"); ta.rows = 3;
+      ta.placeholder = "PROCESSOR\tAMD Ryzen 7 7445HS (6 cores)\nMEMORY\t16 GB DDR5-5600";
+      panel.appendChild(ta);
+      const impBtn = el("button", "specAddBtn specImportBtn", "Import spec lines"); impBtn.type = "button"; impBtn.style.marginTop = "8px";
+      panel.appendChild(impBtn);
+      row.appendChild(panel);
+      updateSpecToggle(row);
+    }
     return row;
   }
 
@@ -3098,7 +3734,13 @@
       const name = row.querySelector(".itName").value.trim();
       const qty = parseFloat(row.querySelector(".itQty").value) || 0;
       const rate = parseFloat(row.querySelector(".itRate").value) || 0;
-      if (name || qty > 0 || rate > 0) items.push({ name: name, qty: qty, rate: rate });
+      const specs = [];
+      row.querySelectorAll(".specRow").forEach(sr => {
+        const k = sr.querySelector(".specK").value.trim();
+        const v = sr.querySelector(".specV").value.trim();
+        if (k || v) specs.push({ k: k, v: v });
+      });
+      if (name || qty > 0 || rate > 0) items.push({ name: name, qty: qty, rate: rate, specs: specs });
     });
     return items;
   }
@@ -3125,6 +3767,38 @@
     ed.form.addEventListener("input", () => recalcEditor(ed));
     ed.form.addEventListener("change", () => recalcEditor(ed));
     ed.rows.addEventListener("click", (e) => {
+      const specBtn = e.target.closest(".itSpecsToggle,.specAddRowBtn,.specImportBtn,.specDelBtn,.specUpBtn,.specDownBtn");
+      if (specBtn) {
+        const sRow = specBtn.closest(".itemRow");
+        const panel = sRow.querySelector(".itemSpecs");
+        const list = sRow.querySelector(".specList");
+        if (specBtn.classList.contains("itSpecsToggle")) {
+          panel.hidden = !panel.hidden;
+        } else if (specBtn.classList.contains("specUpBtn")) {
+          const r = specBtn.closest(".specRow");
+          if (r.previousElementSibling) list.insertBefore(r, r.previousElementSibling);
+        } else if (specBtn.classList.contains("specDownBtn")) {
+          const r = specBtn.closest(".specRow");
+          if (r.nextElementSibling) list.insertBefore(r.nextElementSibling, r);
+        } else if (specBtn.classList.contains("specDelBtn")) {
+          const r = specBtn.closest(".specRow");
+          if (list.children.length > 1) r.remove();
+          else { r.querySelector(".specK").value = ""; r.querySelector(".specV").value = ""; }
+        } else if (specBtn.classList.contains("specImportBtn")) {
+          const ta = sRow.querySelector(".specImportText");
+          const parsed = parseSpecLines(ta.value).filter(s => s.k && s.v);
+          if (!parsed.length) { showToast("No spec lines found \u2014 paste lines like: Processor [tab] Intel Core i5"); return; }
+          parsed.forEach(s => list.appendChild(createSpecRow(s)));
+          ta.value = "";
+          panel.hidden = false;
+          showToast("Imported " + parsed.length + " spec line(s).");
+        } else {
+          list.appendChild(createSpecRow());
+        }
+        updateSpecToggle(sRow);
+        recalcEditor(ed);
+        return;
+      }
       const btn = e.target.closest(".itRemove");
       if (!btn) return;
       const row = btn.closest(".itemRow");
@@ -3133,6 +3807,9 @@
         row.querySelector(".itName").value = "";
         row.querySelector(".itQty").value = 1;
         row.querySelector(".itRate").value = "";
+        const list = row.querySelector(".specList");
+        if (list) { list.innerHTML = ""; list.appendChild(createSpecRow()); }
+        updateSpecToggle(row);
       }
       recalcEditor(ed);
     });
@@ -3147,7 +3824,7 @@
       }
     });
     if (ed.addBtn) ed.addBtn.addEventListener("click", () => {
-      const row = createItemRow();
+      const row = createItemRow(null, ed.key !== "grn");
       ed.rows.appendChild(row);
       row.querySelector(".itName").focus();
       recalcEditor(ed);
@@ -3202,7 +3879,7 @@
     if (ed.notes) ed.notes.value = "";
     if (ed.warranty) ed.warranty.value = 0;
     ed.rows.innerHTML = "";
-    ed.rows.appendChild(createItemRow());
+    ed.rows.appendChild(createItemRow(null, ed.key !== "grn"));
     recalcEditor(ed);
   }
   function resetAllEditors() {
@@ -3219,6 +3896,28 @@
   }
 
   Object.values(EDITORS).forEach(bindEditor);
+
+  function importProductLines(ed, textareaId) {
+    const ta = $(textareaId);
+    if (!ta) return;
+    const parsed = parseProductLines(ta.value);
+    if (!parsed.length) { showToast("No product lines found \u2014 use: Qty [tab] Description [tab] Unit price"); return; }
+    parsed.forEach(it => {
+      let row = Array.from(ed.rows.querySelectorAll(".itemRow")).find(r =>
+        !r.querySelector(".itName").value.trim() &&
+        !r.querySelector(".itRate").value.trim() &&
+        !Array.from(r.querySelectorAll(".specV")).some(i => i.value.trim()));
+      if (!row) { row = createItemRow(null, ed.key !== "grn"); ed.rows.appendChild(row); }
+      row.querySelector(".itName").value = it.name;
+      row.querySelector(".itQty").value = it.qty;
+      row.querySelector(".itRate").value = it.rate;
+    });
+    ta.value = "";
+    recalcEditor(ed);
+    showToast("Imported " + parsed.length + " product line(s).");
+  }
+  $("invImportItemsBtn").addEventListener("click", () => importProductLines(EDITORS.inv, "invPasteItems"));
+  $("quoImportItemsBtn").addEventListener("click", () => importProductLines(EDITORS.quo, "quoPasteItems"));
 
   function openEditor(section, wrapId, focusId) {
     if (section === "invoices" || section === "quotations") showDocuments(section);
@@ -3239,7 +3938,7 @@
     for (const it of itemsRaw) {
       if (!(it.qty > 0)) return { error: 'Please enter a quantity greater than 0 for "' + it.name + '".' };
       if (it.rate < 0) return { error: 'Rate cannot be negative for "' + it.name + '".' };
-      items.push({ name: it.name, qty: it.qty, rate: it.rate });
+      items.push({ name: it.name, qty: it.qty, rate: it.rate, specs: it.specs || [] });
     }
     const totals = calcTotals(items, ed.discount ? parseFloat(ed.discount.value) || 0 : 0, ed.tax ? parseFloat(ed.tax.value) || 0 : 0);
     return {
@@ -3394,6 +4093,23 @@
       const a = el("td", "r", fmtMoney(it.qty * it.rate));
       tr.appendChild(q); tr.appendChild(r); tr.appendChild(a);
       tbody.appendChild(tr);
+      const specs = (it.specs || []).filter(s => s.k && s.v);
+      if (specs.length) {
+        const str = el("tr");
+        const std = el("td");
+        std.colSpan = 4;
+        std.appendChild(el("div", "printSpecsTitle", "Specifications"));
+        const tbl = el("table", "printSpecs");
+        specs.forEach(s => {
+          const sr = el("tr");
+          sr.appendChild(el("td", "", s.k));
+          sr.appendChild(el("td", "", s.v));
+          tbl.appendChild(sr);
+        });
+        std.appendChild(tbl);
+        str.appendChild(std);
+        tbody.appendChild(str);
+      }
     });
 
     $("printSubtotalEl").textContent = fmtMoney(doc.subtotal || 0);
@@ -4603,6 +5319,36 @@
     const roleSel = $("teamUserRole").value;
     if (name.length < 2) { showToast("Please enter the user's full name."); $("teamUserName").focus(); return; }
     if (!emailOk(email)) { showToast("Please enter a valid email address."); $("teamUserEmail").focus(); return; }
+    if (serverMode) {
+      if (!currentUser || currentUser.role !== "owner") { showToast("Only the 1st Owner can manage accounts."); return; }
+      const cache = serverUsersCache || [];
+      const editingS = editingUserId ? cache.find(u => u.email === editingUserId) : null;
+      if (cache.some(u => u.email === email && (!editingS || u.email !== editingS.email))) { showToast("A user with this email already exists."); $("teamUserEmail").focus(); return; }
+      if (!editingS && password.length < 8) { showToast("Password must be at least 8 characters."); $("teamUserPassword").focus(); return; }
+      if (editingS && password && password.length < 8) { showToast("New password must be at least 8 characters."); $("teamUserPassword").focus(); return; }
+      const roleS = editingS && editingS.role === "owner" ? "owner" : roleSel;
+      const permsS = roleS === "owner" || roleS === "admin" ? ALL_PERM_IDS.slice() : getTickedPerms();
+      const activeS = $("teamUserActive").checked;
+      const isSelfS = !!(editingS && currentUser && editingS.email === currentUser.email);
+      if (isSelfS && !activeS) { showToast("You cannot disable your own account."); return; }
+      let res = null;
+      if (editingS) {
+        res = await rpc("updateUser", { token: serverToken, targetEmail: editingS.email, name: name, email: email, role: roleS, permissions: permsS, active: activeS, password: password || "" });
+      } else {
+        res = await rpc("adminCreateUser", { token: serverToken, name: name, email: email, password: password, role: roleS, permissions: permsS, active: activeS });
+      }
+      if (!res || !res.ok) { showToast("Could not save user (" + ((res && res.err) || "server error") + ")."); return; }
+      if (res.users) serverUsersCache = res.users;
+      showToast(editingS ? "User updated \u2014 " + name + " now has " + permsS.length + " permission(s) ticked." : "User created \u2014 " + name + " can now log in with " + email + ".");
+      resetUserForm();
+      if (isSelfS && res.profile) {
+        currentUser = Object.assign({}, currentUser, serverProfileToUser(res.profile));
+        paintUser();
+        applyPermissions();
+      }
+      renderAllBusiness();
+      return;
+    }
     const users = loadUsers();
     const editing = editingUserId ? users.find(u => u.id === editingUserId || u.email === editingUserId) : null;
     const duplicate = users.some(u => u.email === email && (!editing || u.email !== editing.email));
@@ -4652,11 +5398,71 @@
     }
   });
 
+  let currentUsersTab = "list";
+  function setUsersTab(tab) {
+    if (tab !== "approvals" && tab !== "list") tab = "list";
+    if (tab === "approvals" && !(currentUser && currentUser.role === "owner")) tab = "list";
+    currentUsersTab = tab;
+    ["usersFormCardEl", "usersTableCardEl"].forEach(id => { const n = $(id); if (n) n.hidden = tab !== "list"; });
+    const ap = $("ownerApprovalsPanelEl");
+    if (ap) ap.hidden = tab !== "approvals";
+    document.querySelectorAll("[data-users-tab]").forEach(b => {
+      const on = b.dataset.usersTab === tab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (tab === "approvals") renderUsers();
+  }
+  document.querySelectorAll("[data-users-tab]").forEach(btn => btn.addEventListener("click", () => setUsersTab(btn.dataset.usersTab)));
+  function updatePendingBadge() {
+    const btn = $("usersTabApprovalsBtn"), badge = $("pendingUsersCountEl");
+    const isOwner = !!(currentUser && currentUser.role === "owner");
+    if (btn) btn.hidden = !isOwner;
+    const n = serverMode && serverUsersCache ? serverUsersCache.filter(u => u.status === "pending").length : 0;
+    if (badge) { badge.textContent = n; badge.hidden = !n; }
+    if (!isOwner && currentUsersTab === "approvals") setUsersTab("list");
+  }
+  async function approveServerUser(email) {
+    try {
+      const res = await rpc("approveUser", { token: serverToken, email: email });
+      if (res && res.ok) { if (res.users) serverUsersCache = res.users; renderUsers(); showToast(email + " approved \u2014 they can now log in."); }
+      else showToast("Could not approve (" + ((res && res.err) || "server error") + ").");
+    } catch (e) { showToast("Server unreachable \u2014 please try again."); }
+  }
+  async function rejectServerUser(email) {
+    try {
+      const res = await rpc("rejectUser", { token: serverToken, email: email });
+      if (res && res.ok) { if (res.users) serverUsersCache = res.users; renderUsers(); showToast("Request from " + email + " rejected."); }
+      else showToast("Could not reject (" + ((res && res.err) || "server error") + ").");
+    } catch (e) { showToast("Server unreachable \u2014 please try again."); }
+  }
+  function renderPendingApprovals(usersList) {
+    const wrap = $("pendingUsersEl");
+    const empty = $("pendingUsersEmptyEl");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    const pendings = (usersList || []).filter(u => u.status === "pending");
+    pendings.forEach(u => {
+      const row = el("div", "chqStopRow");
+      row.style.cursor = "default";
+      const info = el("div");
+      info.style.flex = "1";
+      info.appendChild(el("div", "cellMain", u.name));
+      info.appendChild(el("div", "cellSub", u.email + (u.createdAt ? " \u00b7 signed up " + fmtDateTime(u.createdAt) : "")));
+      row.appendChild(info);
+      const acts = el("div", "rowActions");
+      acts.appendChild(miniBtn("Approve", "miniBtnPrimary", () => approveServerUser(u.email)));
+      acts.appendChild(miniBtn("Reject", "miniBtnDanger", () => rejectServerUser(u.email)));
+      row.appendChild(acts);
+      wrap.appendChild(row);
+    });
+    if (empty) empty.hidden = pendings.length > 0;
+  }
   function renderUsers() {
     const tbody = $("userTbodyEl");
     if (!tbody) return;
     tbody.innerHTML = "";
-    const users = loadUsers();
+    const users = serverMode ? (serverUsersCache || []) : loadUsers();
     const q = searchQueryFor("users");
     users
       .filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
@@ -4687,12 +5493,15 @@
         cPerms.appendChild(el("div", "permSummary", labels.length ? labels.join(" · ") : "No permissions ticked"));
 
         const cStatus = el("td");
-        cStatus.appendChild(el("span", "pill " + (u.active === false ? "pillBounced" : "pillPaid"), u.active === false ? "Disabled" : "Active"));
+        if (u.status === "pending") cStatus.appendChild(el("span", "pill pillSent", "Waiting approval"));
+        else cStatus.appendChild(el("span", "pill " + (u.active === false ? "pillBounced" : "pillPaid"), u.active === false ? "Disabled" : "Active"));
 
         const cAct = el("td");
         const actions = el("div", "rowActions");
-        actions.appendChild(miniBtn("Edit", "", () => {
+        const canManage = !serverMode || (currentUser && (currentUser.role === "owner" || hasPerm("users")));
+        if (canManage) actions.appendChild(miniBtn("Edit", "", () => {
           editingUserId = u.email;
+          setUsersTab("list");
           $("userFormTitleEl").textContent = "Edit user — " + u.name;
           $("userSubmitBtn").textContent = "Save User";
           $("userCancelEditBtn").hidden = false;
@@ -4709,7 +5518,23 @@
           window.scrollTo({ top: 0, behavior: "smooth" });
           $("teamUserName").focus();
         }));
-        if (!isSelf && u.role !== "owner") {
+        if (serverMode && currentUser && currentUser.role === "owner" && u.status === "pending") {
+          actions.appendChild(miniBtn("Approve", "miniBtnPrimary", () => approveServerUser(u.email)));
+          actions.appendChild(miniBtn("Reject", "miniBtnDanger", () => rejectServerUser(u.email)));
+        }
+        if (!isSelf && u.role !== "owner" && canManage) {
+          if (serverMode) {
+            actions.appendChild(miniBtn(u.active === false ? "Enable" : "Disable", "", async () => {
+              const res = await rpc("setUserActive", { token: serverToken, email: u.email, active: u.active === false });
+              if (res && res.ok) { if (res.users) serverUsersCache = res.users; renderUsers(); showToast(u.name + (u.active === false ? " enabled." : " disabled \u2014 they can no longer log in.")); }
+              else showToast("Could not update user.");
+            }));
+            actions.appendChild(miniBtn("Delete", "miniBtnDanger", async () => {
+              const res = await rpc("deleteUser", { token: serverToken, email: u.email });
+              if (res && res.ok) { if (res.users) serverUsersCache = res.users; if (editingUserId === u.email) resetUserForm(); renderUsers(); showToast("User " + u.name + " deleted."); }
+              else showToast("Could not delete user.");
+            }));
+          } else {
           actions.appendChild(miniBtn(u.active === false ? "Enable" : "Disable", "", () => {
             const list = loadUsers().map(x => x.email === u.email ? Object.assign({}, x, { active: x.active === false ? true : false }) : x);
             saveUsers(list);
@@ -4722,11 +5547,19 @@
             renderAllBusiness();
             showToast("User " + u.name + " deleted.");
           }));
+          }
         }
         cAct.appendChild(actions);
         tr.appendChild(cUser); tr.appendChild(cRole); tr.appendChild(cPerms); tr.appendChild(cStatus); tr.appendChild(cAct);
         tbody.appendChild(tr);
       });
+    if (serverMode) {
+      renderPendingApprovals(users);
+      updatePendingBadge();
+      if (!serverUsersCache) refreshServerUsers();
+    } else {
+      updatePendingBadge();
+    }
   }
 
   // ---- settings: company / profile / prefs / backup ----
@@ -5193,6 +6026,13 @@
   (async () => {
     normalizeUsers();
     const session = loadSession();
+    if (session && session.token) {
+      const resumed = await resumeServerSession(session);
+      if (resumed) return;
+      if (session && findUser(session.email)) showDashboard({ name: session.name, email: session.email });
+      else setMode("login");
+      return;
+    }
     if (session && findUser(session.email)) {
       showDashboard({ name: session.name, email: session.email });
     } else {
