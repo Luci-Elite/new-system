@@ -2780,6 +2780,7 @@ self.rpc = {
   // ================= shared server (accounts + company data sync) =================
   let serverMode = false;
   let serverNoUserSeen = false;
+  let serverUnreachableSeen = false;
   let serverBizReady = false;
   let serverSocket = null;
   let serverToken = null;
@@ -2966,7 +2967,7 @@ self.rpc = {
   async function tryServerAuth() {
     let sock = null;
     try { sock = await ensureServerSocket(); } catch (e) { sock = null; }
-    if (!sock) return false;
+    if (!sock) { serverUnreachableSeen = true; return false; }
     const email = emailInput.value.trim().toLowerCase();
     try {
       if (mode === "signup") {
@@ -3015,7 +3016,7 @@ self.rpc = {
       await enterServerSession(res);
       showToast("Welcome back, " + res.profile.name.split(/\s+/)[0] + "!");
       return true;
-    } catch (e) { return false; }
+    } catch (e) { serverUnreachableSeen = true; return false; }
   }
   function nextNumber(kind) {
     const prefix = kind === "invoice" ? "INV" : kind === "quotation" ? "QUO" : "GRN";
@@ -3241,6 +3242,7 @@ self.rpc = {
       if (!user || user.passHash !== hash) {
         setLoading(false);
         if (serverNoUserSeen) showBanner("No shared account found for this email on the server yet. If you are the Master: open this link (perchance.org/" + window.generatorName + ") in the editor while logged in as the generator owner and Create Account once \u2014 that becomes the Master account. Everyone else: Create Account on this link and wait for the Master\u2019s approval, then sign in on any device. Accounts made on the GitHub copy cannot log in here.", "error");
+        else if (serverUnreachableSeen) showBanner("Could not reach the shared server (internet/browser connection issue). Open this page directly in Chrome or Safari at perchance.org/" + window.generatorName + " and try again \u2014 in-app browsers (e.g. inside Facebook/WhatsApp) and the GitHub copy cannot reach the shared accounts, so login works only in a full browser on this link.", "error");
         else showBanner("Incorrect email or password. Please try again, or create an account if you are new here.", "error");
         setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
         shakeCard();
@@ -5357,6 +5359,7 @@ self.rpc = {
       resetUserForm();
       if (isSelfS && res.profile) {
         currentUser = Object.assign({}, currentUser, serverProfileToUser(res.profile));
+        saveSession(currentUser);
         paintUser();
         applyPermissions();
       }
@@ -5401,11 +5404,12 @@ self.rpc = {
       showToast("User created — " + name + " can now log in with " + email + ".");
     }
 
-    const freshSelf = currentUser && loadUsers().find(u => u.email === currentUser.email);
+    const freshSelf = currentUser && loadUsers().find(u => u.email === (isSelf ? email : currentUser.email));
     resetUserForm();
     renderAllBusiness();
     if (freshSelf) {
       currentUser = Object.assign({}, freshSelf, { permissions: (freshSelf.permissions || []).slice() });
+      saveSession(currentUser);
       paintUser();
       applyPermissions();
       renderAllBusiness();
