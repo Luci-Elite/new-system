@@ -609,6 +609,75 @@
     @page { margin: 13mm; }
   }
 
+  /* ===== logo upload + format studio ===== */
+  .logoDropZone {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    border: 2px dashed #cfd6e8; border-radius: 16px; padding: 16px 18px; margin-bottom: 18px;
+    background: #f8faff; cursor: pointer; transition: all .15s ease;
+  }
+  .logoDropZone:hover, .logoDropZone.dragOver { border-color: #7c3aed; background: #f3f0ff; }
+  .coLogoPreview {
+    width: 84px; height: 64px; border-radius: 12px; flex: 0 0 auto;
+    background: #fff; border: 1px solid #e4e8f2; display: grid; place-items: center;
+    font-size: 24px; color: #7c3aed; overflow: hidden;
+  }
+  .coLogoPreview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .logoDropTitle { font-size: 15px; font-weight: 800; color: #131a2e; }
+  .logoDropSub { font-size: 13px; color: #8a93a8; margin-top: 3px; line-height: 1.45; }
+  .fmtGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .fmtSwatches { display: flex; gap: 8px; margin: -6px 0 15px; align-items: center; }
+  .fmtSwatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #d4dae8; cursor: pointer; padding: 0; }
+  .fmtSwatch:hover { transform: scale(1.12); }
+  .rangeRow { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+  .rangeRow input[type="range"] { flex: 1; accent-color: #7c3aed; cursor: pointer; min-width: 0; }
+  .rangeVal { font-size: 13px; font-weight: 800; color: #4c1d95; background: #ede9fe; border-radius: 99px; padding: 3px 11px; white-space: nowrap; min-width: 58px; text-align: center; }
+  input[type="color"].bizInput { padding: 6px 8px; height: 46px; cursor: pointer; }
+  .fmtPreview {
+    --pAccent: #7c3aed; --pAccentSoft: #f3f0ff;
+    background: #fff; border: 1px solid #e4e8f2; border-radius: 14px; padding: 24px 26px;
+    box-shadow: 0 10px 28px rgba(31,38,135,.10); color: #131a2e; overflow: hidden;
+  }
+  .fmtPrevHead { display: flex; justify-content: space-between; gap: 16px; border-bottom: 3px solid var(--pAccent); padding-bottom: 12px; margin-bottom: 14px; }
+  .fmtPreview[data-layout="center"] .fmtPrevHead { flex-direction: column; align-items: center; text-align: center; }
+  .fmtPrevCompany { font-size: 19px; font-weight: 800; }
+  .fmtPrevMeta { font-size: 12px; color: #5b6478; margin-top: 3px; white-space: pre-line; }
+  .fmtPrevTitle { font-weight: 900; letter-spacing: .14em; color: var(--pAccent); }
+  .fmtPreview[data-layout="center"] .fmtPrevTitle { text-align: center; }
+  .fmtPrevTable { width: 100%; border-collapse: collapse; }
+  .fmtPrevTable th { background: var(--pAccentSoft); color: var(--pAccent); font-size: .82em; text-align: left; padding: 7px 9px; }
+  .fmtPrevTable td { padding: 7px 9px; border-bottom: 1px solid #eef1f8; font-size: 1em; }
+  .fmtPrevTable .r { text-align: right; }
+  .fmtPrevTotals { width: 210px; margin-left: auto; margin-top: 10px; }
+  .fmtPrevTotals .totalsRow.grand span:last-child { color: var(--pAccent); }
+  .fmtPreview[data-layout="center"] .fmtPrevTotals { margin-left: auto; margin-right: auto; }
+
+  /* users / permissions */
+  .permGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 9px; margin: 4px 0 6px; }
+  .permTickWrap {
+    display: flex; align-items: center; gap: 10px;
+    background: #f8faff; border: 1.5px solid #dfe3ee; border-radius: 12px;
+    padding: 11px 13px; font-size: 13.5px; font-weight: 600; color: #2a3247; cursor: pointer;
+  }
+  .permTickWrap:hover { border-color: #c4b5fd; background: #faf8ff; }
+  .permTickWrap input { width: 18px; height: 18px; accent-color: #7c3aed; cursor: pointer; flex: 0 0 auto; }
+  .permTickWrap.disabledTicks { opacity: .55; }
+  .presetRow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .presetRow .presetLabel { font-size: 13px; font-weight: 700; color: #8a93a8; margin-right: 2px; }
+  .permSummary { font-size: 12.5px; color: #5b6478; line-height: 1.55; }
+
+  /* print sheet format variables (set from Settings -> Format Studio) */
+  #printSheet { --docAccent: #7c3aed; --docAccentSoft: #f3f0ff; }
+  .printHead { border-bottom-color: var(--docAccent); }
+  .printDocTitle { color: var(--docAccent); }
+  .printTable th { background: var(--docAccentSoft); }
+  .printTable td { font-size: 1em; }
+  .printTotals .totalsRow.grand span:last-child { color: var(--docAccent); }
+  .printLogo { display: block; object-fit: contain; margin-bottom: 10px; width: auto; }
+  #printSheet[data-layout="center"] .printHead { flex-direction: column; align-items: center; text-align: center; }
+  #printSheet[data-layout="center"] .printDocTitle, #printSheet[data-layout="center"] .printMeta { text-align: center; }
+  #printSheet[data-layout="center"] .printLogo { margin-left: auto; margin-right: auto; }
+  .sideLogoImg { width: 100%; height: 100%; object-fit: cover; border-radius: 11px; display: block; }
+
   /* toast */
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 80px);
@@ -809,18 +878,12 @@
             </button>
           </div>
 
-          <div class="demoBox">
-            <span>Just want a look? Use the demo account:<br><code>demo@nova.app</code> · <code>Demo1234!</code></span>
-            <button type="button" id="demoFillBtn">Fill it in</button>
-          </div>
-        </div>
-
-        <p class="finePrint" id="finePrintEl">Demo only — accounts are saved in this browser’s local storage and are never sent to a server.</p>
+        <p class="finePrint" id="finePrintEl">Your account and company data are saved in this browser. Use Settings → Backup to export your data.</p>
       </div>
     </section>
   </main>
 
-  <div class="pageFooter">Demo login screen · Sign in, create an account, or reset your password</div>
+  <div class="pageFooter">Business dashboard · Sign in or create your account to get started</div>
 </div>
 
 <!-- ======================= DASHBOARD ======================= -->
@@ -829,7 +892,7 @@
 
     <aside class="dashSidebar">
       <div class="sideLogo">
-        <span class="logoMark">✦</span>
+        <span class="logoMark" id="sideLogoMark">✦</span>
         <span>Dashboard</span>
       </div>
 
@@ -839,43 +902,42 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
           Overview
         </button>
-        <button type="button" class="sideNavBtn" data-section="tasks">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          My Tasks
-          <span class="navBadge" id="taskCountBadgeEl">0</span>
-        </button>
 
         <div class="navGroup">BUSINESS</div>
-        <button type="button" class="sideNavBtn" data-section="invoices">
+        <button type="button" class="sideNavBtn" data-section="invoices" data-perm="invoices">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           Invoices
           <span class="navBadge" id="invCountBadgeEl" hidden>0</span>
         </button>
-        <button type="button" class="sideNavBtn" data-section="quotations">
+        <button type="button" class="sideNavBtn" data-section="quotations" data-perm="quotations">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9.5 13.5 2 2 3.5-4"/></svg>
           Quotations
         </button>
-        <button type="button" class="sideNavBtn" data-section="stock">
+        <button type="button" class="sideNavBtn" data-section="stock" data-perm="stock">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
           Stock
           <span class="navBadge" id="stockCountBadgeEl" hidden>0</span>
         </button>
-        <button type="button" class="sideNavBtn" data-section="grn">
+        <button type="button" class="sideNavBtn" data-section="grn" data-perm="grn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/><path d="M9 9.5 12 11l3-1.5"/></svg>
           GRN
         </button>
-        <button type="button" class="sideNavBtn" data-section="cheques">
+        <button type="button" class="sideNavBtn" data-section="cheques" data-perm="cheques">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
           Cheques
           <span class="navBadge" id="chqCountBadgeEl" hidden>0</span>
         </button>
-        <button type="button" class="sideNavBtn" data-section="warranty">
+        <button type="button" class="sideNavBtn" data-section="warranty" data-perm="warranty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
           Warranty
         </button>
 
         <div class="navGroup">ACCOUNT</div>
-        <button type="button" class="sideNavBtn" data-section="settings">
+        <button type="button" class="sideNavBtn" data-section="users" data-perm="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Team Users
+        </button>
+        <button type="button" class="sideNavBtn" data-section="settings" data-perm="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Settings
         </button>
@@ -887,6 +949,7 @@
           <div style="min-width:0;">
             <div class="sideUserName js-user-name">—</div>
             <div class="sideUserEmail js-user-email">—</div>
+            <div class="sideUserEmail js-user-role">User</div>
           </div>
         </div>
         <button type="button" class="sideLogoutBtn js-logout">
@@ -1045,7 +1108,7 @@
             <h2 class="greetTitle">Invoices</h2>
             <p class="greetSub">Create, print and track customer invoices. Stock is deducted automatically.</p>
           </div>
-          <button type="button" class="primaryBtn" id="newInvoiceBtn">+ New Invoice</button>
+          <button type="button" class="primaryBtn" id="newInvoiceBtn" data-perm="invoices">+ New Invoice</button>
         </div>
 
         <div class="dashCard editorCard" id="invEditorWrap" hidden>
@@ -1132,7 +1195,7 @@
             <h2 class="greetTitle">Quotations</h2>
             <p class="greetSub">Prepare price quotations and convert accepted ones into invoices in one click.</p>
           </div>
-          <button type="button" class="primaryBtn" id="newQuotationBtn">+ New Quotation</button>
+          <button type="button" class="primaryBtn" id="newQuotationBtn" data-perm="quotations">+ New Quotation</button>
         </div>
 
         <div class="dashCard editorCard" id="quoEditorWrap" hidden>
@@ -1242,7 +1305,7 @@
             </div>
             <div class="editorActions" style="margin-top:2px;">
               <button type="button" class="ghostBtn" id="stkCancelEditBtn" hidden>Cancel edit</button>
-              <button type="submit" class="primaryBtn" id="stkSubmitBtn">Add Item</button>
+              <button type="submit" class="primaryBtn" id="stkSubmitBtn" data-perm="stock">Add Item</button>
             </div>
           </form>
         </div>
@@ -1291,7 +1354,7 @@
             </div>
             <div class="editorHint">New product names are added to Stock automatically with this cost rate as the selling price — edit the price any time in Stock Management.</div>
             <div class="editorActions">
-              <button type="submit" class="primaryBtn">Save GRN &amp; Add to Stock</button>
+              <button type="submit" class="primaryBtn" id="grnSubmitBtn" data-perm="grn">Save GRN &amp; Add to Stock</button>
             </div>
           </form>
         </div>
@@ -1361,7 +1424,7 @@
               </div>
             </div>
             <div class="editorActions" style="margin-top:2px;">
-              <button type="submit" class="primaryBtn">Record Cheque</button>
+              <button type="submit" class="primaryBtn" id="chqSubmitBtn" data-perm="cheques">Record Cheque</button>
             </div>
           </form>
         </div>
@@ -1418,7 +1481,7 @@
               </div>
             </div>
             <div class="editorActions" style="margin-top:2px;">
-              <button type="submit" class="primaryBtn">Register Warranty</button>
+              <button type="submit" class="primaryBtn" id="warSubmitBtn" data-perm="warranty">Register Warranty</button>
             </div>
           </form>
         </div>
@@ -1432,16 +1495,64 @@
         </div>
       </section>
 
-      <!-- ============ TASKS ============ -->
-      <section id="section-tasks" hidden>
-        <h2 class="greetTitle">My Tasks</h2>
-        <p class="greetSub">Add, complete and remove your tasks. Saved in this browser.</p>
-        <form class="taskAddForm" id="taskFormEl">
-          <input class="taskAddInput" id="newTaskInput" type="text" placeholder="Type a new task and press Enter…" maxlength="120">
-          <button type="submit" class="primaryBtn">Add Task</button>
-        </form>
-        <div id="taskListEl"></div>
-        <p class="emptyNote" id="taskEmptyEl" hidden>No tasks here yet — add your first one above.</p>
+      <!-- ============ TEAM USERS ============ -->
+      <section id="section-users" hidden>
+        <h2 class="greetTitle">Team Users</h2>
+        <p class="greetSub">Create team accounts and tick exactly which permissions each person gets. They log in with their email and password.</p>
+
+        <div class="dashCard" style="margin-bottom:16px;">
+          <h3 id="userFormTitleEl">Add team user</h3>
+          <p class="cardSub">Admins get every permission. For regular users, tick only what they may do.</p>
+          <form id="userFormEl" novalidate>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="teamUserName">Full name *</label>
+                <input class="bizInput" id="teamUserName" type="text" placeholder="e.g. Kamal Silva">
+              </div>
+              <div>
+                <label class="bizLabel" for="teamUserEmail">Email address *</label>
+                <input class="bizInput" id="teamUserEmail" type="email" placeholder="name@company.lk">
+              </div>
+            </div>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="teamUserPassword" id="teamUserPasswordLabel">Password *</label>
+                <input class="bizInput" id="teamUserPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+              </div>
+              <div>
+                <label class="bizLabel" for="teamUserRole">Account type</label>
+                <select class="bizInput" id="teamUserRole">
+                  <option value="user">User (ticked permissions only)</option>
+                  <option value="admin">Admin (all permissions)</option>
+                </select>
+              </div>
+            </div>
+            <label class="bizLabel">Permissions — tick to allow</label>
+            <div class="presetRow">
+              <span class="presetLabel">Presets:</span>
+              <button type="button" class="miniBtn" id="presetAllBtn">All</button>
+              <button type="button" class="miniBtn" id="presetNoneBtn">None</button>
+              <button type="button" class="miniBtn" id="presetSalesBtn">Sales staff</button>
+              <button type="button" class="miniBtn" id="presetWarehouseBtn">Warehouse staff</button>
+            </div>
+            <div class="permGrid" id="permTicksEl"></div>
+            <label class="rememberLabel" style="margin:12px 0 20px;">
+              <input type="checkbox" id="teamUserActive" checked>
+              Account active (can log in)
+            </label>
+            <div class="editorActions" style="justify-content:flex-start; margin-top:2px;">
+              <button type="button" class="ghostBtn" id="userCancelEditBtn" hidden>Cancel edit</button>
+              <button type="submit" class="primaryBtn" id="userSubmitBtn">Create User</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="dashCard tableWrap">
+          <table class="bizTable">
+            <thead><tr><th>User</th><th>Role</th><th>Permissions</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="userTbodyEl"></tbody>
+          </table>
+        </div>
       </section>
 
       <!-- ============ SETTINGS ============ -->
@@ -1453,6 +1564,18 @@
           <h3>Company Profile</h3>
           <p class="cardSub">Printed at the top of every invoice and quotation.</p>
           <form id="companyFormEl" novalidate>
+            <div class="logoDropZone" id="logoDropZoneEl" title="Click to upload, or drag and drop an image">
+              <div class="coLogoPreview" id="coLogoPreviewEl">✦</div>
+              <div style="flex:1; min-width:180px;">
+                <div class="logoDropTitle">Company logo</div>
+                <div class="logoDropSub">Drag &amp; drop an image here, or click to choose a file. Shown in the sidebar and on printed invoices/quotations.</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="miniBtn miniBtnPrimary" id="coLogoUploadBtn">Upload logo</button>
+                <button type="button" class="miniBtn miniBtnDanger" id="coLogoRemoveBtn" hidden>Remove</button>
+              </div>
+              <input type="file" id="coLogoInput" accept="image/*" hidden>
+            </div>
             <div class="formGrid2">
               <div>
                 <label class="bizLabel" for="coNameInput">Company name</label>
@@ -1474,9 +1597,100 @@
               </div>
             </div>
             <div class="editorActions" style="justify-content:flex-start; margin-top:2px;">
-              <button type="submit" class="primaryBtn">Save Company Profile</button>
+              <button type="submit" class="primaryBtn" data-perm="settings">Save Company Profile</button>
             </div>
           </form>
+        </div>
+
+        <div class="dashCard" style="margin-bottom:16px;">
+          <h3>Invoice &amp; Quotation Format</h3>
+          <p class="cardSub">Design how your printed documents look — colours, font, sizes, logo size and layout. The preview updates live; press Save to apply it to every invoice and quotation.</p>
+          <div class="fmtGrid">
+            <div>
+              <label class="bizLabel" for="fmtAccentInput">Accent colour</label>
+              <input class="bizInput" id="fmtAccentInput" type="color" value="#7c3aed">
+              <div class="fmtSwatches">
+                <button type="button" class="fmtSwatch" data-color="#7c3aed" style="background:#7c3aed" aria-label="Violet"></button>
+                <button type="button" class="fmtSwatch" data-color="#1d4ed8" style="background:#1d4ed8" aria-label="Blue"></button>
+                <button type="button" class="fmtSwatch" data-color="#0f766e" style="background:#0f766e" aria-label="Teal"></button>
+                <button type="button" class="fmtSwatch" data-color="#b45309" style="background:#b45309" aria-label="Amber"></button>
+                <button type="button" class="fmtSwatch" data-color="#be123c" style="background:#be123c" aria-label="Rose"></button>
+                <button type="button" class="fmtSwatch" data-color="#111827" style="background:#111827" aria-label="Black"></button>
+              </div>
+              <label class="bizLabel" for="fmtFontSelect">Font</label>
+              <select class="bizInput" id="fmtFontSelect" style="margin-bottom:15px;">
+                <option>Inter</option><option>Arial</option><option>Georgia</option>
+                <option>Times New Roman</option><option>Verdana</option><option>Courier New</option>
+              </select>
+              <label class="bizLabel" for="fmtLayoutSelect">Header layout</label>
+              <select class="bizInput" id="fmtLayoutSelect" style="margin-bottom:15px;">
+                <option value="left">Logo &amp; company left, title right</option>
+                <option value="center">Centered header</option>
+              </select>
+              <label class="bizLabel" for="fmtWidthSelect">Document width (resize)</label>
+              <select class="bizInput" id="fmtWidthSelect" style="margin-bottom:0;">
+                <option value="830">A4 — full width</option>
+                <option value="620">Compact — narrower</option>
+              </select>
+            </div>
+            <div>
+              <label class="bizLabel">Title size <span style="color:#8a93a8; font-weight:500;">(INVOICE / QUOTATION heading)</span></label>
+              <div class="rangeRow"><input type="range" id="fmtTitleSize" min="20" max="42" step="1" value="27"><span class="rangeVal" id="fmtTitleSizeVal">27px</span></div>
+              <label class="bizLabel">Body / table font size</label>
+              <div class="rangeRow"><input type="range" id="fmtBodySize" min="12" max="19" step="1" value="14"><span class="rangeVal" id="fmtBodySizeVal">14px</span></div>
+              <label class="bizLabel">Logo size (printed documents)</label>
+              <div class="rangeRow"><input type="range" id="fmtLogoSize" min="24" max="130" step="2" value="64"><span class="rangeVal" id="fmtLogoSizeVal">64px</span></div>
+              <label class="bizLabel" for="fmtFooterInput">Footer text</label>
+              <input class="bizInput" id="fmtFooterInput" type="text" placeholder="Thank you for your business." style="margin-bottom:15px;">
+              <div class="prefRow" style="padding:10px 0;">
+                <div><div class="prefLabel" style="font-size:14px;">Show logo on documents</div></div>
+                <label class="switch"><input type="checkbox" id="fmtShowLogo" checked><span class="switchTrack"></span></label>
+              </div>
+              <div class="prefRow" style="padding:10px 0;">
+                <div><div class="prefLabel" style="font-size:14px;">Show discount row</div></div>
+                <label class="switch"><input type="checkbox" id="fmtShowDiscount" checked><span class="switchTrack"></span></label>
+              </div>
+              <div class="prefRow" style="padding:10px 0;">
+                <div><div class="prefLabel" style="font-size:14px;">Show tax row</div></div>
+                <label class="switch"><input type="checkbox" id="fmtShowTax" checked><span class="switchTrack"></span></label>
+              </div>
+              <div class="prefRow" style="padding:10px 0;">
+                <div><div class="prefLabel" style="font-size:14px;">Show due / valid-until date</div></div>
+                <label class="switch"><input type="checkbox" id="fmtShowDue" checked><span class="switchTrack"></span></label>
+              </div>
+              <div class="prefRow" style="padding:10px 0; border-bottom:0;">
+                <div><div class="prefLabel" style="font-size:14px;">Show notes</div></div>
+                <label class="switch"><input type="checkbox" id="fmtShowNotes" checked><span class="switchTrack"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <label class="bizLabel" style="margin-top:6px;">Live preview</label>
+          <div class="fmtPreview" id="fmtPreviewEl" data-layout="left">
+            <div class="fmtPrevHead">
+              <div>
+                <img id="fmtPrevLogoEl" alt="" hidden style="object-fit:contain; margin-bottom:8px;">
+                <div class="fmtPrevCompany" id="fmtPrevCompanyEl">Your Company</div>
+                <div class="fmtPrevMeta" id="fmtPrevMetaEl">Your address · 011 000 0000</div>
+              </div>
+              <div class="fmtPrevTitle" id="fmtPrevTitleEl">INVOICE</div>
+            </div>
+            <table class="fmtPrevTable">
+              <thead><tr><th>Item</th><th class="r" style="text-align:right;">Qty</th><th class="r" style="text-align:right;">Rate</th><th class="r">Amount</th></tr></thead>
+              <tbody>
+                <tr><td>Sample product one</td><td class="r">2</td><td class="r">Rs. 125,000</td><td class="r">Rs. 250,000</td></tr>
+                <tr><td>Sample service</td><td class="r">1</td><td class="r">Rs. 48,000</td><td class="r">Rs. 48,000</td></tr>
+              </tbody>
+            </table>
+            <div class="fmtPrevTotals">
+              <div class="totalsRow"><span>Subtotal</span><span>Rs. 298,000</span></div>
+              <div class="totalsRow grand"><span>Total</span><span>Rs. 298,000</span></div>
+            </div>
+          </div>
+
+          <div class="editorActions" style="justify-content:flex-start;">
+            <button type="button" class="primaryBtn" id="fmtSaveBtn" data-perm="settings">Save Format</button>
+          </div>
         </div>
 
         <div class="settingsGrid">
@@ -1526,10 +1740,10 @@
 
         <div class="dashCard" style="margin-top:16px;">
           <h3>Backup &amp; Restore (Database)</h3>
-          <p class="cardSub">All business data (invoices, quotations, stock, GRNs, cheques, warranties, tasks) is saved in this browser’s local database. Export a backup file to keep it safe or move it to another device, then Import it there.</p>
+          <p class="cardSub">All business data (invoices, quotations, stock, GRNs, cheques, warranties) is saved in this browser’s local database. Export a backup file to keep it safe or move it to another device, then Import it there.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="primaryBtn" id="exportDbBtn">Export Backup (.json)</button>
-            <button type="button" class="ghostBtn" id="importDbBtn">Import Backup…</button>
+            <button type="button" class="primaryBtn" id="exportDbBtn" data-perm="export">Export Backup (.json)</button>
+            <button type="button" class="ghostBtn" id="importDbBtn" data-perm="export">Import Backup…</button>
             <input type="file" id="importDbInput" accept=".json,application/json" hidden>
           </div>
           <div class="editorHint">Free shared-database upgrade: this generator can be connected to Perchance’s built-in server storage (free, saved on Perchance’s server, same data for the whole team), or to Supabase / Firebase free tiers. Ask for that as the next step if you want one shared company database across devices.</div>
@@ -1549,6 +1763,7 @@
   <div id="printSheet">
     <div class="printHead">
       <div>
+        <img id="printLogoEl" class="printLogo" alt="" hidden>
         <div class="printCompanyName" id="printCompanyNameEl">Your Company</div>
         <div class="printCompanyMeta" id="printCompanyMetaEl"></div>
       </div>
@@ -1576,7 +1791,7 @@
     <div class="printTotals">
       <div class="totalsRow"><span>Subtotal</span><span id="printSubtotalEl">Rs. 0</span></div>
       <div class="totalsRow" id="printDiscountRowEl"><span>Discount</span><span id="printDiscountEl">− Rs. 0</span></div>
-      <div class="totalsRow"><span>Tax</span><span id="printTaxEl">Rs. 0</span></div>
+      <div class="totalsRow" id="printTaxRowEl"><span>Tax</span><span id="printTaxEl">Rs. 0</span></div>
       <div class="totalsRow grand"><span>Total</span><span id="printTotalEl">Rs. 0</span></div>
     </div>
     <div class="printNotes" id="printNotesEl"></div>
@@ -1608,7 +1823,23 @@
 
   const USERS_KEY = "nova_users_v1";
   const SESSION_KEY = "nova_session_v1";
-  const DEMO = { name: "Demo User", email: "demo@nova.app", password: "Demo1234!" };
+  const PERMISSIONS = [
+    { id: "invoices", label: "Invoices — create, print & mark paid" },
+    { id: "quotations", label: "Quotations — create & convert" },
+    { id: "stock", label: "Stock — add & edit items" },
+    { id: "grn", label: "GRN — receive goods into stock" },
+    { id: "cheques", label: "Cheques — record & update status" },
+    { id: "warranty", label: "Warranty — register & manage" },
+    { id: "delete", label: "Delete records" },
+    { id: "export", label: "Backup — export / import data" },
+    { id: "settings", label: "Settings — company, logo & document format" },
+    { id: "users", label: "Team Users — create & manage users" }
+  ];
+  const ALL_PERM_IDS = PERMISSIONS.map(p => p.id);
+  const SECTION_PERM = {
+    invoices: "invoices", quotations: "quotations", stock: "stock", grn: "grn",
+    cheques: "cheques", warranty: "warranty", users: "users", settings: "settings"
+  };
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -1689,12 +1920,28 @@
       return "djb2_" + h.toString(16);
     }
   }
-  async function ensureDemoUser() {
+  function normalizeUsers() {
     const users = loadUsers();
-    if (!users.some(u => u.email === DEMO.email)) {
-      users.push({ name: DEMO.name, email: DEMO.email, passHash: await hashPassword(DEMO.password), createdAt: Date.now() });
-      saveUsers(users);
-    }
+    let changed = false;
+    let hasOwner = users.some(u => u.role === "owner");
+    users.forEach((u, idx) => {
+      if (!u.role) {
+        u.role = (!hasOwner && idx === 0) ? "owner" : "user";
+        if (u.role === "owner") hasOwner = true;
+        changed = true;
+      }
+      if (u.role === "owner") {
+        const before = JSON.stringify(u.permissions || []);
+        u.permissions = ALL_PERM_IDS.slice();
+        if (before !== JSON.stringify(u.permissions)) changed = true;
+      } else if (!Array.isArray(u.permissions)) {
+        u.permissions = ["invoices", "quotations"];
+        changed = true;
+      }
+      if (u.active === undefined) { u.active = true; changed = true; }
+    });
+    if (changed) saveUsers(users);
+    return users;
   }
   function findUser(email) {
     const norm = email.trim().toLowerCase();
@@ -1718,67 +1965,22 @@
 
   // ================= business database (localStorage demo DB) =================
   let bizDB = null;
-  function bizKey() { return "bizdb_" + (currentUser ? currentUser.email : "guest"); }
+  function bizKey() { return "bizdb_company_v2"; }
 
-  function seedBizDB() {
-    const now = Date.now();
-    const day = 86400000;
-    const mk = (items, discount, taxRate) => calcTotals(items, discount, taxRate);
-    const inv1001Items = [
-      { name: 'HP Laptop 15"', qty: 2, rate: 285000 },
-      { name: "Wireless Mouse", qty: 10, rate: 6500 }
-    ];
-    const inv1000Items = [
-      { name: "Office Chair", qty: 4, rate: 38500 },
-      { name: "Laser Printer", qty: 1, rate: 125000 }
-    ];
-    const inv0999Items = [
-      { name: '24" Monitor', qty: 2, rate: 78500 },
-      { name: "Wireless Mouse", qty: 10, rate: 6500 }
-    ];
-    const quo2001Items = [
-      { name: "Office Chair", qty: 6, rate: 38500 },
-      { name: "Office Desk", qty: 10, rate: 45000 }
-    ];
+  function emptyBizDB() {
     return {
-      seq: { invoice: 1002, quotation: 2002, grn: 5002 },
-      company: { name: "ABC Traders (Pvt) Ltd", address: "42 Galle Road, Colombo 03", phone: "011 234 5678", email: "info@abctraders.lk" },
-      stock: [
-        { id: "stk1", name: 'HP Laptop 15"', sku: "LAP-001", qty: 12, price: 285000, reorder: 5 },
-        { id: "stk2", name: "Wireless Mouse", sku: "MOU-010", qty: 120, price: 6500, reorder: 20 },
-        { id: "stk3", name: "Office Chair", sku: "CHR-005", qty: 8, price: 38500, reorder: 5 },
-        { id: "stk4", name: "Laser Printer", sku: "PRN-003", qty: 4, price: 125000, reorder: 3 },
-        { id: "stk5", name: '24" Monitor', sku: "MON-007", qty: 2, price: 78500, reorder: 5 }
-      ],
-      invoices: [
-        Object.assign({ id: "inv1001", number: "INV-1001", customer: { name: "Ceylon Traders (Pvt) Ltd", phone: "077 123 4567", address: "120 Union Place, Colombo 02" }, date: todayStr(-2), dueDate: todayStr(12), items: inv1001Items, notes: "Payment by cheque within 14 days.", warrantyMonths: 12, status: "Paid", createdAt: now - 2 * day }, mk(inv1001Items, 0, 0)),
-        Object.assign({ id: "inv1000", number: "INV-1000", customer: { name: "Green Valley Office", phone: "071 987 6543", address: "Kandy" }, date: todayStr(-4), dueDate: todayStr(3), items: inv1000Items, notes: "", warrantyMonths: 12, status: "Unpaid", createdAt: now - 4 * day }, mk(inv1000Items, 5000, 0)),
-        Object.assign({ id: "inv0999", number: "INV-0999", customer: { name: "Nimal Perera", phone: "077 555 0192", address: "Negombo" }, date: todayStr(-20), dueDate: todayStr(-6), items: inv0999Items, notes: "", warrantyMonths: 6, status: "Paid", createdAt: now - 20 * day }, mk(inv0999Items, 0, 0))
-      ],
-      quotations: [
-        Object.assign({ id: "quo2001", number: "QUO-2001", customer: { name: "Sunrise Hotel (Pvt) Ltd", phone: "011 555 7788", address: "Mount Lavinia" }, date: todayStr(-1), dueDate: todayStr(14), items: quo2001Items, notes: "Delivery within 7 working days of confirmation. Prices valid 14 days.", warrantyMonths: 0, status: "Sent", createdAt: now - 1 * day }, mk(quo2001Items, 50000, 0))
-      ],
-      grns: [
-        { id: "grn5001", number: "GRN-5001", supplier: "TechWorld Distributors", date: todayStr(-3), ref: "SUP-INV-2210", notes: "Delivered in good condition", status: "Received", createdAt: now - 3 * day,
-          items: [ { name: "Wireless Mouse", qty: 50, rate: 5200 }, { name: '24" Monitor', qty: 10, rate: 62000 } ],
-          total: 50 * 5200 + 10 * 62000 }
-      ],
-      cheques: [
-        { id: "chq1", number: "000123", bank: "People's Bank", payer: "Green Valley Office", amount: 274000, date: todayStr(-1), dueDate: todayStr(4), invoiceNo: "INV-1000", status: "Pending", createdAt: now - 1 * day },
-        { id: "chq2", number: "000118", bank: "Commercial Bank", payer: "Nimal Perera", amount: 222000, date: todayStr(-14), dueDate: todayStr(-10), invoiceNo: "INV-0999", status: "Cleared", createdAt: now - 14 * day },
-        { id: "chq3", number: "000121", bank: "Sampath Bank", payer: "Kandy Books", amount: 85000, date: todayStr(-5), dueDate: todayStr(-2), invoiceNo: "", status: "Bounced", createdAt: now - 5 * day }
-      ],
-      warranties: [
-        { id: "war1", customer: "Ceylon Traders (Pvt) Ltd", product: 'HP Laptop 15"', serial: "SN-88412-A", invoiceNo: "INV-1001", purchaseDate: todayStr(-90), months: 12, createdAt: now - 90 * day },
-        { id: "war2", customer: "Nimal Perera", product: '24" Monitor', serial: "SN-12045-B", invoiceNo: "INV-0999", purchaseDate: todayStr(-400), months: 12, createdAt: now - 400 * day }
-      ]
+      seq: { invoice: 1001, quotation: 2001, grn: 5001 },
+      company: { name: "", address: "", phone: "", email: "", logo: "" },
+      docFormat: { accent: "#7c3aed", font: "Inter", layout: "left", width: 830, titleSize: 27, bodySize: 14, logoSize: 64, showLogo: true, showDiscount: true, showTax: true, showNotes: true, showDue: true, footerText: "" },
+      stock: [], invoices: [], quotations: [], grns: [], cheques: [], warranties: []
     };
   }
 
   function normalizeDB(db) {
     db = db || {};
     db.seq = Object.assign({ invoice: 1001, quotation: 2001, grn: 5001 }, db.seq || {});
-    db.company = Object.assign({ name: "", address: "", phone: "", email: "" }, db.company || {});
+    db.company = Object.assign({ name: "", address: "", phone: "", email: "", logo: "" }, db.company || {});
+    db.docFormat = Object.assign({ accent: "#7c3aed", font: "Inter", layout: "left", width: 830, titleSize: 27, bodySize: 14, logoSize: 64, showLogo: true, showDiscount: true, showTax: true, showNotes: true, showDue: true, footerText: "" }, db.docFormat || {});
     ["stock", "invoices", "quotations", "grns", "cheques", "warranties"].forEach(k => {
       if (!Array.isArray(db[k])) db[k] = [];
     });
@@ -1788,7 +1990,7 @@
     let parsed = null;
     try { parsed = JSON.parse(localStorage.getItem(bizKey())); } catch (e) { parsed = null; }
     if (!parsed) {
-      bizDB = normalizeDB(seedBizDB());
+      bizDB = normalizeDB(emptyBizDB());
       saveBizDB();
     } else {
       bizDB = normalizeDB(parsed);
@@ -1862,12 +2064,12 @@
       formTitleEl.textContent = "Welcome back";
       formSubEl.textContent = "Enter your details to sign in to your account.";
       submitLabelEl.textContent = "Sign In";
-      finePrintEl.textContent = "Demo only — accounts are saved in this browser’s local storage and are never sent to a server.";
+      finePrintEl.textContent = "Your account and company data are saved in this browser. Use Settings → Backup to export your data.";
     } else if (isSignup) {
       formTitleEl.textContent = "Create your account";
       formSubEl.textContent = "Join in under a minute. No credit card needed.";
       submitLabelEl.textContent = "Create Account";
-      finePrintEl.textContent = "By creating an account you agree to the Terms & Privacy Policy. Stored locally in this browser (demo).";
+      finePrintEl.textContent = "By creating an account you agree to the Terms & Privacy Policy. Stored locally in this browser.";
       updateStrength();
     } else {
       formTitleEl.textContent = "Reset your password";
@@ -1977,8 +2179,8 @@
 
       if (mode === "forgot") {
         setLoading(false);
-        showBanner("If an account exists for " + emailInput.value.trim() + ", a password reset link has been sent to it. (Demo: nothing was actually sent.)", "success");
-        showToast("Reset link sent (demo). Check your inbox.");
+        showBanner("If an account exists for " + emailInput.value.trim() + ", a password reset link has been sent to it. (Browser-only version: no email is actually sent.)", "success");
+        showToast("Reset request noted. (Browser-only version: no email is sent.)");
         return;
       }
 
@@ -1991,10 +2193,15 @@
           shakeCard();
           return;
         }
+        const isFirstUser = loadUsers().length === 0;
         const user = {
           name: nameInput.value.trim(),
           email: email,
           passHash: await hashPassword(passwordInput.value),
+          role: isFirstUser ? "owner" : "user",
+          permissions: isFirstUser ? ALL_PERM_IDS.slice() : ["invoices", "quotations"],
+          active: true,
+          createdBy: "self-signup",
           createdAt: Date.now()
         };
         const users = loadUsers();
@@ -2011,8 +2218,14 @@
       const hash = await hashPassword(passwordInput.value);
       if (!user || user.passHash !== hash) {
         setLoading(false);
-        showBanner("Incorrect email or password. Please try again — or use the demo account below.", "error");
+        showBanner("Incorrect email or password. Please try again, or create an account if you are new here.", "error");
         setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
+        shakeCard();
+        return;
+      }
+      if (user.active === false) {
+        setLoading(false);
+        showBanner("This account has been disabled. Please contact your administrator.", "error");
         shakeCard();
         return;
       }
@@ -2025,26 +2238,32 @@
     }
   });
 
-  $("demoFillBtn").addEventListener("click", () => {
-    setMode("login");
-    emailInput.value = DEMO.email;
-    passwordInput.value = DEMO.password;
-    clearFieldError(emailInput, $("emailErrorEl"));
-    clearFieldError(passwordInput, $("passwordErrorEl"));
-    hideBanner();
-    showToast("Demo details filled in — hit “Sign In” to try it.");
-    passwordInput.focus();
-  });
-
   document.querySelectorAll(".socialBtn").forEach(btn => {
     btn.addEventListener("click", () => {
-      showToast(btn.dataset.provider + " sign-in is a demo in this screen — use the demo account button below to log in.");
+      showToast(btn.dataset.provider + " sign-in is not connected in this browser-only version — please sign in with your email account.");
     });
   });
 
   // ================= dashboard =================
   function initialsOf(name) {
     return (name || "?").trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+  }
+
+  function hasPerm(p) {
+    if (!currentUser) return false;
+    if (currentUser.role === "owner") return true;
+    return (currentUser.permissions || []).includes(p);
+  }
+  function applyPermissions() {
+    if (!currentUser) return;
+    document.querySelectorAll("[data-perm]").forEach(node => {
+      node.hidden = !hasPerm(node.dataset.perm);
+    });
+  }
+  function requirePerm(p, actionLabel) {
+    if (hasPerm(p)) return true;
+    showToast("You don't have permission to " + (actionLabel || "do that") + ". Ask an administrator.");
+    return false;
   }
 
   function paintUser() {
@@ -2055,6 +2274,8 @@
     document.querySelectorAll(".js-user-email").forEach(el => el.textContent = currentUser.email);
     document.querySelectorAll(".js-user-first").forEach(el => el.textContent = first);
     document.querySelectorAll(".js-user-initials").forEach(el => el.textContent = initials);
+    const roleLabel = currentUser.role === "owner" ? "Owner" : currentUser.role === "admin" ? "Admin" : "User";
+    document.querySelectorAll(".js-user-role").forEach(el => el.textContent = roleLabel);
     $("settingsNameInput").value = currentUser.name;
     $("settingsEmailInput").value = currentUser.email;
   }
@@ -2089,7 +2310,8 @@
   }
 
   function showDashboard(user) {
-    currentUser = { name: user.name, email: user.email };
+    const record = findUser(user.email) || user;
+    currentUser = Object.assign({}, record, { permissions: (record.permissions || []).slice() });
     pageWrapEl.hidden = true;
     dashboardAppEl.hidden = false;
 
@@ -2099,10 +2321,10 @@
 
     loadBizDB();
     loadCompanyInputs();
+    loadDocFormatInputs();
+    paintCompanyLogos();
     paintUser();
     loadPrefs();
-    loadTasks();
-    renderTasks();
     resetAllEditors();
     setFormDateDefaults();
     renderAllBusiness();
@@ -2132,15 +2354,20 @@
 
   // ---- sections / nav ----
   const SECTION_TITLES = {
-    overview: "Overview", tasks: "My Tasks",
+    overview: "Overview",
     invoices: "Invoices", quotations: "Quotations", stock: "Stock Management",
-    grn: "GRN", cheques: "Cheques", warranty: "Warranty", settings: "Settings"
+    grn: "GRN", cheques: "Cheques", warranty: "Warranty", users: "Team Users", settings: "Settings"
   };
   const SECTION_SEARCH = {
-    tasks: "Search tasks…", invoices: "Search invoices…", quotations: "Search quotations…",
-    stock: "Search stock…", grn: "Search GRNs…", cheques: "Search cheques…", warranty: "Search serial, customer…"
+    invoices: "Search invoices…", quotations: "Search quotations…",
+    stock: "Search stock…", grn: "Search GRNs…", cheques: "Search cheques…", warranty: "Search serial, customer…", users: "Search users…"
   };
   function showSection(name) {
+    const need = SECTION_PERM[name];
+    if (need && !hasPerm(need)) {
+      showToast("You don't have permission to open this section.");
+      name = "overview";
+    }
     currentSection = name;
     Object.keys(SECTION_TITLES).forEach(s => {
       const el = $("section-" + s);
@@ -2166,7 +2393,6 @@
   });
   $("dashSearchInput").addEventListener("input", () => {
     renderAllBusiness();
-    if (currentSection === "tasks") renderTasks();
   });
   function searchQueryFor(section) {
     return currentSection === section ? ($("dashSearchInput").value || "").trim().toLowerCase() : "";
@@ -2323,6 +2549,9 @@
     renderWarranties();
     renderDatalists();
     updateBadges();
+    renderUsers();
+    applyPermissions();
+    if (currentSection === "overview" && !dashboardAppEl.hidden) playOverviewAnimations();
   }
 
   // ================= document editors (invoice / quotation / GRN) =================
@@ -2527,6 +2756,7 @@
 
   EDITORS.inv.form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!requirePerm("invoices", "create invoices")) return;
     const ed = EDITORS.inv;
     const built = buildDoc(ed);
     if (built.error) { showEditorError(ed, built.error); return; }
@@ -2548,6 +2778,7 @@
 
   EDITORS.quo.form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!requirePerm("quotations", "create quotations")) return;
     const ed = EDITORS.quo;
     const built = buildDoc(ed);
     if (built.error) { showEditorError(ed, built.error); return; }
@@ -2565,6 +2796,7 @@
 
   EDITORS.grn.form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!requirePerm("grn", "create GRNs")) return;
     const ed = EDITORS.grn;
     const itemsRaw = collectItems(ed.rows).filter(it => it.name);
     if (!ed.customer.value.trim()) { showEditorError(ed, "Please enter the supplier name."); return; }
@@ -2592,6 +2824,22 @@
   // ================= print preview =================
   function openPrint(doc, kind) {
     const co = (bizDB && bizDB.company) || {};
+    const fmt = Object.assign(docFormatDefaults(), (bizDB && bizDB.docFormat) || {});
+    const sheet = $("printSheet");
+    sheet.style.fontFamily = fmt.font;
+    sheet.style.maxWidth = fmt.width + "px";
+    sheet.style.setProperty("--docAccent", fmt.accent);
+    sheet.style.setProperty("--docAccentSoft", fmt.accent + "22");
+    sheet.dataset.layout = fmt.layout;
+    $("printDocTitleEl").style.fontSize = fmt.titleSize + "px";
+    const printLogoEl = $("printLogoEl");
+    if (fmt.showLogo !== false && co.logo) {
+      printLogoEl.src = co.logo;
+      printLogoEl.hidden = false;
+      printLogoEl.style.height = fmt.logoSize + "px";
+    } else {
+      printLogoEl.hidden = true;
+    }
     $("printCompanyNameEl").textContent = co.name || "Your Company";
     const metaLines = [co.address, [co.phone, co.email].filter(Boolean).join(" · ")].filter(Boolean);
     $("printCompanyMetaEl").textContent = metaLines.join("\n");
@@ -2613,7 +2861,7 @@
 
     $("printDateLabelEl").textContent = kind === "QUOTATION" ? "Quotation date" : "Invoice date";
     $("printDateEl").textContent = fmtDate(doc.date);
-    $("printDueEl").textContent = doc.dueDate ? ((kind === "QUOTATION" ? "Valid until: " : "Due date: ") + fmtDate(doc.dueDate)) : "";
+    $("printDueEl").textContent = (doc.dueDate && fmt.showDue !== false) ? ((kind === "QUOTATION" ? "Valid until: " : "Due date: ") + fmtDate(doc.dueDate)) : "";
 
     const tbody = $("printItemsBodyEl");
     tbody.innerHTML = "";
@@ -2628,9 +2876,10 @@
     });
 
     $("printSubtotalEl").textContent = fmtMoney(doc.subtotal || 0);
-    const hasDisc = (Number(doc.discount) || 0) > 0;
+    const hasDisc = (Number(doc.discount) || 0) > 0 && fmt.showDiscount !== false;
     $("printDiscountRowEl").hidden = !hasDisc;
     if (hasDisc) $("printDiscountEl").textContent = "− " + fmtMoney(doc.discount);
+    $("printTaxRowEl").hidden = fmt.showTax === false;
     $("printTaxEl").textContent = fmtMoney(doc.taxAmount || 0) + ((Number(doc.taxRate) || 0) ? " (" + doc.taxRate + "%)" : "");
     $("printTotalEl").textContent = fmtMoney(doc.total || 0);
 
@@ -2639,8 +2888,8 @@
     if (doc.warrantyMonths > 0) notesParts.push("Warranty: " + doc.warrantyMonths + " month(s) on supplied items.");
     const notesEl = $("printNotesEl");
     notesEl.textContent = notesParts.join("\n");
-    notesEl.hidden = !notesParts.length;
-    $("printFootEl").textContent = "Thank you for your business." + (co.phone ? "  ·  " + co.phone : "");
+    notesEl.hidden = !notesParts.length || fmt.showNotes === false;
+    $("printFootEl").textContent = (fmt.footerText || "Thank you for your business.") + (co.phone ? "  ·  " + co.phone : "");
 
     $("printModalEl").hidden = false;
     window.scrollTo({ top: 0 });
@@ -2683,7 +2932,7 @@
           showToast(doc.number + " marked Paid.");
         }));
       }
-      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+      if (hasPerm("delete")) actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
         applyStock(doc.items, +1);
         bizDB.warranties = bizDB.warranties.filter(w => w.invoiceNo !== doc.number);
         bizDB.invoices = bizDB.invoices.filter(i => i.id !== doc.id);
@@ -2748,7 +2997,7 @@
           showToast(doc.number + " converted to " + inv.number + ".");
         }));
       }
-      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+      if (hasPerm("delete")) actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
         bizDB.quotations = bizDB.quotations.filter(x => x.id !== doc.id);
         saveBizDB();
         renderAllBusiness();
@@ -2775,6 +3024,7 @@
   $("stkCancelEditBtn").addEventListener("click", resetStockForm);
   $("stkFormEl").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!requirePerm("stock", "manage stock")) return;
     const name = $("stkName").value.trim();
     const price = parseFloat($("stkPrice").value);
     const qty = parseInt($("stkQty").value, 10);
@@ -2830,7 +3080,7 @@
         $("stkName").focus();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }));
-      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+      if (hasPerm("delete")) actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
         bizDB.stock = bizDB.stock.filter(s => s.id !== st.id);
         if (editingStockId === st.id) resetStockForm();
         saveBizDB();
@@ -2869,7 +3119,7 @@
       const cStatus = el("td"); cStatus.appendChild(pillFor(doc.status || "Received"));
       const cAct = el("td");
       const actions = el("div", "rowActions");
-      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+      if (hasPerm("delete")) actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
         applyStock(doc.items, -1);
         bizDB.grns = bizDB.grns.filter(g => g.id !== doc.id);
         saveBizDB();
@@ -2887,6 +3137,7 @@
   // ---- cheques ----
   $("chqFormEl").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!requirePerm("cheques", "record cheques")) return;
     const number = $("chqNumber").value.trim();
     const bank = $("chqBank").value.trim();
     const payer = $("chqPayer").value.trim();
@@ -2956,6 +3207,7 @@
   // ---- warranty ----
   $("warFormEl").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!requirePerm("warranty", "manage warranties")) return;
     const customer = $("warCustomer").value.trim();
     const product = $("warProduct").value.trim();
     const months = parseInt($("warMonths").value, 10);
@@ -3003,7 +3255,7 @@
       const cStatus = el("td"); cStatus.appendChild(pillFor(isActive ? "Active" : "Expired"));
       const cAct = el("td");
       const actions = el("div", "rowActions");
-      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+      if (hasPerm("delete")) actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
         bizDB.warranties = bizDB.warranties.filter(x => x.id !== w.id);
         saveBizDB();
         renderAllBusiness();
@@ -3019,77 +3271,195 @@
     $("warTableCardEl").hidden = docs.length === 0;
   }
 
-  // ---- tasks ----
-  let tasks = [];
-  function tasksKey() { return "dashboard_tasks_" + (currentUser ? currentUser.email : "guest"); }
-  function loadTasks() {
-    try {
-      const raw = localStorage.getItem(tasksKey());
-      if (raw) { tasks = JSON.parse(raw); return; }
-    } catch (e) { tasks = []; }
-    tasks = [
-      { id: Date.now() + 1, text: "Review the new invoice system", done: true },
-      { id: Date.now() + 2, text: "Prepare presentation for Friday’s meeting", done: false },
-      { id: Date.now() + 3, text: "Message the team about Sprint 13", done: false }
-    ];
-    saveTasks();
-  }
-  function saveTasks() {
-    try { localStorage.setItem(tasksKey(), JSON.stringify(tasks)); } catch (e) {}
-  }
-  function renderTasks() {
-    const listEl = $("taskListEl");
-    const query = currentSection === "tasks" ? ($("dashSearchInput").value || "").trim().toLowerCase() : "";
-    const visible = tasks.filter(t => !query || t.text.toLowerCase().includes(query));
-    listEl.innerHTML = "";
+  // ---- team users & permissions ----
+  let editingUserId = null;
 
-    visible.forEach(task => {
-      const row = el("div", "taskItem" + (task.done ? " done" : ""));
+  function buildPermTicks() {
+    const wrap = $("permTicksEl");
+    if (!wrap || wrap.childNodes.length) return;
+    PERMISSIONS.forEach(p => {
+      const label = el("label", "permTickWrap");
       const cb = document.createElement("input");
       cb.type = "checkbox";
-      cb.checked = task.done;
-      cb.setAttribute("aria-label", "Mark task complete");
-      cb.addEventListener("change", () => {
-        task.done = cb.checked;
-        saveTasks();
-        renderTasks();
-      });
-      const label = el("span", "taskText", task.text);
-      const del = el("button", "taskDelete");
-      del.type = "button";
-      del.setAttribute("aria-label", "Delete task");
-      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-      del.addEventListener("click", () => {
-        tasks = tasks.filter(t => t.id !== task.id);
-        saveTasks();
-        renderTasks();
-        showToast("Task deleted.");
-      });
-      row.appendChild(cb);
-      row.appendChild(label);
-      row.appendChild(del);
-      listEl.appendChild(row);
+      cb.className = "permTick";
+      cb.value = p.id;
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(p.label));
+      wrap.appendChild(label);
     });
-
-    $("taskEmptyEl").hidden = visible.length > 0;
-    $("taskEmptyEl").textContent = query
-      ? "No tasks match your search."
-      : "No tasks here yet — add your first one above.";
-    const open = tasks.filter(t => !t.done).length;
-    $("taskCountBadgeEl").textContent = open;
-    $("taskCountBadgeEl").hidden = open === 0;
   }
-  $("taskFormEl").addEventListener("submit", (e) => {
+  function getTickedPerms() {
+    return Array.from(document.querySelectorAll(".permTick:checked")).map(cb => cb.value);
+  }
+  function setTickedPerms(ids) {
+    document.querySelectorAll(".permTick").forEach(cb => {
+      cb.checked = (ids || []).includes(cb.value);
+    });
+  }
+  function updatePermTicksState() {
+    const isAdmin = $("teamUserRole").value === "admin";
+    document.querySelectorAll(".permTickWrap").forEach(w => w.classList.toggle("disabledTicks", isAdmin));
+    document.querySelectorAll(".permTick").forEach(cb => { cb.disabled = isAdmin; });
+    if (isAdmin) setTickedPerms(ALL_PERM_IDS);
+  }
+  $("presetAllBtn").addEventListener("click", () => setTickedPerms(ALL_PERM_IDS));
+  $("presetNoneBtn").addEventListener("click", () => setTickedPerms([]));
+  $("presetSalesBtn").addEventListener("click", () => setTickedPerms(["invoices", "quotations", "cheques", "warranty"]));
+  $("presetWarehouseBtn").addEventListener("click", () => setTickedPerms(["stock", "grn", "warranty"]));
+  $("teamUserRole").addEventListener("change", updatePermTicksState);
+  buildPermTicks();
+
+  function resetUserForm() {
+    editingUserId = null;
+    $("userFormTitleEl").textContent = "Add team user";
+    $("userSubmitBtn").textContent = "Create User";
+    $("userCancelEditBtn").hidden = true;
+    $("teamUserPasswordLabel").textContent = "Password *";
+    $("teamUserPassword").value = "";
+    $("teamUserName").value = "";
+    $("teamUserEmail").value = "";
+    $("teamUserRole").value = "user";
+    $("teamUserRole").disabled = false;
+    $("teamUserActive").checked = true;
+    setTickedPerms(["invoices", "quotations"]);
+    updatePermTicksState();
+  }
+  $("userCancelEditBtn").addEventListener("click", resetUserForm);
+
+  $("userFormEl").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const text = $("newTaskInput").value.trim();
-    if (!text) { $("newTaskInput").focus(); return; }
-    tasks.unshift({ id: Date.now(), text: text, done: false });
-    saveTasks();
-    $("newTaskInput").value = "";
-    $("dashSearchInput").value = "";
-    renderTasks();
-    showToast("Task added.");
+    if (!requirePerm("users", "manage team users")) return;
+    const name = $("teamUserName").value.trim();
+    const email = $("teamUserEmail").value.trim().toLowerCase();
+    const password = $("teamUserPassword").value;
+    const roleSel = $("teamUserRole").value;
+    if (name.length < 2) { showToast("Please enter the user's full name."); $("teamUserName").focus(); return; }
+    if (!emailOk(email)) { showToast("Please enter a valid email address."); $("teamUserEmail").focus(); return; }
+    const users = loadUsers();
+    const editing = editingUserId ? users.find(u => u.id === editingUserId || u.email === editingUserId) : null;
+    const duplicate = users.some(u => u.email === email && (!editing || u.email !== editing.email));
+    if (duplicate) { showToast("A user with this email already exists."); $("teamUserEmail").focus(); return; }
+    if (!editing && password.length < 8) { showToast("Password must be at least 8 characters."); $("teamUserPassword").focus(); return; }
+    if (editing && password && password.length < 8) { showToast("New password must be at least 8 characters."); $("teamUserPassword").focus(); return; }
+
+    const isSelf = editing && currentUser && editing.email === currentUser.email;
+    const role = editing && editing.role === "owner" ? "owner" : roleSel;
+    const permissions = role === "owner" || role === "admin" ? ALL_PERM_IDS.slice() : getTickedPerms();
+    const active = $("teamUserActive").checked;
+    if (isSelf && role !== "owner" && !permissions.includes("users")) {
+      showToast("You cannot remove your own Team Users permission.");
+      return;
+    }
+    if (isSelf && !active) {
+      showToast("You cannot disable your own account.");
+      return;
+    }
+
+    if (editing) {
+      const idx = users.findIndex(u => u.email === editing.email);
+      users[idx] = Object.assign({}, users[idx], {
+        name: name, email: email, role: role, permissions: permissions, active: active,
+        passHash: password ? await hashPassword(password) : users[idx].passHash
+      });
+      saveUsers(users);
+      showToast("User updated — " + name + " now has " + permissions.length + " permission(s) ticked.");
+    } else {
+      users.push({
+        name: name, email: email, passHash: await hashPassword(password),
+        role: role, permissions: permissions, active: active,
+        createdBy: currentUser ? currentUser.email : "", createdAt: Date.now()
+      });
+      saveUsers(users);
+      showToast("User created — " + name + " can now log in with " + email + ".");
+    }
+
+    const freshSelf = currentUser && loadUsers().find(u => u.email === currentUser.email);
+    resetUserForm();
+    renderAllBusiness();
+    if (freshSelf) {
+      currentUser = Object.assign({}, freshSelf, { permissions: (freshSelf.permissions || []).slice() });
+      paintUser();
+      applyPermissions();
+      renderAllBusiness();
+    }
   });
+
+  function renderUsers() {
+    const tbody = $("userTbodyEl");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    const users = loadUsers();
+    const q = searchQueryFor("users");
+    users
+      .filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+      .forEach(u => {
+        const isSelf = currentUser && u.email === currentUser.email;
+        const tr = el("tr");
+        const cUser = el("td");
+        const nameRow = el("div", "rowActions");
+        nameRow.style.alignItems = "center";
+        const av = el("div", "avatarCircle", initialsOf(u.name));
+        av.style.width = "36px"; av.style.height = "36px"; av.style.fontSize = "12px";
+        const nameBox = el("div");
+        nameBox.appendChild(el("div", "cellMain", u.name + (isSelf ? " (you)" : "")));
+        nameBox.appendChild(el("div", "cellSub", u.email));
+        nameRow.appendChild(av); nameRow.appendChild(nameBox);
+        cUser.appendChild(nameRow);
+
+        const cRole = el("td");
+        const roleText = u.role === "owner" ? "Owner" : u.role === "admin" ? "Admin" : "User";
+        cRole.appendChild(el("span", "pill " + (u.role === "owner" ? "pillAccepted" : u.role === "admin" ? "pillSent" : "pillDraft"), roleText));
+
+        const cPerms = el("td");
+        const perms = u.role === "owner" || u.role === "admin" ? ALL_PERM_IDS : (u.permissions || []);
+        const labels = perms.map(id => {
+          const p = PERMISSIONS.find(x => x.id === id);
+          return p ? p.label.split(" —")[0] : id;
+        });
+        cPerms.appendChild(el("div", "permSummary", labels.length ? labels.join(" · ") : "No permissions ticked"));
+
+        const cStatus = el("td");
+        cStatus.appendChild(el("span", "pill " + (u.active === false ? "pillBounced" : "pillPaid"), u.active === false ? "Disabled" : "Active"));
+
+        const cAct = el("td");
+        const actions = el("div", "rowActions");
+        actions.appendChild(miniBtn("Edit", "", () => {
+          editingUserId = u.email;
+          $("userFormTitleEl").textContent = "Edit user — " + u.name;
+          $("userSubmitBtn").textContent = "Save User";
+          $("userCancelEditBtn").hidden = false;
+          $("teamUserPasswordLabel").textContent = "New password (blank = keep current)";
+          $("teamUserPassword").value = "";
+          $("teamUserName").value = u.name;
+          $("teamUserEmail").value = u.email;
+          $("teamUserRole").value = u.role === "admin" ? "admin" : "user";
+          $("teamUserRole").disabled = u.role === "owner";
+          $("teamUserActive").checked = u.active !== false;
+          setTickedPerms(u.permissions || []);
+          updatePermTicksState();
+          if (u.role === "owner") setTickedPerms(ALL_PERM_IDS);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          $("teamUserName").focus();
+        }));
+        if (!isSelf && u.role !== "owner") {
+          actions.appendChild(miniBtn(u.active === false ? "Enable" : "Disable", "", () => {
+            const list = loadUsers().map(x => x.email === u.email ? Object.assign({}, x, { active: x.active === false ? true : false }) : x);
+            saveUsers(list);
+            renderAllBusiness();
+            showToast(u.name + (u.active === false ? " enabled." : " disabled — they can no longer log in."));
+          }));
+          actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+            saveUsers(loadUsers().filter(x => x.email !== u.email));
+            if (editingUserId === u.email) resetUserForm();
+            renderAllBusiness();
+            showToast("User " + u.name + " deleted.");
+          }));
+        }
+        cAct.appendChild(actions);
+        tr.appendChild(cUser); tr.appendChild(cRole); tr.appendChild(cPerms); tr.appendChild(cStatus); tr.appendChild(cAct);
+        tbody.appendChild(tr);
+      });
+  }
 
   // ---- settings: company / profile / prefs / backup ----
   function loadCompanyInputs() {
@@ -3101,14 +3471,208 @@
   }
   $("companyFormEl").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!requirePerm("settings", "change company settings")) return;
     bizDB.company = {
       name: $("coNameInput").value.trim(),
       address: $("coAddressInput").value.trim(),
       phone: $("coPhoneInput").value.trim(),
-      email: $("coEmailInput").value.trim()
+      email: $("coEmailInput").value.trim(),
+      logo: bizDB.company.logo || ""
     };
     saveBizDB();
+    paintCompanyLogos();
+    applyFormatPreview(formatFromInputs());
     showToast("Company profile saved — it now prints on invoices.");
+  });
+
+  // ---- company logo (drag & drop upload) + document format studio ----
+  function paintCompanyLogos() {
+    const logo = (bizDB && bizDB.company && bizDB.company.logo) || "";
+    const mark = $("sideLogoMark");
+    if (mark) {
+      mark.innerHTML = "";
+      if (logo) {
+        const im = el("img", "sideLogoImg");
+        im.src = logo; im.alt = "";
+        mark.appendChild(im);
+      } else {
+        mark.textContent = "✦";
+      }
+    }
+    const prev = $("coLogoPreviewEl");
+    if (prev) {
+      prev.innerHTML = "";
+      if (logo) {
+        const im2 = document.createElement("img");
+        im2.src = logo; im2.alt = "";
+        prev.appendChild(im2);
+      } else {
+        prev.textContent = "✦";
+      }
+    }
+    const rem = $("coLogoRemoveBtn");
+    if (rem) rem.hidden = !logo;
+  }
+
+  function handleLogoFile(file) {
+    if (!requirePerm("settings", "change the company logo")) return;
+    if (!file) return;
+    if (!file.type || file.type.indexOf("image/") !== 0) {
+      showToast("Please choose an image file for the logo.");
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const maxSide = 480;
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      bizDB.company.logo = canvas.toDataURL("image/png");
+      saveBizDB();
+      paintCompanyLogos();
+      if (typeof applyFormatPreview === "function") applyFormatPreview(formatFromInputs());
+      showToast("Company logo updated — it now appears in the sidebar and on printed documents.");
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast("Could not read that image file.");
+    };
+    img.src = url;
+  }
+
+  (function bindLogoUpload() {
+    const zone = $("logoDropZoneEl");
+    const input = $("coLogoInput");
+    if (!zone || !input) return;
+    zone.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      input.click();
+    });
+    $("coLogoUploadBtn").addEventListener("click", (e) => { e.stopPropagation(); input.click(); });
+    $("coLogoRemoveBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!requirePerm("settings", "change the company logo")) return;
+      bizDB.company.logo = "";
+      saveBizDB();
+      paintCompanyLogos();
+      if (typeof applyFormatPreview === "function") applyFormatPreview(formatFromInputs());
+      showToast("Company logo removed.");
+    });
+    input.addEventListener("change", () => {
+      handleLogoFile(input.files && input.files[0]);
+      input.value = "";
+    });
+    ["dragenter", "dragover"].forEach(ev => zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zone.classList.add("dragOver");
+    }));
+    ["dragleave", "dragend"].forEach(ev => zone.addEventListener(ev, () => zone.classList.remove("dragOver")));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("dragOver");
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      handleLogoFile(f);
+    });
+  })();
+
+  function docFormatDefaults() {
+    return { accent: "#7c3aed", font: "Inter", layout: "left", width: 830, titleSize: 27, bodySize: 14, logoSize: 64, showLogo: true, showDiscount: true, showTax: true, showNotes: true, showDue: true, footerText: "" };
+  }
+  function formatFromInputs() {
+    return {
+      accent: $("fmtAccentInput").value,
+      font: $("fmtFontSelect").value,
+      layout: $("fmtLayoutSelect").value,
+      width: parseInt($("fmtWidthSelect").value, 10) || 830,
+      titleSize: parseInt($("fmtTitleSize").value, 10) || 27,
+      bodySize: parseInt($("fmtBodySize").value, 10) || 14,
+      logoSize: parseInt($("fmtLogoSize").value, 10) || 64,
+      showLogo: $("fmtShowLogo").checked,
+      showDiscount: $("fmtShowDiscount").checked,
+      showTax: $("fmtShowTax").checked,
+      showDue: $("fmtShowDue").checked,
+      showNotes: $("fmtShowNotes").checked,
+      footerText: $("fmtFooterInput").value.trim()
+    };
+  }
+  function applyFormatPreview(f) {
+    const prev = $("fmtPreviewEl");
+    if (!prev || !f) return;
+    prev.style.fontFamily = f.font;
+    prev.style.setProperty("--pAccent", f.accent);
+    prev.style.setProperty("--pAccentSoft", f.accent + "22");
+    prev.dataset.layout = f.layout;
+    prev.style.fontSize = (f.bodySize || 14) + "px";
+    $("fmtPrevTitleEl").style.fontSize = Math.round((f.titleSize || 27) * 0.62) + "px";
+    $("fmtTitleSizeVal").textContent = (f.titleSize || 27) + "px";
+    $("fmtBodySizeVal").textContent = (f.bodySize || 14) + "px";
+    $("fmtLogoSizeVal").textContent = (f.logoSize || 64) + "px";
+    const logo = (bizDB && bizDB.company && bizDB.company.logo) || "";
+    const lg = $("fmtPrevLogoEl");
+    if (logo && f.showLogo !== false) {
+      lg.src = logo;
+      lg.hidden = false;
+      lg.style.height = Math.max(18, Math.round((f.logoSize || 64) * 0.62)) + "px";
+      lg.style.width = "auto";
+    } else {
+      lg.hidden = true;
+    }
+    const coName = (bizDB && bizDB.company && bizDB.company.name) || $("coNameInput").value.trim() || "Your Company";
+    $("fmtPrevCompanyEl").textContent = coName;
+    const co = (bizDB && bizDB.company) || {};
+    const metaBits = [
+      co.address || $("coAddressInput").value.trim(),
+      [co.phone || $("coPhoneInput").value.trim(), co.email || $("coEmailInput").value.trim()].filter(Boolean).join(" · ")
+    ].filter(Boolean);
+    $("fmtPrevMetaEl").textContent = metaBits.join("\n") || "Your address · 011 000 0000";
+  }
+  function loadDocFormatInputs() {
+    if (!bizDB) return;
+    const f = Object.assign(docFormatDefaults(), bizDB.docFormat || {});
+    $("fmtAccentInput").value = f.accent;
+    $("fmtFontSelect").value = f.font;
+    $("fmtLayoutSelect").value = f.layout;
+    $("fmtWidthSelect").value = String(f.width);
+    $("fmtTitleSize").value = f.titleSize;
+    $("fmtBodySize").value = f.bodySize;
+    $("fmtLogoSize").value = f.logoSize;
+    $("fmtShowLogo").checked = f.showLogo !== false;
+    $("fmtShowDiscount").checked = f.showDiscount !== false;
+    $("fmtShowTax").checked = f.showTax !== false;
+    $("fmtShowDue").checked = f.showDue !== false;
+    $("fmtShowNotes").checked = f.showNotes !== false;
+    $("fmtFooterInput").value = f.footerText || "";
+    applyFormatPreview(f);
+  }
+  (function bindFormatControls() {
+    const ids = ["fmtAccentInput", "fmtFontSelect", "fmtLayoutSelect", "fmtWidthSelect", "fmtTitleSize", "fmtBodySize", "fmtLogoSize", "fmtShowLogo", "fmtShowDiscount", "fmtShowTax", "fmtShowDue", "fmtShowNotes", "fmtFooterInput"];
+    ids.forEach(id => {
+      const node = $(id);
+      if (!node) return;
+      node.addEventListener("input", () => applyFormatPreview(formatFromInputs()));
+      node.addEventListener("change", () => applyFormatPreview(formatFromInputs()));
+    });
+    document.querySelectorAll(".fmtSwatch").forEach(sw => {
+      sw.addEventListener("click", () => {
+        $("fmtAccentInput").value = sw.dataset.color;
+        applyFormatPreview(formatFromInputs());
+      });
+    });
+    ["coNameInput", "coAddressInput", "coPhoneInput", "coEmailInput"].forEach(id => {
+      const node = $(id);
+      if (node) node.addEventListener("input", () => applyFormatPreview(formatFromInputs()));
+    });
+  })();
+  $("fmtSaveBtn").addEventListener("click", () => {
+    if (!requirePerm("settings", "change the document format")) return;
+    bizDB.docFormat = formatFromInputs();
+    saveBizDB();
+    applyFormatPreview(bizDB.docFormat);
+    showToast("Document format saved — applies to every invoice and quotation.");
   });
 
   function prefsKey() { return "dashboard_prefs_" + (currentUser ? currentUser.email : "guest"); }
@@ -3141,7 +3705,8 @@
   });
 
   $("exportDbBtn").addEventListener("click", () => {
-    const payload = { app: "business-dashboard-backup", exportedAt: new Date().toISOString(), bizDB: bizDB, tasks: tasks };
+    if (!requirePerm("export", "export data")) return;
+    const payload = { app: "business-dashboard-backup", exportedAt: new Date().toISOString(), bizDB: bizDB };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -3168,12 +3733,9 @@
         }
         bizDB = normalizeDB(parsed.bizDB);
         saveBizDB();
-        if (Array.isArray(parsed.tasks)) {
-          tasks = parsed.tasks;
-          saveTasks();
-          renderTasks();
-        }
         loadCompanyInputs();
+        loadDocFormatInputs();
+        paintCompanyLogos();
         resetAllEditors();
         renderAllBusiness();
         showToast("Backup imported — welcome back to your data.");
@@ -3289,7 +3851,7 @@
 
   // ================= init =================
   (async () => {
-    await ensureDemoUser();
+    normalizeUsers();
     const session = loadSession();
     if (session && findUser(session.email)) {
       showDashboard({ name: session.name, email: session.email });
