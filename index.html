@@ -741,6 +741,10 @@
   #section-cheques tr.chqGroupRow td { background: #f1f0fb; font-weight: 800; color: #2a3247; }
   #section-cheques tr.chqHoldRow td { background: #fff1f2; }
   #section-cheques tr.chqStoppedRowItem td { background: #faf5ff; }
+  #section-cheques tr.chqDueTodayRow td { background: #e9f9ee; }
+  #section-cheques tr.chqDueTomorrowRow td { background: #fdecec; }
+  #section-cheques tr.chqGroupTodayRow td { background: #d9f2e2; color: #137333; }
+  #section-cheques tr.chqGroupTomorrowRow td { background: #fbdada; color: #b3261e; }
   /* stop letter sheet (inside print modal, A4) */
   #letterSheet { display: none; background: #fff; width: 210mm; max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 16mm 15mm; box-sizing: border-box; box-shadow: 0 24px 60px rgba(0,0,0,.35); color: #131a2e; flex-direction: column; }
   .printModal.letterMode #letterSheet { display: flex; }
@@ -2128,6 +2132,19 @@
           </div>
           <div class="editorHint">Free shared-database upgrade: this generator can be connected to Perchance’s built-in server storage (free, saved on Perchance’s server, same data for the whole team), or to Supabase / Firebase free tiers. Ask for that as the next step if you want one shared company database across devices.</div>
         </div>
+
+        <div class="dashCard" style="margin-top:16px;">
+          <h3>Put this on your phone (app icon)</h3>
+          <p class="cardSub">You can add this system to your phone’s home screen like an app — no Play Store needed. Open this page’s link in your phone browser, then:</p>
+          <div style="display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;">
+            <img src="https://user.uploads.dev/file/3f9a569043ca36c002877d65993d9e61.jpg" alt="Business app icon" style="width:64px; height:64px; border-radius:16px; box-shadow:0 6px 18px rgba(124,58,237,.35);">
+            <div style="flex:1; min-width:220px; font-size:14px; line-height:1.65; color:#2a3247;">
+              <b>Android (Chrome):</b> tap the ⋮ menu → <b>Add to Home screen</b> (or <b>Install app</b>) → <b>Add</b>. The violet <b>Business</b> icon appears on your home screen — tap it and the system opens full-screen like an app.<br>
+              <b>iPhone (Safari):</b> tap the Share button → <b>Add to Home Screen</b> → <b>Add</b>. Same icon, opens full-screen.
+            </div>
+          </div>
+          <div class="editorHint">Please note: data is saved in this phone’s browser, so each phone keeps its own copy until you share it — use <b>Export Backup</b> above and <b>Import Backup</b> on the other device to move your data between phone and computer.</div>
+        </div>
       </section>
 
     </main>
@@ -2211,6 +2228,39 @@
 
 <script>
   // ================= helpers =================
+  // Phone home-screen ("app") support: fullscreen open + app icon when added from the phone browser.
+  (function addPhoneAppMeta() {
+    const head = document.head || document.documentElement;
+    const meta = (name, content) => {
+      if (!document.querySelector('meta[name="' + name + '"]')) {
+        const m = document.createElement("meta");
+        m.name = name; m.content = content; head.appendChild(m);
+      }
+    };
+    meta("viewport", "width=device-width, initial-scale=1");
+    meta("theme-color", "#7c3aed");
+    meta("mobile-web-app-capable", "yes");
+    meta("apple-mobile-web-app-capable", "yes");
+    meta("apple-mobile-web-app-status-bar-style", "black-translucent");
+    meta("apple-mobile-web-app-title", "Business");
+    const iconUrl = "https://user.uploads.dev/file/3f9a569043ca36c002877d65993d9e61.jpg";
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+      const l = document.createElement("link"); l.rel = "apple-touch-icon"; l.href = iconUrl; head.appendChild(l);
+    }
+    if (!document.querySelector('link[rel="icon"]')) {
+      const l = document.createElement("link"); l.rel = "icon"; l.href = iconUrl; head.appendChild(l);
+    }
+    if (!document.title) document.title = "Business System";
+    // Proper installable PWA only when served as a top-level site (e.g. GitHub Pages):
+    // copy manifest.webmanifest + sw.js + icon-192/512.png next to index.html in the repo root.
+    // Inside the Perchance iframe this stays off — there the $meta icon home-screen shortcut is used.
+    if (/github\.io$/i.test(location.hostname)) {
+      if (!document.querySelector('link[rel="manifest"]')) {
+        const mf = document.createElement("link"); mf.rel = "manifest"; mf.href = "manifest.webmanifest"; head.appendChild(mf);
+      }
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  })();
   const $ = (id) => document.getElementById(id);
   const shellEl = $("shellEl"), pageWrapEl = $("pageWrapEl"), dashboardAppEl = $("dashboardAppEl");
   const formTitleEl = $("formTitleEl"), formSubEl = $("formSubEl"), tabRowEl = $("tabRowEl");
@@ -4128,12 +4178,16 @@
       gcb.className = "chqGroupCheck";
       gcb.dataset.day = day;
       gcb.dataset.tier = key.slice(0, 1);
+      const isTier0 = key.slice(0, 1) === "0";
+      const dueTag = isTier0 && day === todayStr(0) ? "Today" : (isTier0 && day === todayStr(1) ? "Tomorrow" : "");
+      if (dueTag === "Today") gtr.classList.add("chqGroupTodayRow");
+      if (dueTag === "Tomorrow") gtr.classList.add("chqGroupTomorrowRow");
       const selCount = list.filter(c => chqDetailSelected.has(c.id)).length;
       gcb.checked = list.length > 0 && selCount === list.length;
       gcb.indeterminate = selCount > 0 && selCount < list.length;
       gCheckTd.appendChild(gcb);
       const dObj = new Date(day + "T12:00:00");
-      const dayLabel = isNaN(dObj.getTime()) ? day : (day + " " + dObj.toLocaleDateString("en-US", { weekday: "long" }));
+      const dayLabel = (isNaN(dObj.getTime()) ? day : (day + " " + dObj.toLocaleDateString("en-US", { weekday: "long" }))) + (dueTag ? " \u00b7 " + dueTag : "");
       const dateTd = el("td", "", dayLabel);
       dateTd.colSpan = 2;
       const balSum = list.reduce((acc, c) => acc + (chqIsUnpaid(c) ? chqBalance(c) : 0), 0);
@@ -4146,7 +4200,8 @@
       gtr.appendChild(gCheckTd); gtr.appendChild(dateTd); gtr.appendChild(subTd);
       tbody.appendChild(gtr);
       list.forEach(c => {
-        const tr = el("tr", c.status === "Hold" ? "chqHoldRow" : (c.status === "Stopped" ? "chqStoppedRowItem" : ""));
+        const dueCls = chqIsUnpaid(c) ? (chqGroupDate(c) === todayStr(0) ? "chqDueTodayRow" : (chqGroupDate(c) === todayStr(1) ? "chqDueTomorrowRow" : "")) : "";
+        const tr = el("tr", ((c.status === "Hold" ? "chqHoldRow" : (c.status === "Stopped" ? "chqStoppedRowItem" : "")) + (dueCls ? " " + dueCls : "")).trim());
         const cbTd = el("td");
         const cb = document.createElement("input");
         cb.type = "checkbox";
