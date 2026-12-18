@@ -726,6 +726,21 @@
   .chqStopRow input { width: 18px; height: 18px; accent-color: #7c3aed; flex: 0 0 auto; }
   .chqPanelHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
   .chqPanelHead .cardSub { margin-bottom: 0; }
+  .chqDetailBar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chqSelectAllLbl { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; cursor: pointer; color: #2a3247; }
+  .chqSelectAllLbl input, .chqGroupCheck, .chqDetailCheck { width: 17px; height: 17px; accent-color: #7c3aed; cursor: pointer; }
+  .chqDetailHint { font-size: 12.5px; color: #8a93a8; }
+  .chqDetailsNum { text-align: right !important; }
+  #chqDetailsTbodyEl td { white-space: nowrap; padding: 7px 4px; font-size: 12px; }
+  #chqDetailsTbodyEl .cellMain { font-size: 12px; }
+  #chqDetailsTbodyEl .cellSub { font-size: 10px; }
+  #chqDetailsWrapEl th { font-size: 11px; letter-spacing: .04em; padding: 8px 6px; }
+  #chqDetailsTbodyEl .statusSelect { width: 72px; padding: 4px 3px; font-size: 11px; }
+  #chqDetailsTbodyEl .miniBtn { padding: 4px 5px; font-size: 11px; }
+  #chqDetailsTbodyEl .rowActions { gap: 4px; flex-wrap: nowrap; }
+  #section-cheques tr.chqGroupRow td { background: #f1f0fb; font-weight: 800; color: #2a3247; }
+  #section-cheques tr.chqHoldRow td { background: #fff1f2; }
+  #section-cheques tr.chqStoppedRowItem td { background: #faf5ff; }
   /* stop letter sheet (inside print modal, A4) */
   #letterSheet { display: none; background: #fff; width: 210mm; max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 16mm 15mm; box-sizing: border-box; box-shadow: 0 24px 60px rgba(0,0,0,.35); color: #131a2e; flex-direction: column; }
   .printModal.letterMode #letterSheet { display: flex; }
@@ -1549,6 +1564,28 @@
               <button type="button" class="ghostBtn" id="chqFilterClearBtn">Clear</button>
               <button type="button" class="ghostBtn" id="chqExportBtn">Export to Excel (CSV)</button>
             </div>
+            <div class="chqDetailHint" style="margin-top:8px;">Pick a month, or a date range. Choosing one clears the other.</div>
+          </div>
+
+          <div class="dashCard tableWrap" style="margin-bottom:16px;">
+            <div class="chqPanelHead">
+              <div>
+                <h3>Cheque details</h3>
+                <p class="cardSub" id="chqDetailsNoteEl">Grouped by cheque date.</p>
+              </div>
+            </div>
+            <div class="chqDetailBar">
+              <label class="chqSelectAllLbl"><input type="checkbox" id="chqSelectAllInput"> <span>Select all shown</span></label>
+              <span class="chqDetailHint">Tick cheques, or tick a date to select that whole day.</span>
+              <button type="button" class="primaryBtn" id="chqMarkPaidBtn" data-perm="cheques" style="margin-left:auto;">Mark selected as Paid</button>
+            </div>
+            <div class="emptyDocs" id="chqDetailsEmptyEl" hidden>No cheques match the current filter.</div>
+            <div id="chqDetailsWrapEl">
+              <table class="bizTable">
+                <thead><tr><th></th><th>Cheque no.</th><th>Supplier</th><th style="text-align:right;">Amount (Rs.)</th><th style="text-align:right;">Paid (Rs.)</th><th style="text-align:right;">Balance (Rs.)</th><th>Status</th><th></th></tr></thead>
+                <tbody id="chqDetailsTbodyEl"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -1601,6 +1638,10 @@
                 <div>
                   <label class="bizLabel" for="chqInvoiceNo">Against invoice</label>
                   <input class="bizInput" id="chqInvoiceNo" type="text" list="invoiceNoList" placeholder="e.g. INV-1042">
+                </div>
+                <div>
+                  <label class="bizLabel" for="chqReplacedBy">Replaced by (cheque no.)</label>
+                  <input class="bizInput" id="chqReplacedBy" type="text" placeholder="Optional">
                 </div>
               </div>
               <div class="editorActions" style="justify-content:flex-start; margin-top:2px;">
@@ -3579,6 +3620,8 @@
   let chqSupplierFilter = "";
   const chqFilters = { month: "", from: "", to: "", supplier: "", status: "", no: "" };
   const chqStopSelected = new Set();
+  const chqDetailSelected = new Set();
+  let chqDetailsShown = [];
   function chqSupplierName(c) { return ((c && (c.supplier || c.payer)) || "").trim(); }
   function chqPaid(c) { const amt = Number(c.amount) || 0; return Math.min(amt, Math.max(0, Number(c.paidAmount) || 0)); }
   function chqBalance(c) { return Math.max(0, (Number(c.amount) || 0) - chqPaid(c)); }
@@ -3639,6 +3682,7 @@
       date: $("chqDate").value || todayStr(0),
       dueDate: $("chqDueDate").value || $("chqDate").value || todayStr(0),
       invoiceNo: $("chqInvoiceNo").value.trim(),
+      replacedBy: $("chqReplacedBy").value.trim(),
       status: $("chqStatus").value
     };
     if (editingChqId) {
@@ -3667,6 +3711,7 @@
     $("chqDate").value = c.date || "";
     $("chqDueDate").value = c.dueDate || "";
     $("chqInvoiceNo").value = c.invoiceNo || "";
+    $("chqReplacedBy").value = c.replacedBy || "";
     $("chqStatus").value = c.status || "Pending";
     $("chqFormTitleEl").textContent = "Edit cheque #" + c.number;
     $("chqSubmitBtn").textContent = "Update cheque";
@@ -3779,6 +3824,7 @@
       if (overdue) cDate.appendChild(el("div", "cellSub", "Overdue"));
       const cNum = el("td");
       cNum.appendChild(el("span", "cellMain", doc.number));
+      if (doc.replacedBy) cNum.appendChild(el("div", "cellSub", "Replaced by " + doc.replacedBy));
       const cSup = el("td");
       cSup.appendChild(el("div", "cellMain", chqSupplierName(doc) || "\u2014"));
       if (doc.invoiceNo) cSup.appendChild(el("div", "cellSub", doc.invoiceNo));
@@ -4045,9 +4091,167 @@
     $("supTableWrapEl").hidden = names.length === 0;
     $("supCountNoteEl").textContent = allSupplierNames().length + " supplier(s)";
   }
+  function chqGroupDate(c) { return c.dueDate || c.date || ""; }
+  function markChqPaid(c) {
+    c.status = "Cleared";
+    c.paidAmount = Number(c.amount) || 0;
+    touchChq(c);
+    saveBizDB();
+    renderAllBusiness();
+    showToast("Cheque #" + c.number + " marked as Paid.");
+  }
+  function renderChqDetails() {
+    const tbody = $("chqDetailsTbodyEl");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    let docs = chqApplyFilters(bizDB.cheques);
+    const topQ = searchQueryFor("cheques");
+    if (topQ) docs = docs.filter(c => (c.number || "").toLowerCase().includes(topQ) || chqSupplierName(c).toLowerCase().includes(topQ));
+    docs = docs.slice().sort((a, b) => chqGroupDate(a).localeCompare(chqGroupDate(b)) || String(a.number || "").localeCompare(String(b.number || "")));
+    chqDetailsShown = docs.map(c => c.id);
+    const valid = new Set(chqDetailsShown);
+    Array.from(chqDetailSelected).forEach(id => { if (!valid.has(id)) chqDetailSelected.delete(id); });
+    const groups = new Map();
+    docs.forEach(c => {
+      const k = chqGroupDate(c) || "No date";
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(c);
+    });
+    groups.forEach((list, day) => {
+      const gtr = el("tr", "chqGroupRow");
+      const gCheckTd = el("td");
+      const gcb = document.createElement("input");
+      gcb.type = "checkbox";
+      gcb.className = "chqGroupCheck";
+      gcb.dataset.day = day;
+      const selCount = list.filter(c => chqDetailSelected.has(c.id)).length;
+      gcb.checked = list.length > 0 && selCount === list.length;
+      gcb.indeterminate = selCount > 0 && selCount < list.length;
+      gCheckTd.appendChild(gcb);
+      const dObj = new Date(day + "T12:00:00");
+      const dayLabel = isNaN(dObj.getTime()) ? day : (day + " " + dObj.toLocaleDateString("en-US", { weekday: "long" }));
+      const dateTd = el("td", "", dayLabel);
+      dateTd.colSpan = 2;
+      const balSum = list.reduce((acc, c) => acc + (chqIsUnpaid(c) ? chqBalance(c) : 0), 0);
+      const subTd = el("td", "", list.length + " cheque(s) \u00b7 Balance " + fmtMoney2(balSum));
+      subTd.colSpan = 5;
+      subTd.style.textAlign = "right";
+      subTd.style.fontWeight = "600";
+      subTd.style.color = "#5b6478";
+      subTd.style.fontSize = "12.5px";
+      gtr.appendChild(gCheckTd); gtr.appendChild(dateTd); gtr.appendChild(subTd);
+      tbody.appendChild(gtr);
+      list.forEach(c => {
+        const tr = el("tr", c.status === "Hold" ? "chqHoldRow" : (c.status === "Stopped" ? "chqStoppedRowItem" : ""));
+        const cbTd = el("td");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "chqDetailCheck";
+        cb.value = c.id;
+        cb.checked = chqDetailSelected.has(c.id);
+        cbTd.appendChild(cb);
+        tr.appendChild(cbTd);
+        const cNum = el("td");
+        cNum.appendChild(el("span", "cellMain", c.number));
+        if (c.replacedBy) cNum.appendChild(el("div", "cellSub", "Replaced by " + c.replacedBy));
+        tr.appendChild(cNum);
+        const cSup = el("td", "", chqSupplierName(c) || "\u2014");
+        cSup.title = chqSupplierName(c) || "";
+        tr.appendChild(cSup);
+        const cAmt = el("td", "chqDetailsNum");
+        cAmt.appendChild(el("span", "cellMain", fmtMoney2(c.amount).replace(/^Rs\. /, "")));
+        tr.appendChild(cAmt);
+        const paidVal = chqPaid(c);
+        const cPaid = el("td", "chqDetailsNum", paidVal > 0 ? fmtMoney2(paidVal).replace(/^Rs\. /, "") : "\u2013");
+        tr.appendChild(cPaid);
+        const cBal = el("td", "chqDetailsNum");
+        cBal.appendChild(el("span", "cellMain", fmtMoney2(chqBalance(c)).replace(/^Rs\. /, "")));
+        tr.appendChild(cBal);
+        const cStatus = el("td");
+        cStatus.appendChild(statusSelect(c.status, CHQ_STATUSES, (val) => {
+          c.status = val;
+          touchChq(c);
+          saveBizDB();
+          renderAllBusiness();
+          showToast("Cheque #" + c.number + " \u2192 " + val + ".");
+        }));
+        tr.appendChild(cStatus);
+        const cAct = el("td");
+        const holder = el("div", "rowActions");
+        if (c.status === "Stopped") {
+          holder.appendChild(miniBtn("Letter", "", () => {
+            chqStopSelected.add(c.id);
+            setChqTab("stop");
+            renderAllBusiness();
+            showToast("Cheque #" + c.number + " added to the stop letter list.");
+          }));
+        } else if (c.status !== "Cleared") {
+          holder.appendChild(miniBtn("Pay", "miniBtnPrimary", () => markChqPaid(c)));
+        }
+        holder.appendChild(miniBtn("Edit", "", () => editCheque(c.id)));
+        if (hasPerm("delete")) holder.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+          bizDB.cheques = bizDB.cheques.filter(x => x.id !== c.id);
+          chqDetailSelected.delete(c.id);
+          chqStopSelected.delete(c.id);
+          saveBizDB();
+          renderAllBusiness();
+          showToast("Cheque removed.");
+        }));
+        cAct.appendChild(holder);
+        tr.appendChild(cAct);
+        tbody.appendChild(tr);
+      });
+    });
+    $("chqDetailsEmptyEl").hidden = docs.length > 0;
+    $("chqDetailsWrapEl").hidden = docs.length === 0;
+    $("chqDetailsNoteEl").textContent = docs.length ? ("Showing " + docs.length + " cheque(s) under the current filter, grouped by date.") : "Grouped by cheque date.";
+    const all = $("chqSelectAllInput");
+    if (all) {
+      const sel = docs.filter(c => chqDetailSelected.has(c.id)).length;
+      all.checked = docs.length > 0 && sel === docs.length;
+      all.indeterminate = sel > 0 && sel < docs.length;
+    }
+  }
+  $("chqDetailsTbodyEl").addEventListener("change", (e) => {
+    const t = e.target;
+    if (!t || !t.classList) return;
+    if (t.classList.contains("chqDetailCheck")) {
+      if (t.checked) chqDetailSelected.add(t.value); else chqDetailSelected.delete(t.value);
+      renderChqDetails();
+    }
+    if (t.classList.contains("chqGroupCheck")) {
+      const day = t.dataset.day;
+      bizDB.cheques.filter(c => chqDetailsShown.indexOf(c.id) >= 0 && (chqGroupDate(c) || "No date") === day).forEach(c => {
+        if (t.checked) chqDetailSelected.add(c.id); else chqDetailSelected.delete(c.id);
+      });
+      renderChqDetails();
+    }
+  });
+  $("chqSelectAllInput").addEventListener("change", (e) => {
+    const t = e.target;
+    chqDetailsShown.forEach(id => { if (t.checked) chqDetailSelected.add(id); else chqDetailSelected.delete(id); });
+    renderChqDetails();
+  });
+  $("chqMarkPaidBtn").addEventListener("click", () => {
+    if (!requirePerm("cheques", "mark cheques as paid")) return;
+    const targets = bizDB.cheques.filter(c => chqDetailSelected.has(c.id) && chqIsUnpaid(c));
+    if (!targets.length) { showToast("Select at least one pending cheque to mark as Paid."); return; }
+    targets.forEach(c => { c.status = "Cleared"; c.paidAmount = Number(c.amount) || 0; touchChq(c); });
+    targets.forEach(c => chqDetailSelected.delete(c.id));
+    saveBizDB();
+    renderAllBusiness();
+    showToast("Marked " + targets.length + " cheque(s) as Paid.");
+  });
+  $("chqFilterMonth").addEventListener("change", (e) => {
+    if (e.target.value) { $("chqFilterFrom").value = ""; $("chqFilterTo").value = ""; }
+  });
+  ["chqFilterFrom", "chqFilterTo"].forEach(id => {
+    $(id).addEventListener("change", (e) => { if (e.target.value) $("chqFilterMonth").value = ""; });
+  });
   function renderCheques() {
     renderChqSupplierOptions();
     renderChequeDashboard();
+    renderChqDetails();
     renderChqNewList();
     renderChqRecent();
     renderChqStopList();
@@ -4084,9 +4288,9 @@
     showToast("Filter cleared.");
   });
   $("chqExportBtn").addEventListener("click", () => {
-    const rows = [["Cheque no", "Cheque date", "Due date", "Supplier", "Bank", "Amount", "Paid", "Balance", "Status", "Paid by", "Invoice"]];
+    const rows = [["Cheque no", "Cheque date", "Due date", "Supplier", "Bank", "Amount", "Paid", "Balance", "Status", "Paid by", "Invoice", "Replaced by"]];
     chqApplyFilters(bizDB.cheques).slice().sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || ""))).forEach(c => {
-      rows.push([c.number || "", c.date || "", c.dueDate || "", chqSupplierName(c), c.bank || "", Number(c.amount) || 0, chqPaid(c), chqBalance(c), c.status || "", c.payType || "Cheque", c.invoiceNo || ""]);
+      rows.push([c.number || "", c.date || "", c.dueDate || "", chqSupplierName(c), c.bank || "", Number(c.amount) || 0, chqPaid(c), chqBalance(c), c.status || "", c.payType || "Cheque", c.invoiceNo || "", c.replacedBy || ""]);
     });
     const csv = rows.map(r => r.map(v => "\"" + String(v).replace(/"/g, "\"\"") + "\"").join(",")).join("\n");
     const aEl = document.createElement("a");
@@ -4191,6 +4395,7 @@
         payer: supplier, supplier: supplier, amount: amount, paidAmount: paid, payType: payType,
         date: date, dueDate: dueDate,
         invoiceNo: String(chqPick(r, ["invoiceNo", "invoice", "invoice_no", "ref", "reference"]) || "").trim(),
+        replacedBy: String(chqPick(r, ["replacedBy", "replaced_by", "replacementCheque", "replacedByNo"]) || "").trim(),
         status: status, createdAt: upd, updatedAt: upd
       });
       if (supplier) ensureSupplier(supplier);
