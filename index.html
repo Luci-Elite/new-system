@@ -600,11 +600,12 @@
     background: rgba(12,10,35,.66); backdrop-filter: blur(6px);
     padding: 22px 14px 44px;
   }
-  .printToolbar { max-width: 830px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .printToolbar { max-width: 794px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .printToolbar .ghostBtn, .printToolbar .primaryBtn { box-shadow: 0 10px 24px rgba(0,0,0,.25); }
   #printSheet {
-    background: #fff; max-width: 830px; margin: 0 auto; border-radius: 12px;
-    padding: 40px 44px 32px; box-shadow: 0 24px 60px rgba(0,0,0,.35); color: #131a2e;
+    background: #fff; width: 210mm; max-width: 210mm; min-height: 297mm; margin: 0 auto; border-radius: 4px;
+    padding: 14mm 13mm; box-shadow: 0 24px 60px rgba(0,0,0,.35); color: #131a2e;
+    box-sizing: border-box; display: flex; flex-direction: column;
     animation: fadeUp .4s ease both;
   }
   .printHead { display: flex; justify-content: space-between; gap: 22px; border-bottom: 3px solid #7c3aed; padding-bottom: 16px; margin-bottom: 20px; }
@@ -624,13 +625,13 @@
   .printTotals { width: 290px; max-width: 100%; margin-left: auto; margin-top: 16px; }
   .printTotals .totalsRow.grand span:last-child { color: #6d28d9; }
   .printNotes { margin-top: 20px; font-size: 13.5px; color: #5b6478; line-height: 1.6; white-space: pre-line; }
-  .printFoot { margin-top: 28px; padding-top: 14px; border-top: 1px solid #eef1f8; font-size: 13px; color: #9aa3b8; text-align: center; line-height: 1.6; }
+  .printFoot { margin-top: auto; padding-top: 14px; border-top: 1px solid #eef1f8; font-size: 13px; color: #9aa3b8; text-align: center; line-height: 1.6; }
   @media print {
     body > * { display: none !important; }
     #printModalEl { display: block !important; position: static !important; background: #fff !important; padding: 0 !important; overflow: visible !important; backdrop-filter: none; }
     .printToolbar { display: none !important; }
-    #printSheet { box-shadow: none !important; max-width: none !important; width: 100% !important; padding: 6px 0 !important; animation: none !important; }
-    @page { margin: 13mm; }
+    #printSheet { box-shadow: none !important; max-width: 210mm !important; width: 210mm !important; min-height: 296mm !important; padding: 12mm 13mm !important; margin: 0 !important; border-radius: 0 !important; animation: none !important; }
+    @page { size: A4; margin: 0; }
   }
 
   /* ===== logo upload + format studio ===== */
@@ -674,6 +675,41 @@
   .fmtPrevTotals { width: 210px; margin-left: auto; margin-top: 10px; }
   .fmtPrevTotals .totalsRow.grand span:last-child { color: var(--pAccent); }
   .fmtPreview[data-layout="center"] .fmtPrevTotals { margin-left: auto; margin-right: auto; }
+  .fmtLayout { display: grid; grid-template-columns: 205px 1fr; gap: 20px; align-items: start; }
+  .fmtSideTabs { display: flex; flex-direction: column; gap: 8px; }
+  .fmtSideTab {
+    padding: 12px 16px; border-radius: 12px; border: 1.5px solid #dfe3ee;
+    background: #f8faff; color: #5b6478 !important; cursor: pointer;
+    font-size: 14.5px; font-weight: 700; text-align: left; transition: all .15s ease;
+  }
+  .fmtSideTab:hover { border-color: #c4b5fd; }
+  .fmtSideTab.active { background: linear-gradient(135deg, #7c3aed, #4f46e5); border-color: transparent; color: #fff !important; box-shadow: 0 8px 18px rgba(124,58,237,.28); }
+  .fmtSideHint { font-size: 13px; color: #8a93a8; line-height: 1.55; margin: 12px 2px 0; }
+  .fmtPaperInfo { margin-top: 14px; background: #f8faff; border: 1px solid #e4e8f2; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #2a3247; line-height: 1.55; }
+  .fmtPaperInfo span { color: #8a93a8; font-size: 12px; }
+  .fmtPaperFixed { background: #f8faff; border: 1.5px solid #dfe3ee; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; color: #2a3247; margin-bottom: 15px; }
+  textarea.bizInput { height: auto; line-height: 1.5; resize: vertical; font-family: inherit; margin-bottom: 15px; }
+  .fmtPrevDesc { font-size: .92em; color: #5b6478; line-height: 1.55; white-space: pre-line; margin-bottom: 14px; }
+  .fmtPrevTermsWrap { margin-top: 16px; }
+  .fmtPrevTermsTitle { font-size: .72em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pAccent); margin-bottom: 5px; }
+  .fmtPrevTerms { font-size: .82em; color: #5b6478; line-height: 1.6; white-space: pre-line; }
+  .fmtPrevSign { margin-top: 26px; margin-left: auto; width: 200px; text-align: center; font-size: .8em; color: #5b6478; border-top: 1.5px solid #b6bdd1; padding-top: 7px; }
+  .fmtPrevFoot { margin-top: 20px; padding-top: 10px; border-top: 1px solid #eef1f8; font-size: .8em; color: #9aa3b8; text-align: center; }
+  .fmtPrevPlaceholder { font-style: italic; color: #b3bacc !important; }
+  .printDesc { font-size: 13.5px; color: #5b6478; line-height: 1.6; white-space: pre-line; margin: -4px 0 18px; }
+  .printTerms { margin-top: 24px; }
+  .printTermsTitle { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--docAccent); margin-bottom: 6px; }
+  .printTermsBody { font-size: 12.5px; color: #5b6478; line-height: 1.65; white-space: pre-line; }
+  .printSign { margin-top: 48px; margin-left: auto; width: 260px; text-align: center; }
+  .printSignLine { border-top: 1.5px solid #9aa3b8; margin-bottom: 8px; }
+  .printSignText { font-size: 12.5px; color: #5b6478; }
+  @media (max-width: 760px) {
+    .fmtLayout { grid-template-columns: 1fr; }
+    .fmtSideTabs { flex-direction: row; }
+    .fmtSideTab { flex: 1 1 auto; text-align: center; }
+    .fmtGrid { grid-template-columns: 1fr; }
+    #printSheet { width: 100%; max-width: 100%; min-height: 0; }
+  }
 
   /* users / permissions */
   .permGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 9px; margin: 4px 0 6px; }
@@ -1646,7 +1682,17 @@
 
         <div class="dashCard" style="margin-bottom:16px;">
           <h3>Invoice &amp; Quotation Format</h3>
-          <p class="cardSub">Design how your printed documents look — colours, font, sizes, logo size and layout. The preview updates live; press Save to apply it to every invoice and quotation.</p>
+          <p class="cardSub">Pick <b>Invoice</b> or <b>Quotation</b> on the left, then edit that document’s format — colours, font, sizes, description, Terms &amp; Conditions, signature and footer. Each type saves separately. Everything prints on <b>A4</b>.</p>
+          <div class="fmtLayout">
+          <div class="fmtSideTabsCol">
+            <div class="fmtSideTabs" role="tablist" aria-label="Choose document type to edit">
+              <button type="button" class="fmtSideTab active" id="fmtTabInvoiceBtn" data-fmt-tab="invoice" role="tab" aria-selected="true">Invoice format</button>
+              <button type="button" class="fmtSideTab" id="fmtTabQuotationBtn" data-fmt-tab="quotation" role="tab" aria-selected="false">Quotation format</button>
+            </div>
+            <p class="fmtSideHint" id="fmtSideHintEl">Editing the <b>Invoice</b> format. Switch to Quotation to edit that one separately.</p>
+            <div class="fmtPaperInfo"><b>Paper size: A4</b><br>210 × 297 mm<br><span>Printed invoices &amp; quotations always use A4.</span></div>
+          </div>
+          <div>
           <div class="fmtGrid">
             <div>
               <label class="bizLabel" for="fmtAccentInput">Accent colour</label>
@@ -1669,11 +1715,8 @@
                 <option value="left">Logo &amp; company left, title right</option>
                 <option value="center">Centered header</option>
               </select>
-              <label class="bizLabel" for="fmtWidthSelect">Document width (resize)</label>
-              <select class="bizInput" id="fmtWidthSelect" style="margin-bottom:0;">
-                <option value="830">A4 — full width</option>
-                <option value="620">Compact — narrower</option>
-              </select>
+              <label class="bizLabel">Paper size</label>
+              <div class="fmtPaperFixed">A4 — 210 × 297 mm (fixed)</div>
             </div>
             <div>
               <label class="bizLabel">Title size <span style="color:#8a93a8; font-weight:500;">(INVOICE / QUOTATION heading)</span></label>
@@ -1700,14 +1743,49 @@
                 <div><div class="prefLabel" style="font-size:14px;">Show due / valid-until date</div></div>
                 <label class="switch"><input type="checkbox" id="fmtShowDue" checked><span class="switchTrack"></span></label>
               </div>
-              <div class="prefRow" style="padding:10px 0; border-bottom:0;">
+              <div class="prefRow" style="padding:10px 0;">
                 <div><div class="prefLabel" style="font-size:14px;">Show notes</div></div>
                 <label class="switch"><input type="checkbox" id="fmtShowNotes" checked><span class="switchTrack"></span></label>
+              </div>
+              <div class="prefRow" style="padding:10px 0;">
+                <div><div class="prefLabel" style="font-size:14px;">Show description</div></div>
+                <label class="switch"><input type="checkbox" id="fmtShowDesc" checked><span class="switchTrack"></span></label>
+              </div>
+              <div class="prefRow" style="padding:10px 0;">
+                <div><div class="prefLabel" style="font-size:14px;">Show Terms &amp; Conditions</div></div>
+                <label class="switch"><input type="checkbox" id="fmtShowTerms" checked><span class="switchTrack"></span></label>
+              </div>
+              <div class="prefRow" style="padding:10px 0; border-bottom:0;">
+                <div><div class="prefLabel" style="font-size:14px;">Show signature line</div></div>
+                <label class="switch"><input type="checkbox" id="fmtShowSign" checked><span class="switchTrack"></span></label>
               </div>
             </div>
           </div>
 
-          <label class="bizLabel" style="margin-top:6px;">Live preview</label>
+          <div style="margin-top:6px;">
+            <label class="bizLabel" for="fmtTitleTextInput">Document title text</label>
+            <input class="bizInput" id="fmtTitleTextInput" type="text" placeholder="Leave blank for INVOICE / QUOTATION">
+            <label class="bizLabel" for="fmtDescInput">Description <span style="color:#8a93a8; font-weight:500;">(shown at the top of the printed document)</span></label>
+            <textarea class="bizInput" id="fmtDescInput" rows="2" placeholder="e.g. Thank you for your order. Goods supplied as listed below — please tell us right away if anything differs."></textarea>
+            <div class="fmtGrid">
+              <div>
+                <label class="bizLabel" for="fmtCustomerLabelInput">Customer label</label>
+                <input class="bizInput" id="fmtCustomerLabelInput" type="text" placeholder="Leave blank for default">
+              </div>
+              <div>
+                <label class="bizLabel" for="fmtTermsTitleInput">Terms heading</label>
+                <input class="bizInput" id="fmtTermsTitleInput" type="text" placeholder="Terms &amp; Conditions">
+              </div>
+            </div>
+            <label class="bizLabel" for="fmtTermsInput">Terms &amp; Conditions</label>
+            <textarea class="bizInput" id="fmtTermsInput" rows="4" placeholder="Write your terms here — payment due dates, delivery, warranty, returns…"></textarea>
+            <label class="bizLabel" for="fmtSignTextInput">Signature label</label>
+            <input class="bizInput" id="fmtSignTextInput" type="text" placeholder="Authorised Signature" style="margin-bottom:0;">
+          </div>
+          </div>
+          </div>
+
+          <label class="bizLabel" style="margin-top:6px;">Live preview — <span id="fmtPrevTypeLabel">Invoice</span> on A4</label>
           <div class="fmtPreview" id="fmtPreviewEl" data-layout="left">
             <div class="fmtPrevHead">
               <div>
@@ -1717,6 +1795,7 @@
               </div>
               <div class="fmtPrevTitle" id="fmtPrevTitleEl">INVOICE</div>
             </div>
+            <div class="fmtPrevDesc" id="fmtPrevDescEl"></div>
             <table class="fmtPrevTable">
               <thead><tr><th>Item</th><th class="r" style="text-align:right;">Qty</th><th class="r" style="text-align:right;">Rate</th><th class="r">Amount</th></tr></thead>
               <tbody>
@@ -1728,10 +1807,16 @@
               <div class="totalsRow"><span>Subtotal</span><span>Rs. 298,000</span></div>
               <div class="totalsRow grand"><span>Total</span><span>Rs. 298,000</span></div>
             </div>
+            <div class="fmtPrevTermsWrap" id="fmtPrevTermsWrapEl">
+              <div class="fmtPrevTermsTitle" id="fmtPrevTermsTitleEl">Terms &amp; Conditions</div>
+              <div class="fmtPrevTerms" id="fmtPrevTermsEl"></div>
+            </div>
+            <div class="fmtPrevSign" id="fmtPrevSignEl">Authorised Signature</div>
+            <div class="fmtPrevFoot" id="fmtPrevFootEl">Thank you for your business.</div>
           </div>
 
           <div class="editorActions" style="justify-content:flex-start;">
-            <button type="button" class="primaryBtn" id="fmtSaveBtn" data-perm="settings">Save Format</button>
+            <button type="button" class="primaryBtn" id="fmtSaveBtn" data-perm="settings">Save Formats</button>
           </div>
         </div>
 
@@ -1814,9 +1899,10 @@
         <div class="printMeta" id="printMetaEl"></div>
       </div>
     </div>
+    <div class="printDesc" id="printDescEl" hidden></div>
     <div class="printCols">
       <div>
-        <div class="printBlockLabel">Billed to</div>
+        <div class="printBlockLabel" id="printCustomerLabelEl">Billed to</div>
         <div class="printBlockVal" id="printCustomerEl">—</div>
         <div class="printBlockSub" id="printCustomerSubEl"></div>
       </div>
@@ -1837,6 +1923,14 @@
       <div class="totalsRow grand"><span>Total</span><span id="printTotalEl">Rs. 0</span></div>
     </div>
     <div class="printNotes" id="printNotesEl"></div>
+    <div class="printTerms" id="printTermsWrapEl" hidden>
+      <div class="printTermsTitle" id="printTermsTitleEl">Terms &amp; Conditions</div>
+      <div class="printTermsBody" id="printTermsEl"></div>
+    </div>
+    <div class="printSign" id="printSignWrapEl" hidden>
+      <div class="printSignLine"></div>
+      <div class="printSignText" id="printSignTextEl">Authorised Signature</div>
+    </div>
     <div class="printFoot" id="printFootEl">Thank you for your business.</div>
   </div>
 </div>
@@ -2024,6 +2118,8 @@
     db.seq = Object.assign({ invoice: 1001, quotation: 2001, grn: 5001 }, db.seq || {});
     db.company = Object.assign({ name: "", address: "", phone: "", email: "", logo: "" }, db.company || {});
     db.docFormat = Object.assign({ accent: "#7c3aed", font: "Inter", layout: "left", width: 830, titleSize: 27, bodySize: 14, logoSize: 64, showLogo: true, showDiscount: true, showTax: true, showNotes: true, showDue: true, footerText: "" }, db.docFormat || {});
+    if (!db.quoteFormat || typeof db.quoteFormat !== "object") db.quoteFormat = Object.assign({}, db.docFormat);
+    else db.quoteFormat = Object.assign({ accent: "#7c3aed", font: "Inter", layout: "left", width: 830, titleSize: 27, bodySize: 14, logoSize: 64, showLogo: true, showDiscount: true, showTax: true, showNotes: true, showDue: true, footerText: "" }, db.quoteFormat || {});
     ["stock", "invoices", "quotations", "grns", "cheques", "warranties"].forEach(k => {
       if (!Array.isArray(db[k])) db[k] = [];
     });
@@ -2918,10 +3014,10 @@
   // ================= print preview =================
   function openPrint(doc, kind) {
     const co = (bizDB && bizDB.company) || {};
-    const fmt = Object.assign(docFormatDefaults(), (bizDB && bizDB.docFormat) || {});
+    const fmt = Object.assign(docFormatDefaults(), (bizDB && (kind === "QUOTATION" ? (bizDB.quoteFormat || bizDB.docFormat) : bizDB.docFormat)) || {});
     const sheet = $("printSheet");
     sheet.style.fontFamily = fmt.font;
-    sheet.style.maxWidth = fmt.width + "px";
+    sheet.style.maxWidth = ""; // A4 size (210 x 297mm) comes from CSS
     sheet.style.setProperty("--docAccent", fmt.accent);
     sheet.style.setProperty("--docAccentSoft", fmt.accent + "22");
     sheet.dataset.layout = fmt.layout;
@@ -2937,7 +3033,11 @@
     $("printCompanyNameEl").textContent = co.name || "Your Company";
     const metaLines = [co.address, [co.phone, co.email].filter(Boolean).join(" · ")].filter(Boolean);
     $("printCompanyMetaEl").textContent = metaLines.join("\n");
-    $("printDocTitleEl").textContent = kind;
+    const descEl = $("printDescEl");
+    descEl.textContent = (fmt.descriptionText || "").trim();
+    descEl.hidden = !descEl.textContent || fmt.showDesc === false;
+    $("printCustomerLabelEl").textContent = (fmt.customerLabel || "").trim() || (kind === "QUOTATION" ? "Quoted to" : "Billed to");
+    $("printDocTitleEl").textContent = (fmt.titleText || "").trim() || kind;
     $("printMetaEl").innerHTML = "";
     const meta = el("div");
     meta.innerHTML = "";
@@ -2985,6 +3085,12 @@
     notesEl.hidden = !notesParts.length || fmt.showNotes === false;
     $("printFootEl").textContent = (fmt.footerText || "Thank you for your business.") + (co.phone ? "  ·  " + co.phone : "");
 
+    $("printTermsTitleEl").textContent = (fmt.termsTitle || "").trim() || "Terms & Conditions";
+    const termsBodyEl = $("printTermsEl");
+    termsBodyEl.textContent = (fmt.termsText || "").trim();
+    $("printTermsWrapEl").hidden = !termsBodyEl.textContent || fmt.showTerms === false;
+    $("printSignTextEl").textContent = (fmt.signatureText || "").trim() || "Authorised Signature";
+    $("printSignWrapEl").hidden = fmt.showSign === false;
     $("printModalEl").hidden = false;
     window.scrollTo({ top: 0 });
   }
@@ -3674,14 +3780,14 @@
   })();
 
   function docFormatDefaults() {
-    return { accent: "#7c3aed", font: "Inter", layout: "left", width: 830, titleSize: 27, bodySize: 14, logoSize: 64, showLogo: true, showDiscount: true, showTax: true, showNotes: true, showDue: true, footerText: "" };
+    return { accent: "#7c3aed", font: "Inter", layout: "left", width: 794, titleSize: 27, bodySize: 14, logoSize: 64, showLogo: true, showDiscount: true, showTax: true, showNotes: true, showDue: true, footerText: "", titleText: "", descriptionText: "", customerLabel: "", termsTitle: "Terms & Conditions", termsText: "1. Payment is due within 14 days of the document date.\n2. Goods remain the property of the seller until paid in full.\n3. Please quote the invoice/quotation number with your payment.", signatureText: "Authorised Signature", showDesc: true, showTerms: true, showSign: true };
   }
   function formatFromInputs() {
     return {
       accent: $("fmtAccentInput").value,
       font: $("fmtFontSelect").value,
       layout: $("fmtLayoutSelect").value,
-      width: parseInt($("fmtWidthSelect").value, 10) || 830,
+      width: 794, // A4 width in CSS px (210mm) — documents always print A4
       titleSize: parseInt($("fmtTitleSize").value, 10) || 27,
       bodySize: parseInt($("fmtBodySize").value, 10) || 14,
       logoSize: parseInt($("fmtLogoSize").value, 10) || 64,
@@ -3690,7 +3796,16 @@
       showTax: $("fmtShowTax").checked,
       showDue: $("fmtShowDue").checked,
       showNotes: $("fmtShowNotes").checked,
-      footerText: $("fmtFooterInput").value.trim()
+      footerText: $("fmtFooterInput").value.trim(),
+      titleText: $("fmtTitleTextInput").value.trim(),
+      descriptionText: $("fmtDescInput").value.trim(),
+      customerLabel: $("fmtCustomerLabelInput").value.trim(),
+      termsTitle: $("fmtTermsTitleInput").value.trim(),
+      termsText: $("fmtTermsInput").value.trim(),
+      signatureText: $("fmtSignTextInput").value.trim(),
+      showDesc: $("fmtShowDesc").checked,
+      showTerms: $("fmtShowTerms").checked,
+      showSign: $("fmtShowSign").checked
     };
   }
   function applyFormatPreview(f) {
@@ -3723,14 +3838,36 @@
       [co.phone || $("coPhoneInput").value.trim(), co.email || $("coEmailInput").value.trim()].filter(Boolean).join(" · ")
     ].filter(Boolean);
     $("fmtPrevMetaEl").textContent = metaBits.join("\n") || "Your address · 011 000 0000";
+    $("fmtPrevTitleEl").textContent = (f.titleText || "").trim() || (currentFmtTab === "quotation" ? "QUOTATION" : "INVOICE");
+    const prevDesc = $("fmtPrevDescEl");
+    if (prevDesc) {
+      const hasDesc = !!((f.descriptionText || "").trim());
+      prevDesc.textContent = hasDesc ? f.descriptionText : "Your description text appears here \u2014 add it in the Description box.";
+      prevDesc.classList.toggle("fmtPrevPlaceholder", !hasDesc);
+      prevDesc.hidden = f.showDesc === false;
+    }
+    const prevTerms = $("fmtPrevTermsEl");
+    if (prevTerms) {
+      $("fmtPrevTermsTitleEl").textContent = (f.termsTitle || "").trim() || "Terms & Conditions";
+      const hasTerms = !!((f.termsText || "").trim());
+      prevTerms.textContent = hasTerms ? f.termsText : "Your Terms & Conditions appear here \u2014 write them in the Terms box.";
+      prevTerms.classList.toggle("fmtPrevPlaceholder", !hasTerms);
+      $("fmtPrevTermsWrapEl").hidden = f.showTerms === false;
+    }
+    const prevFoot = $("fmtPrevFootEl");
+    if (prevFoot) prevFoot.textContent = f.footerText || "Thank you for your business.";
+    const prevSign = $("fmtPrevSignEl");
+    if (prevSign) {
+      prevSign.textContent = (f.signatureText || "").trim() || "Authorised Signature";
+      prevSign.hidden = f.showSign === false;
+    }
   }
-  function loadDocFormatInputs() {
-    if (!bizDB) return;
-    const f = Object.assign(docFormatDefaults(), bizDB.docFormat || {});
+  let currentFmtTab = "invoice";
+  let fmtDrafts = { invoice: null, quotation: null };
+  function fillFormatInputs(f) {
     $("fmtAccentInput").value = f.accent;
     $("fmtFontSelect").value = f.font;
     $("fmtLayoutSelect").value = f.layout;
-    $("fmtWidthSelect").value = String(f.width);
     $("fmtTitleSize").value = f.titleSize;
     $("fmtBodySize").value = f.bodySize;
     $("fmtLogoSize").value = f.logoSize;
@@ -3739,11 +3876,47 @@
     $("fmtShowTax").checked = f.showTax !== false;
     $("fmtShowDue").checked = f.showDue !== false;
     $("fmtShowNotes").checked = f.showNotes !== false;
+    $("fmtShowDesc").checked = f.showDesc !== false;
+    $("fmtShowTerms").checked = f.showTerms !== false;
+    $("fmtShowSign").checked = f.showSign !== false;
     $("fmtFooterInput").value = f.footerText || "";
-    applyFormatPreview(f);
+    $("fmtTitleTextInput").value = f.titleText || "";
+    $("fmtDescInput").value = f.descriptionText || "";
+    $("fmtCustomerLabelInput").value = f.customerLabel || "";
+    $("fmtTermsTitleInput").value = f.termsTitle || "";
+    $("fmtTermsInput").value = f.termsText || "";
+    $("fmtSignTextInput").value = f.signatureText || "";
+  }
+  function updateFmtTabButtons() {
+    const invBtn = $("fmtTabInvoiceBtn"), quoBtn = $("fmtTabQuotationBtn");
+    if (invBtn) { invBtn.classList.toggle("active", currentFmtTab === "invoice"); invBtn.setAttribute("aria-selected", currentFmtTab === "invoice" ? "true" : "false"); }
+    if (quoBtn) { quoBtn.classList.toggle("active", currentFmtTab === "quotation"); quoBtn.setAttribute("aria-selected", currentFmtTab === "quotation" ? "true" : "false"); }
+    const hint = $("fmtSideHintEl");
+    if (hint) hint.innerHTML = currentFmtTab === "invoice" ? "Editing the <b>Invoice</b> format. Switch to Quotation to edit that one separately." : "Editing the <b>Quotation</b> format. Switch to Invoice to edit that one separately.";
+    const lbl = $("fmtPrevTypeLabel");
+    if (lbl) lbl.textContent = currentFmtTab === "invoice" ? "Invoice" : "Quotation";
+  }
+  function setFmtTab(tab) {
+    if (tab !== "invoice" && tab !== "quotation") return;
+    if (tab === currentFmtTab) { updateFmtTabButtons(); return; }
+    fmtDrafts[currentFmtTab] = formatFromInputs();
+    currentFmtTab = tab;
+    if (!fmtDrafts[tab]) fmtDrafts[tab] = Object.assign(docFormatDefaults(), (tab === "quotation" ? bizDB.quoteFormat : bizDB.docFormat) || {});
+    fillFormatInputs(fmtDrafts[tab]);
+    updateFmtTabButtons();
+    applyFormatPreview(fmtDrafts[tab]);
+  }
+  function loadDocFormatInputs() {
+    if (!bizDB) return;
+    fmtDrafts.invoice = Object.assign(docFormatDefaults(), bizDB.docFormat || {});
+    fmtDrafts.quotation = Object.assign(docFormatDefaults(), bizDB.quoteFormat || bizDB.docFormat || {});
+    currentFmtTab = "invoice";
+    fillFormatInputs(fmtDrafts.invoice);
+    updateFmtTabButtons();
+    applyFormatPreview(fmtDrafts.invoice);
   }
   (function bindFormatControls() {
-    const ids = ["fmtAccentInput", "fmtFontSelect", "fmtLayoutSelect", "fmtWidthSelect", "fmtTitleSize", "fmtBodySize", "fmtLogoSize", "fmtShowLogo", "fmtShowDiscount", "fmtShowTax", "fmtShowDue", "fmtShowNotes", "fmtFooterInput"];
+    const ids = ["fmtAccentInput", "fmtFontSelect", "fmtLayoutSelect", "fmtTitleSize", "fmtBodySize", "fmtLogoSize", "fmtShowLogo", "fmtShowDiscount", "fmtShowTax", "fmtShowDue", "fmtShowNotes", "fmtShowDesc", "fmtShowTerms", "fmtShowSign", "fmtFooterInput", "fmtTitleTextInput", "fmtDescInput", "fmtCustomerLabelInput", "fmtTermsTitleInput", "fmtTermsInput", "fmtSignTextInput"];
     ids.forEach(id => {
       const node = $(id);
       if (!node) return;
@@ -3761,12 +3934,17 @@
       if (node) node.addEventListener("input", () => applyFormatPreview(formatFromInputs()));
     });
   })();
+  document.querySelectorAll("[data-fmt-tab]").forEach(btn => {
+    btn.addEventListener("click", () => setFmtTab(btn.dataset.fmtTab));
+  });
   $("fmtSaveBtn").addEventListener("click", () => {
     if (!requirePerm("settings", "change the document format")) return;
-    bizDB.docFormat = formatFromInputs();
+    fmtDrafts[currentFmtTab] = formatFromInputs();
+    bizDB.docFormat = Object.assign(docFormatDefaults(), fmtDrafts.invoice || {});
+    bizDB.quoteFormat = Object.assign(docFormatDefaults(), fmtDrafts.quotation || {});
     saveBizDB();
-    applyFormatPreview(bizDB.docFormat);
-    showToast("Document format saved — applies to every invoice and quotation.");
+    applyFormatPreview(fmtDrafts[currentFmtTab]);
+    showToast("Formats saved \u2014 Invoice and Quotation formats are separate and print on A4.");
   });
 
   function prefsKey() { return "dashboard_prefs_" + (currentUser ? currentUser.email : "guest"); }
