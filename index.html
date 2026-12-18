@@ -14,7 +14,7 @@
     background: #eef1fb;
     overflow-x: hidden;
   }
-  button, input { font-family: inherit; }
+  button, input, select, textarea { font-family: inherit; }
   button { color: inherit; }
 
   /* ================= background blobs ================= */
@@ -62,11 +62,7 @@
   @keyframes auroraMove { from { transform: translate(0,0) scale(1); } to { transform: translate(-46px, 42px) scale(1.18); } }
 
   .orbitScene { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-  .orbitRing {
-    position: absolute; top: 50%; left: 50%;
-    border-radius: 50%;
-    transform: translate(-50%,-50%);
-  }
+  .orbitRing { position: absolute; top: 50%; left: 50%; border-radius: 50%; transform: translate(-50%,-50%); }
   .ringOuter { width: 360px; height: 360px; border: 1.5px dashed rgba(255,255,255,.28); animation: spin 46s linear infinite; }
   .ringMid   { width: 250px; height: 250px; border: 1.5px solid rgba(103,232,249,.35); animation: spinRev 30s linear infinite; }
   .ringInner { width: 155px; height: 155px; border: 1px solid rgba(255,255,255,.18); animation: spin 22s linear infinite; }
@@ -254,7 +250,7 @@
   .finePrint { margin-top: 18px; font-size: 12.5px; line-height: 1.55; color: #9aa3b8; text-align: center; }
   .pageFooter { position: relative; z-index: 1; margin-top: 16px; font-size: 12.5px; color: #8a93a8; text-align: center; }
 
-  /* ================= dashboard ================= */
+  /* ================= dashboard shell ================= */
   .dashboardApp { position: relative; z-index: 1; min-height: 100vh; background: #eef1f8; animation: fadeUp .55s ease both; }
   .dashLayout { display: grid; grid-template-columns: 258px 1fr; min-height: 100vh; }
 
@@ -262,9 +258,9 @@
     background: linear-gradient(180deg, #1e1b4b 0%, #2e1065 55%, #172554 100%);
     color: #fff; padding: 24px 16px 18px;
     display: flex; flex-direction: column; gap: 8px;
-    position: sticky; top: 0; height: 100vh;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
   }
-  .sideLogo { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 17px; padding: 2px 8px 18px; }
+  .sideLogo { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 17px; padding: 2px 8px 16px; }
   .logoMark {
     width: 36px; height: 36px; border-radius: 11px; flex: 0 0 auto;
     background: linear-gradient(135deg, #a78bfa, #22d3ee);
@@ -272,10 +268,14 @@
     font-size: 17px; color: #fff;
     box-shadow: 0 8px 20px rgba(34,211,238,.35);
   }
+  .navGroup {
+    font-size: 10.5px; font-weight: 800; letter-spacing: .12em;
+    color: rgba(255,255,255,.45); padding: 14px 13px 6px;
+  }
   .sideNav { display: flex; flex-direction: column; gap: 5px; }
   .sideNavBtn {
     display: flex; align-items: center; gap: 12px;
-    width: 100%; padding: 12px 13px; border-radius: 12px;
+    width: 100%; padding: 11px 13px; border-radius: 12px;
     border: 0; background: transparent; cursor: pointer;
     color: rgba(255,255,255,.72) !important;
     font-size: 14.5px; font-weight: 600; text-align: left;
@@ -343,6 +343,8 @@
 
   .greetTitle { font-size: clamp(23px, 3vw, 31px); font-weight: 800; letter-spacing: -.02em; margin: 10px 0 5px; }
   .greetSub { color: #5b6478; font-size: 15px; margin: 0 0 22px; }
+  .sectionHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .sectionHead .greetSub { margin-bottom: 18px; }
 
   .statsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 18px; }
   .statCard {
@@ -357,10 +359,12 @@
   .siCyan { background: #cffafe; color: #0891b2; }
   .siGreen { background: #dcfce7; color: #16a34a; }
   .siAmber { background: #fef3c7; color: #d97706; }
+  .siRose { background: #ffe4e6; color: #e11d48; }
   .statLabel { font-size: 13px; font-weight: 600; color: #8a93a8; }
-  .statValue { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .statValue { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; }
   .statDelta { font-size: 12.5px; font-weight: 700; color: #16a34a; }
   .statDelta.down { color: #dc2626; }
+  .statDelta.neutral { color: #8a93a8; }
 
   .dashGrid2 { display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px; margin-bottom: 16px; }
   .dashCard {
@@ -395,6 +399,127 @@
   .teamName { font-size: 14.5px; font-weight: 700; }
   .teamRole { font-size: 12.5px; color: #8a93a8; }
 
+  /* ===== business shared ===== */
+  .primaryBtn {
+    border: 0; cursor: pointer; border-radius: 12px; padding: 12px 20px;
+    background: linear-gradient(90deg, #7c3aed, #4f46e5); color: #fff !important;
+    font-size: 15px; font-weight: 700; box-shadow: 0 8px 20px rgba(124,58,237,.28);
+    transition: transform .12s ease; white-space: nowrap;
+  }
+  .primaryBtn:hover { transform: translateY(-1px); }
+  .ghostBtn {
+    border: 1.5px solid #dfe3ee; cursor: pointer; border-radius: 12px; padding: 11px 18px;
+    background: #fff; color: #3c4459 !important; font-size: 14.5px; font-weight: 700; white-space: nowrap;
+  }
+  .ghostBtn:hover { border-color: #b9c2d8; background: #f8faff; }
+  .miniBtn {
+    border: 1.5px solid #dfe3ee; background: #fff; color: #2a3247 !important; cursor: pointer;
+    padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; white-space: nowrap;
+    transition: all .13s ease;
+  }
+  .miniBtn:hover { border-color: #b9c2d8; background: #f1f5ff; }
+  .miniBtnPrimary { background: linear-gradient(90deg,#7c3aed,#4f46e5); border-color: transparent; color: #fff !important; }
+  .miniBtnPrimary:hover { background: linear-gradient(90deg,#7c3aed,#4f46e5); opacity: .9; }
+  .miniBtnDanger { background: #fff5f5; border-color: #fecaca; color: #dc2626 !important; }
+  .miniBtnDanger:hover { background: #fee2e2; border-color: #fca5a5; }
+  .miniBtnGreen { background: #f0fdf4; border-color: #bbf7d0; color: #15803d !important; }
+  .miniBtnGreen:hover { background: #dcfce7; }
+
+  .formGrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .formGrid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+  .bizLabel { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; color: #2a3247; }
+  .bizInput {
+    width: 100%; padding: 12px 14px; border-radius: 12px; margin-bottom: 15px;
+    border: 1.5px solid #dfe3ee; background: #fbfcfe; font-size: 14.5px; color: #131a2e; outline: none;
+    transition: all .15s ease;
+  }
+  .bizInput:hover { border-color: #c6cfe2; }
+  .bizInput:focus { border-color: #7c3aed; box-shadow: 0 0 0 4px rgba(124,58,237,.13); background: #fff; }
+  .bizInput:disabled { opacity: .55; }
+  textarea.bizInput { resize: vertical; min-height: 64px; }
+
+  .editorCard { border: 2px solid #ddd2fb; box-shadow: 0 16px 40px rgba(124,58,237,.12); margin-bottom: 18px; animation: fadeUp .4s ease both; }
+  .editorHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .docTypeBadge {
+    font-size: 12px; font-weight: 800; letter-spacing: .08em; border-radius: 99px; padding: 5px 12px;
+    background: #ede9fe; color: #6d28d9;
+  }
+  .docTypeBadge.quo { background: #cffafe; color: #0e7490; }
+
+  .itemsHead, .itemRow {
+    display: grid; grid-template-columns: 2.2fr .55fr .95fr .95fr 34px; gap: 9px; align-items: center;
+  }
+  .itemsHead { font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #8a93a8; text-transform: uppercase; padding: 0 2px 7px; }
+  .itemRow { margin-bottom: 9px; }
+  .itemRow input {
+    width: 100%; padding: 11px 12px; border-radius: 11px; min-width: 0;
+    border: 1.5px solid #dfe3ee; background: #fbfcfe; font-size: 14px; outline: none;
+  }
+  .itemRow input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.12); background: #fff; }
+  .itTotal { font-size: 14px; font-weight: 700; color: #2a3247; text-align: right; padding-right: 4px; white-space: nowrap; }
+  .itRemove {
+    width: 32px; height: 32px; border-radius: 10px; border: 0; cursor: pointer;
+    background: #fef2f2; color: #dc2626 !important; font-size: 17px; font-weight: 800; line-height: 1;
+  }
+  .itRemove:hover { background: #fee2e2; }
+  .addItemBtn {
+    border: 1.5px dashed #b9a5f5; background: #faf8ff; color: #6d28d9 !important; cursor: pointer;
+    border-radius: 11px; padding: 10px 16px; font-size: 14px; font-weight: 700; margin-top: 2px;
+  }
+  .addItemBtn:hover { background: #f1eefe; }
+
+  .totalsBox {
+    margin-top: 18px; margin-left: auto; width: 320px; max-width: 100%;
+    background: #f8faff; border: 1px solid #e4e8f2; border-radius: 14px; padding: 15px 17px;
+  }
+  .totalsRow { display: flex; justify-content: space-between; font-size: 14px; color: #3c4459; padding: 4px 0; }
+  .totalsRow.grand { border-top: 2px solid #ddd6fe; margin-top: 8px; padding-top: 11px; font-size: 17px; font-weight: 800; color: #131a2e; }
+  .totalsRow.grand span:last-child { color: #6d28d9; }
+  .editorActions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .editorHint { font-size: 13px; color: #8a93a8; margin-top: 12px; line-height: 1.5; }
+
+  .tableWrap { overflow-x: auto; }
+  .bizTable { width: 100%; border-collapse: collapse; min-width: 640px; }
+  .bizTable th {
+    text-align: left; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: #8a93a8; padding: 10px 12px; border-bottom: 2px solid #eef1f8; white-space: nowrap;
+  }
+  .bizTable td { padding: 13px 12px; border-bottom: 1px solid #eff2f8; font-size: 14px; color: #2a3247; vertical-align: middle; }
+  .bizTable tr:last-child td { border-bottom: 0; }
+  .bizTable tbody tr { transition: background .12s ease; }
+  .bizTable tbody tr:hover { background: #f8faff; }
+  .bizTable tr.overdueRow { background: #fff7f7; }
+  .cellMain { font-weight: 700; color: #131a2e; }
+  .cellSub { font-size: 12.5px; color: #8a93a8; margin-top: 2px; line-height: 1.4; }
+  .rowActions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 800; border-radius: 99px; padding: 4px 11px; white-space: nowrap;
+  }
+  .pillPaid, .pillCleared, .pillActive { background: #dcfce7; color: #15803d; }
+  .pillUnpaid, .pillBounced, .pillExpired { background: #fee2e2; color: #b91c1c; }
+  .pillPartial, .pillPending { background: #fef3c7; color: #b45309; }
+  .pillSent, .pillReceived { background: #cffafe; color: #0e7490; }
+  .pillDraft { background: #e2e8f0; color: #475569; }
+  .pillAccepted { background: #ede9fe; color: #6d28d9; }
+  .pillConverted { background: #e0e7ff; color: #3730a3; }
+  .statusSelect {
+    padding: 7px 9px; border-radius: 9px; border: 1.5px solid #dfe3ee; background: #fbfcfe;
+    font-size: 13px; font-weight: 600; color: #2a3247; outline: none; cursor: pointer;
+  }
+  .qtyPill { display: inline-block; min-width: 34px; text-align: center; font-weight: 800; font-size: 13.5px; border-radius: 99px; padding: 4px 10px; background: #dcfce7; color: #15803d; }
+  .qtyPill.low { background: #fee2e2; color: #b91c1c; }
+  .qtyPill.mid { background: #fef3c7; color: #b45309; }
+
+  .emptyDocs {
+    border: 2px dashed #cfd6e8; border-radius: 16px; padding: 34px 18px; text-align: center;
+    color: #8a93a8; font-size: 14.5px; margin-bottom: 16px; background: #fff;
+  }
+  .miniStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 14px; margin-bottom: 16px; }
+  .miniStat { background: #fff; border: 1px solid #e4e8f2; border-radius: 16px; padding: 15px 17px; }
+  .miniStat .k { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #8a93a8; }
+  .miniStat .v { font-size: 21px; font-weight: 800; margin-top: 4px; }
+
   /* tasks */
   .taskAddForm { display: flex; gap: 10px; margin-bottom: 18px; }
   .taskAddInput {
@@ -402,13 +527,6 @@
     border: 1.5px solid #dfe3ee; background: #fbfcfe; font-size: 15px; outline: none;
   }
   .taskAddInput:focus { border-color: #7c3aed; box-shadow: 0 0 0 4px rgba(124,58,237,.13); background: #fff; }
-  .primaryBtn {
-    border: 0; cursor: pointer; border-radius: 12px; padding: 13px 20px;
-    background: linear-gradient(90deg, #7c3aed, #4f46e5); color: #fff !important;
-    font-size: 15px; font-weight: 700; box-shadow: 0 8px 20px rgba(124,58,237,.28);
-    transition: transform .12s ease;
-  }
-  .primaryBtn:hover { transform: translateY(-1px); }
   .taskItem {
     display: flex; align-items: center; gap: 12px;
     background: #fff; border: 1px solid #e4e8f2; border-radius: 14px;
@@ -426,29 +544,8 @@
   .taskDelete svg { width: 16px; height: 16px; }
   .emptyNote { text-align: center; color: #8a93a8; font-size: 14.5px; padding: 26px 10px; }
 
-  /* empty / placeholder sections */
-  .placeholderCard {
-    background: #fff; border: 2px dashed #cfd6e8; border-radius: 20px;
-    padding: 64px 24px; text-align: center; margin-top: 10px;
-  }
-  .placeholderIcon {
-    width: 78px; height: 78px; margin: 0 auto 18px; border-radius: 24px;
-    background: #ede9fe; color: #7c3aed; display: grid; place-items: center;
-  }
-  .placeholderIcon svg { width: 34px; height: 34px; }
-  .placeholderCard h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
-  .placeholderCard p { margin: 0 auto; max-width: 46ch; color: #5b6478; line-height: 1.6; font-size: 15px; }
-
   /* settings */
   .settingsGrid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
-  .setField { margin-bottom: 16px; }
-  .setField .fieldLabel { margin-bottom: 7px; }
-  .setInput {
-    width: 100%; padding: 12px 14px; border-radius: 12px;
-    border: 1.5px solid #dfe3ee; background: #fbfcfe; font-size: 15px; outline: none; color: #131a2e;
-  }
-  .setInput:focus { border-color: #7c3aed; box-shadow: 0 0 0 4px rgba(124,58,237,.13); background: #fff; }
-  .setInput:disabled { opacity: .6; }
   .prefRow { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eff2f8; }
   .prefRow:last-child { border-bottom: 0; }
   .prefLabel { font-size: 15px; font-weight: 600; }
@@ -473,12 +570,51 @@
   }
   .dangerBtn:hover { background: #fee2e2; }
 
+  /* print modal */
+  .printModal {
+    position: fixed; inset: 0; z-index: 80; overflow-y: auto;
+    background: rgba(12,10,35,.66); backdrop-filter: blur(6px);
+    padding: 22px 14px 44px;
+  }
+  .printToolbar { max-width: 830px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .printToolbar .ghostBtn, .printToolbar .primaryBtn { box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  #printSheet {
+    background: #fff; max-width: 830px; margin: 0 auto; border-radius: 12px;
+    padding: 40px 44px 32px; box-shadow: 0 24px 60px rgba(0,0,0,.35); color: #131a2e;
+    animation: fadeUp .4s ease both;
+  }
+  .printHead { display: flex; justify-content: space-between; gap: 22px; border-bottom: 3px solid #7c3aed; padding-bottom: 16px; margin-bottom: 20px; }
+  .printCompanyName { font-size: 23px; font-weight: 800; letter-spacing: -.01em; }
+  .printCompanyMeta { font-size: 13px; color: #5b6478; line-height: 1.55; margin-top: 5px; white-space: pre-line; }
+  .printDocTitle { font-size: 27px; font-weight: 900; letter-spacing: .16em; color: #4c1d95; text-align: right; }
+  .printMeta { font-size: 13px; color: #5b6478; line-height: 1.6; text-align: right; margin-top: 6px; }
+  .printMeta b { color: #131a2e; }
+  .printCols { display: flex; justify-content: space-between; gap: 22px; flex-wrap: wrap; margin-bottom: 18px; }
+  .printBlockLabel { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8a93a8; margin-bottom: 5px; }
+  .printBlockVal { font-size: 15px; font-weight: 700; }
+  .printBlockSub { font-size: 13px; color: #5b6478; line-height: 1.55; white-space: pre-line; }
+  .printTable { width: 100%; border-collapse: collapse; }
+  .printTable th { background: #f3f0ff; color: #4c1d95; font-size: 12px; font-weight: 800; text-align: left; padding: 10px 12px; }
+  .printTable th.r, .printTable td.r { text-align: right; }
+  .printTable td { padding: 10px 12px; border-bottom: 1px solid #eef1f8; font-size: 14px; }
+  .printTotals { width: 290px; max-width: 100%; margin-left: auto; margin-top: 16px; }
+  .printTotals .totalsRow.grand span:last-child { color: #6d28d9; }
+  .printNotes { margin-top: 20px; font-size: 13.5px; color: #5b6478; line-height: 1.6; white-space: pre-line; }
+  .printFoot { margin-top: 28px; padding-top: 14px; border-top: 1px solid #eef1f8; font-size: 13px; color: #9aa3b8; text-align: center; line-height: 1.6; }
+  @media print {
+    body > * { display: none !important; }
+    #printModalEl { display: block !important; position: static !important; background: #fff !important; padding: 0 !important; overflow: visible !important; backdrop-filter: none; }
+    .printToolbar { display: none !important; }
+    #printSheet { box-shadow: none !important; max-width: none !important; width: 100% !important; padding: 6px 0 !important; animation: none !important; }
+    @page { margin: 13mm; }
+  }
+
   /* toast */
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 80px);
     background: #131a2e; color: #fff; font-size: 14.5px; font-weight: 500;
     padding: 13px 20px; border-radius: 13px; max-width: min(92vw, 480px);
-    box-shadow: 0 16px 40px rgba(0,0,0,.3); z-index: 60;
+    box-shadow: 0 16px 40px rgba(0,0,0,.3); z-index: 90;
     transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .3s ease;
     opacity: 0; pointer-events: none; text-align: center; line-height: 1.45;
   }
@@ -504,7 +640,8 @@
       position: static; height: auto; padding: 14px 14px 12px;
       min-width: 0; max-width: 100%;
     }
-    .sideLogo { padding-bottom: 12px; }
+    .sideLogo { padding-bottom: 10px; }
+    .navGroup { display: none; }
     .sideNav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; min-width: 0; max-width: 100%; scrollbar-width: none; }
     .sideNav::-webkit-scrollbar { display: none; }
     .sideNavBtn { width: auto; white-space: nowrap; padding: 10px 13px; }
@@ -513,6 +650,19 @@
     .sideUserRow { margin-bottom: 10px; }
     .dashMain { padding: 0 16px 36px; }
     .dashSearchInput { width: 150px; }
+    .formGrid2, .formGrid3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .itemsHead { display: none; }
+    .itemRow { grid-template-columns: 1fr 64px 92px 34px; grid-template-areas: "name name name del" "qty rate total del"; row-gap: 7px; }
+    .itemRow .itName { grid-area: name; }
+    .itemRow .itQty { grid-area: qty; }
+    .itemRow .itRate { grid-area: rate; }
+    .itemRow .itTotal { grid-area: total; align-self: center; }
+    .itemRow .itRemove { grid-area: del; align-self: center; }
+    #printSheet { padding: 26px 20px 22px; }
+    .printHead { flex-direction: column; }
+    .printDocTitle, .printMeta { text-align: left; }
   }
   @media (max-width: 520px) {
     .dashTopbar { flex-wrap: wrap; }
@@ -521,11 +671,17 @@
     .socialRow { grid-template-columns: 1fr; }
     .demoBox { flex-direction: column; align-items: stretch; text-align: center; }
     .taskAddForm { flex-direction: column; }
+    .totalsBox { width: 100%; }
   }
   @media (max-width: 420px) {
     .pageWrap { padding: 14px 10px 14px; }
   }
 </style>
+
+<!-- shared datalists (filled from saved data) -->
+<datalist id="stockNameList"></datalist>
+<datalist id="customerNameList"></datalist>
+<datalist id="invoiceNoList"></datalist>
 
 <!-- ======================= LOGIN VIEW ======================= -->
 <div class="bgBlobs" aria-hidden="true">
@@ -667,7 +823,7 @@
   <div class="pageFooter">Demo login screen · Sign in, create an account, or reset your password</div>
 </div>
 
-<!-- ======================= DASHBOARD VIEW ======================= -->
+<!-- ======================= DASHBOARD ======================= -->
 <div class="dashboardApp" id="dashboardAppEl" hidden>
   <div class="dashLayout">
 
@@ -678,6 +834,7 @@
       </div>
 
       <nav class="sideNav">
+        <div class="navGroup">MAIN</div>
         <button type="button" class="sideNavBtn active" data-section="overview">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
           Overview
@@ -687,15 +844,37 @@
           My Tasks
           <span class="navBadge" id="taskCountBadgeEl">0</span>
         </button>
-        <button type="button" class="sideNavBtn" data-section="projects">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          Projects
+
+        <div class="navGroup">BUSINESS</div>
+        <button type="button" class="sideNavBtn" data-section="invoices">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Invoices
+          <span class="navBadge" id="invCountBadgeEl" hidden>0</span>
         </button>
-        <button type="button" class="sideNavBtn" data-section="messages">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Messages
-          <span class="navBadge">3</span>
+        <button type="button" class="sideNavBtn" data-section="quotations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9.5 13.5 2 2 3.5-4"/></svg>
+          Quotations
         </button>
+        <button type="button" class="sideNavBtn" data-section="stock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          Stock
+          <span class="navBadge" id="stockCountBadgeEl" hidden>0</span>
+        </button>
+        <button type="button" class="sideNavBtn" data-section="grn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/><path d="M9 9.5 12 11l3-1.5"/></svg>
+          GRN
+        </button>
+        <button type="button" class="sideNavBtn" data-section="cheques">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+          Cheques
+          <span class="navBadge" id="chqCountBadgeEl" hidden>0</span>
+        </button>
+        <button type="button" class="sideNavBtn" data-section="warranty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Warranty
+        </button>
+
+        <div class="navGroup">ACCOUNT</div>
         <button type="button" class="sideNavBtn" data-section="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Settings
@@ -726,7 +905,7 @@
         <div class="topActions">
           <div class="dashSearch">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input class="dashSearchInput" id="dashSearchInput" type="text" placeholder="Search tasks…">
+            <input class="dashSearchInput" id="dashSearchInput" type="text" placeholder="Search…">
           </div>
           <button type="button" class="iconBtn" id="bellBtnEl" aria-label="Notifications">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -736,42 +915,42 @@
         </div>
       </header>
 
-      <!-- OVERVIEW -->
+      <!-- ============ OVERVIEW ============ -->
       <section id="section-overview">
         <h2 class="greetTitle"><span id="greetTimeEl">Hello</span>, <span class="js-user-first">there</span>!</h2>
-        <p class="greetSub">Here’s what’s happening with your work today.</p>
+        <p class="greetSub">Here’s what’s happening with your business today.</p>
 
         <div class="statsGrid">
           <div class="statCard">
-            <div class="statIcon siViolet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
-            <div>
-              <div class="statLabel">Total Projects</div>
-              <div class="statValue" data-count="24">0</div>
-              <div class="statDelta">▲ 12% this month</div>
-            </div>
-          </div>
-          <div class="statCard">
-            <div class="statIcon siCyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-            <div>
-              <div class="statLabel">Active Tasks</div>
-              <div class="statValue" data-count="8">0</div>
-              <div class="statDelta">▲ 3 due today</div>
-            </div>
-          </div>
-          <div class="statCard">
             <div class="statIcon siGreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
             <div>
-              <div class="statLabel">Completed</div>
-              <div class="statValue" data-count="132">0</div>
-              <div class="statDelta">▲ 18% vs last month</div>
+              <div class="statLabel">Total Revenue</div>
+              <div class="statValue" id="kpiRevenueEl" data-money="1" data-count="0">Rs. 0</div>
+              <div class="statDelta neutral" id="kpiRevenueSub">Paid invoices</div>
             </div>
           </div>
           <div class="statCard">
-            <div class="statIcon siAmber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="statIcon siAmber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
             <div>
-              <div class="statLabel">Team Members</div>
-              <div class="statValue" data-count="16">0</div>
-              <div class="statDelta down">▼ 1 on leave</div>
+              <div class="statLabel">Outstanding</div>
+              <div class="statValue" id="kpiOutstandingEl" data-money="1" data-count="0">Rs. 0</div>
+              <div class="statDelta neutral" id="kpiOutstandingSub">Unpaid invoices</div>
+            </div>
+          </div>
+          <div class="statCard">
+            <div class="statIcon siViolet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div>
+              <div class="statLabel">Invoices Issued</div>
+              <div class="statValue" id="kpiInvoicesEl" data-count="0">0</div>
+              <div class="statDelta neutral" id="kpiInvoicesSub">All time</div>
+            </div>
+          </div>
+          <div class="statCard">
+            <div class="statIcon siRose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div>
+              <div class="statLabel">Low Stock</div>
+              <div class="statValue" id="kpiLowStockEl" data-count="0">0</div>
+              <div class="statDelta neutral" id="kpiLowStockSub">Items to reorder</div>
             </div>
           </div>
         </div>
@@ -813,23 +992,8 @@
 
           <div class="dashCard">
             <h3>Recent Activity</h3>
-            <p class="cardSub">Latest updates from your team</p>
-            <div class="activityItem">
-              <div class="actAvatar" style="background:#7c3aed">AM</div>
-              <div><div class="actText"><b>Ayesha M.</b> finished the landing page design</div><div class="actTime">12 min ago</div></div>
-            </div>
-            <div class="activityItem">
-              <div class="actAvatar" style="background:#0891b2">RK</div>
-              <div><div class="actText"><b>Ruwan K.</b> uploaded 4 new files to <b>Website Redesign</b></div><div class="actTime">1 hour ago</div></div>
-            </div>
-            <div class="activityItem">
-              <div class="actAvatar" style="background:#16a34a">TS</div>
-              <div><div class="actText"><b>Tharindu S.</b> commented on <b>Mobile App</b></div><div class="actTime">3 hours ago</div></div>
-            </div>
-            <div class="activityItem">
-              <div class="actAvatar" style="background:#d97706">NP</div>
-              <div><div class="actText"><b>Nethmi P.</b> created a new task in <b>Sprint 12</b></div><div class="actTime">Yesterday</div></div>
-            </div>
+            <p class="cardSub">Latest invoices, GRNs and cheques</p>
+            <div id="activityListEl"></div>
           </div>
         </div>
 
@@ -874,7 +1038,401 @@
         </div>
       </section>
 
-      <!-- TASKS -->
+      <!-- ============ INVOICES ============ -->
+      <section id="section-invoices" hidden>
+        <div class="sectionHead">
+          <div>
+            <h2 class="greetTitle">Invoices</h2>
+            <p class="greetSub">Create, print and track customer invoices. Stock is deducted automatically.</p>
+          </div>
+          <button type="button" class="primaryBtn" id="newInvoiceBtn">+ New Invoice</button>
+        </div>
+
+        <div class="dashCard editorCard" id="invEditorWrap" hidden>
+          <form id="invForm" novalidate>
+            <div class="editorHead">
+              <h3>New Invoice</h3>
+              <span class="docTypeBadge">INVOICE EDITOR</span>
+            </div>
+            <div class="banner" id="invErrorEl"></div>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="invCustomer">Customer name *</label>
+                <input class="bizInput" id="invCustomer" type="text" list="customerNameList" placeholder="e.g. Ceylon Traders (Pvt) Ltd">
+              </div>
+              <div>
+                <label class="bizLabel" for="invPhone">Customer phone</label>
+                <input class="bizInput" id="invPhone" type="tel" placeholder="07X XXX XXXX">
+              </div>
+            </div>
+            <label class="bizLabel" for="invAddress">Customer address</label>
+            <input class="bizInput" id="invAddress" type="text" placeholder="Address (shown on the printed invoice)">
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="invDate">Invoice date</label>
+                <input class="bizInput" id="invDate" type="date">
+              </div>
+              <div>
+                <label class="bizLabel" for="invDue">Due date</label>
+                <input class="bizInput" id="invDue" type="date">
+              </div>
+              <div>
+                <label class="bizLabel" for="invWarrantyMonths">Warranty (months)</label>
+                <input class="bizInput" id="invWarrantyMonths" type="number" min="0" step="1" value="0">
+              </div>
+            </div>
+
+            <div class="itemsBlock">
+              <div class="itemsHead"><span>Item / Product</span><span>Qty</span><span>Rate (Rs.)</span><span style="text-align:right;">Amount</span><span></span></div>
+              <div id="invItemsRows"></div>
+              <button type="button" class="addItemBtn" id="invAddItemBtn">+ Add item</button>
+            </div>
+
+            <div class="formGrid3" style="margin-top:16px;">
+              <div>
+                <label class="bizLabel" for="invDiscount">Discount (Rs.)</label>
+                <input class="bizInput" id="invDiscount" type="number" min="0" step="0.01" value="0">
+              </div>
+              <div>
+                <label class="bizLabel" for="invTaxRate">Tax (%)</label>
+                <input class="bizInput" id="invTaxRate" type="number" min="0" step="0.01" value="0">
+              </div>
+              <div>
+                <label class="bizLabel" for="invNotes">Notes</label>
+                <input class="bizInput" id="invNotes" type="text" placeholder="Payment terms, delivery note…">
+              </div>
+            </div>
+
+            <div class="totalsBox">
+              <div class="totalsRow"><span>Subtotal</span><span id="invSubTotalEl">Rs. 0</span></div>
+              <div class="totalsRow"><span>Tax</span><span id="invTaxAmtEl">Rs. 0</span></div>
+              <div class="totalsRow grand"><span>Total</span><span id="invGrandTotalEl">Rs. 0</span></div>
+            </div>
+            <div class="editorHint">Tip: start typing an item name and pick it from your stock list — the selling price fills in automatically. Set Warranty months above 0 to register warranty records for these items.</div>
+            <div class="editorActions">
+              <button type="button" class="ghostBtn" id="invCancelBtn">Cancel</button>
+              <button type="submit" class="primaryBtn">Save Invoice</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="emptyDocs" id="invEmptyEl" hidden>No invoices yet — click “New Invoice” to create your first one.</div>
+        <div class="dashCard tableWrap" id="invTableCardEl">
+          <table class="bizTable">
+            <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="invTbodyEl"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ QUOTATIONS ============ -->
+      <section id="section-quotations" hidden>
+        <div class="sectionHead">
+          <div>
+            <h2 class="greetTitle">Quotations</h2>
+            <p class="greetSub">Prepare price quotations and convert accepted ones into invoices in one click.</p>
+          </div>
+          <button type="button" class="primaryBtn" id="newQuotationBtn">+ New Quotation</button>
+        </div>
+
+        <div class="dashCard editorCard" id="quoEditorWrap" hidden>
+          <form id="quoForm" novalidate>
+            <div class="editorHead">
+              <h3>New Quotation</h3>
+              <span class="docTypeBadge quo">QUOTATION EDITOR</span>
+            </div>
+            <div class="banner" id="quoErrorEl"></div>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="quoCustomer">Customer name *</label>
+                <input class="bizInput" id="quoCustomer" type="text" list="customerNameList" placeholder="e.g. Sunrise Hotel (Pvt) Ltd">
+              </div>
+              <div>
+                <label class="bizLabel" for="quoPhone">Customer phone</label>
+                <input class="bizInput" id="quoPhone" type="tel" placeholder="07X XXX XXXX">
+              </div>
+            </div>
+            <label class="bizLabel" for="quoAddress">Customer address</label>
+            <input class="bizInput" id="quoAddress" type="text" placeholder="Address (shown on the printed quotation)">
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="quoDate">Quotation date</label>
+                <input class="bizInput" id="quoDate" type="date">
+              </div>
+              <div>
+                <label class="bizLabel" for="quoDue">Valid until</label>
+                <input class="bizInput" id="quoDue" type="date">
+              </div>
+            </div>
+
+            <div class="itemsBlock">
+              <div class="itemsHead"><span>Item / Product</span><span>Qty</span><span>Rate (Rs.)</span><span style="text-align:right;">Amount</span><span></span></div>
+              <div id="quoItemsRows"></div>
+              <button type="button" class="addItemBtn" id="quoAddItemBtn">+ Add item</button>
+            </div>
+
+            <div class="formGrid3" style="margin-top:16px;">
+              <div>
+                <label class="bizLabel" for="quoDiscount">Discount (Rs.)</label>
+                <input class="bizInput" id="quoDiscount" type="number" min="0" step="0.01" value="0">
+              </div>
+              <div>
+                <label class="bizLabel" for="quoTaxRate">Tax (%)</label>
+                <input class="bizInput" id="quoTaxRate" type="number" min="0" step="0.01" value="0">
+              </div>
+              <div>
+                <label class="bizLabel" for="quoNotes">Notes / Terms</label>
+                <input class="bizInput" id="quoNotes" type="text" placeholder="Delivery & payment terms…">
+              </div>
+            </div>
+
+            <div class="totalsBox">
+              <div class="totalsRow"><span>Subtotal</span><span id="quoSubTotalEl">Rs. 0</span></div>
+              <div class="totalsRow"><span>Tax</span><span id="quoTaxAmtEl">Rs. 0</span></div>
+              <div class="totalsRow grand"><span>Total</span><span id="quoGrandTotalEl">Rs. 0</span></div>
+            </div>
+            <div class="editorActions">
+              <button type="button" class="ghostBtn" id="quoCancelBtn">Cancel</button>
+              <button type="submit" class="primaryBtn">Save Quotation</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="emptyDocs" id="quoEmptyEl" hidden>No quotations yet — click “New Quotation” to prepare one.</div>
+        <div class="dashCard tableWrap" id="quoTableCardEl">
+          <table class="bizTable">
+            <thead><tr><th>Quotation</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="quoTbodyEl"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ STOCK ============ -->
+      <section id="section-stock" hidden>
+        <h2 class="greetTitle">Stock Management</h2>
+        <p class="greetSub">Your inventory — GRN adds stock in, invoices take stock out automatically.</p>
+
+        <div class="dashCard" style="margin-bottom:16px;">
+          <h3 id="stkFormTitleEl">Add stock item</h3>
+          <p class="cardSub">Pick from these product names when creating invoices and GRNs.</p>
+          <form id="stkFormEl" novalidate>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="stkName">Product name *</label>
+                <input class="bizInput" id="stkName" type="text" placeholder="e.g. Wireless Mouse">
+              </div>
+              <div>
+                <label class="bizLabel" for="stkSku">SKU / code</label>
+                <input class="bizInput" id="stkSku" type="text" placeholder="e.g. MOU-010">
+              </div>
+              <div>
+                <label class="bizLabel" for="stkPrice">Selling price (Rs.) *</label>
+                <input class="bizInput" id="stkPrice" type="number" min="0" step="0.01" placeholder="0.00">
+              </div>
+            </div>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="stkQty">Quantity in stock *</label>
+                <input class="bizInput" id="stkQty" type="number" min="0" step="1" placeholder="0">
+              </div>
+              <div>
+                <label class="bizLabel" for="stkReorder">Low-stock alert level</label>
+                <input class="bizInput" id="stkReorder" type="number" min="0" step="1" value="5">
+              </div>
+            </div>
+            <div class="editorActions" style="margin-top:2px;">
+              <button type="button" class="ghostBtn" id="stkCancelEditBtn" hidden>Cancel edit</button>
+              <button type="submit" class="primaryBtn" id="stkSubmitBtn">Add Item</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="emptyDocs" id="stkEmptyEl" hidden>No stock items yet — add your first product above.</div>
+        <div class="dashCard tableWrap" id="stkTableCardEl">
+          <table class="bizTable">
+            <thead><tr><th>Product</th><th>Qty</th><th>Selling Price</th><th>Stock Value</th><th>Actions</th></tr></thead>
+            <tbody id="stkTbodyEl"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ GRN ============ -->
+      <section id="section-grn" hidden>
+        <h2 class="greetTitle">Goods Received Note (GRN)</h2>
+        <p class="greetSub">Record goods received from suppliers — stock goes up automatically.</p>
+
+        <div class="dashCard editorCard" style="border-color:#e4e8f2; box-shadow:none;">
+          <form id="grnFormEl" novalidate>
+            <div class="editorHead"><h3>New GRN</h3></div>
+            <div class="banner" id="grnErrorEl"></div>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="grnSupplier">Supplier *</label>
+                <input class="bizInput" id="grnSupplier" type="text" placeholder="Supplier / company name">
+              </div>
+              <div>
+                <label class="bizLabel" for="grnDate">Received date</label>
+                <input class="bizInput" id="grnDate" type="date">
+              </div>
+              <div>
+                <label class="bizLabel" for="grnRef">Supplier invoice / ref</label>
+                <input class="bizInput" id="grnRef" type="text" placeholder="e.g. SUP-INV-2210">
+              </div>
+            </div>
+            <div class="itemsBlock">
+              <div class="itemsHead"><span>Item / Product</span><span>Qty</span><span>Cost rate (Rs.)</span><span style="text-align:right;">Amount</span><span></span></div>
+              <div id="grnItemsRows"></div>
+              <button type="button" class="addItemBtn" id="grnAddItemBtn">+ Add item</button>
+            </div>
+            <label class="bizLabel" for="grnNotes" style="margin-top:16px;">Notes</label>
+            <input class="bizInput" id="grnNotes" type="text" placeholder="e.g. Delivered in good condition">
+            <div class="totalsBox">
+              <div class="totalsRow grand" style="border-top:0; margin-top:0; padding-top:0;"><span>GRN Total</span><span id="grnGrandTotalEl">Rs. 0</span></div>
+            </div>
+            <div class="editorHint">New product names are added to Stock automatically with this cost rate as the selling price — edit the price any time in Stock Management.</div>
+            <div class="editorActions">
+              <button type="submit" class="primaryBtn">Save GRN &amp; Add to Stock</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="emptyDocs" id="grnEmptyEl" hidden>No GRNs yet — received goods will be listed here.</div>
+        <div class="dashCard tableWrap" id="grnTableCardEl">
+          <table class="bizTable">
+            <thead><tr><th>GRN</th><th>Date</th><th>Supplier</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="grnTbodyEl"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ CHEQUES ============ -->
+      <section id="section-cheques" hidden>
+        <h2 class="greetTitle">Cheque Updates</h2>
+        <p class="greetSub">Track cheques you receive — mark them cleared or bounced as updates come in.</p>
+
+        <div class="miniStats">
+          <div class="miniStat"><div class="k">Pending</div><div class="v" id="chqPendingTotalEl" style="color:#b45309;">Rs. 0</div></div>
+          <div class="miniStat"><div class="k">Cleared</div><div class="v" id="chqClearedTotalEl" style="color:#15803d;">Rs. 0</div></div>
+          <div class="miniStat"><div class="k">Bounced</div><div class="v" id="chqBouncedCountEl" style="color:#b91c1c;">0</div></div>
+        </div>
+
+        <div class="dashCard" style="margin-bottom:16px;">
+          <h3>Record a cheque</h3>
+          <p class="cardSub">Received from a customer against an invoice.</p>
+          <form id="chqFormEl" novalidate>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="chqNumber">Cheque number *</label>
+                <input class="bizInput" id="chqNumber" type="text" placeholder="e.g. 000123">
+              </div>
+              <div>
+                <label class="bizLabel" for="chqBank">Bank *</label>
+                <input class="bizInput" id="chqBank" type="text" placeholder="e.g. People's Bank">
+              </div>
+              <div>
+                <label class="bizLabel" for="chqPayer">Payer / customer *</label>
+                <input class="bizInput" id="chqPayer" type="text" list="customerNameList" placeholder="Who gave the cheque">
+              </div>
+            </div>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="chqAmount">Amount (Rs.) *</label>
+                <input class="bizInput" id="chqAmount" type="number" min="0" step="0.01" placeholder="0.00">
+              </div>
+              <div>
+                <label class="bizLabel" for="chqDate">Cheque date</label>
+                <input class="bizInput" id="chqDate" type="date">
+              </div>
+              <div>
+                <label class="bizLabel" for="chqDueDate">Due / clear date</label>
+                <input class="bizInput" id="chqDueDate" type="date">
+              </div>
+            </div>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="chqInvoiceNo">Against invoice</label>
+                <input class="bizInput" id="chqInvoiceNo" type="text" list="invoiceNoList" placeholder="e.g. INV-1042">
+              </div>
+              <div>
+                <label class="bizLabel" for="chqStatus">Status</label>
+                <select class="bizInput" id="chqStatus">
+                  <option>Pending</option><option>Cleared</option><option>Bounced</option>
+                </select>
+              </div>
+            </div>
+            <div class="editorActions" style="margin-top:2px;">
+              <button type="submit" class="primaryBtn">Record Cheque</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="emptyDocs" id="chqEmptyEl" hidden>No cheques recorded yet.</div>
+        <div class="dashCard tableWrap" id="chqTableCardEl">
+          <table class="bizTable">
+            <thead><tr><th>Cheque</th><th>Payer</th><th>Bank</th><th>Amount</th><th>Due Date</th><th>Invoice</th><th>Status</th></tr></thead>
+            <tbody id="chqTbodyEl"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ WARRANTY ============ -->
+      <section id="section-warranty" hidden>
+        <div class="sectionHead">
+          <div>
+            <h2 class="greetTitle">Warranty</h2>
+            <p class="greetSub">Products sold with warranty — search by serial number anytime.</p>
+          </div>
+          <div class="miniStat" style="padding:12px 18px;"><div class="k">Active warranties</div><div class="v" id="warActiveCountEl" style="color:#15803d;">0</div></div>
+        </div>
+
+        <div class="dashCard" style="margin-bottom:16px;">
+          <h3>Register a warranty</h3>
+          <p class="cardSub">Expiry date is worked out from the purchase date + months.</p>
+          <form id="warFormEl" novalidate>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="warCustomer">Customer *</label>
+                <input class="bizInput" id="warCustomer" type="text" list="customerNameList" placeholder="Customer name">
+              </div>
+              <div>
+                <label class="bizLabel" for="warProduct">Product *</label>
+                <input class="bizInput" id="warProduct" type="text" list="stockNameList" placeholder="Product name">
+              </div>
+              <div>
+                <label class="bizLabel" for="warSerial">Serial number</label>
+                <input class="bizInput" id="warSerial" type="text" placeholder="e.g. SN-88412">
+              </div>
+            </div>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="warInvoiceNo">Invoice number</label>
+                <input class="bizInput" id="warInvoiceNo" type="text" list="invoiceNoList" placeholder="e.g. INV-1042">
+              </div>
+              <div>
+                <label class="bizLabel" for="warPurchaseDate">Purchase date *</label>
+                <input class="bizInput" id="warPurchaseDate" type="date">
+              </div>
+              <div>
+                <label class="bizLabel" for="warMonths">Warranty (months) *</label>
+                <input class="bizInput" id="warMonths" type="number" min="1" step="1" value="12">
+              </div>
+            </div>
+            <div class="editorActions" style="margin-top:2px;">
+              <button type="submit" class="primaryBtn">Register Warranty</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="emptyDocs" id="warEmptyEl" hidden>No warranties registered yet.</div>
+        <div class="dashCard tableWrap" id="warTableCardEl">
+          <table class="bizTable">
+            <thead><tr><th>Product</th><th>Serial</th><th>Customer</th><th>Invoice</th><th>Expiry</th><th>Remaining</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="warTbodyEl"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ TASKS ============ -->
       <section id="section-tasks" hidden>
         <h2 class="greetTitle">My Tasks</h2>
         <p class="greetSub">Add, complete and remove your tasks. Saved in this browser.</p>
@@ -886,40 +1444,53 @@
         <p class="emptyNote" id="taskEmptyEl" hidden>No tasks here yet — add your first one above.</p>
       </section>
 
-      <!-- PROJECTS (next step) -->
-      <section id="section-projects" hidden>
-        <div class="placeholderCard">
-          <div class="placeholderIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
-          <h3>Projects</h3>
-          <p>This section comes next — tell me what you want here (project cards, files, deadlines…) and I’ll build it.</p>
-        </div>
-      </section>
-
-      <!-- MESSAGES (next step) -->
-      <section id="section-messages" hidden>
-        <div class="placeholderCard">
-          <div class="placeholderIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-          <h3>Messages</h3>
-          <p>This section comes next — tell me what you want here (chat box, inbox…) and I’ll build it.</p>
-        </div>
-      </section>
-
-      <!-- SETTINGS -->
+      <!-- ============ SETTINGS ============ -->
       <section id="section-settings" hidden>
         <h2 class="greetTitle">Settings</h2>
-        <p class="greetSub">Manage your profile and preferences.</p>
+        <p class="greetSub">Company profile, your profile, preferences and data backup.</p>
+
+        <div class="dashCard" style="margin-bottom:16px;">
+          <h3>Company Profile</h3>
+          <p class="cardSub">Printed at the top of every invoice and quotation.</p>
+          <form id="companyFormEl" novalidate>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="coNameInput">Company name</label>
+                <input class="bizInput" id="coNameInput" type="text" placeholder="e.g. ABC Traders (Pvt) Ltd">
+              </div>
+              <div>
+                <label class="bizLabel" for="coPhoneInput">Phone</label>
+                <input class="bizInput" id="coPhoneInput" type="tel" placeholder="011 XXX XXXX">
+              </div>
+            </div>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="coAddressInput">Address</label>
+                <input class="bizInput" id="coAddressInput" type="text" placeholder="Street, City">
+              </div>
+              <div>
+                <label class="bizLabel" for="coEmailInput">Email</label>
+                <input class="bizInput" id="coEmailInput" type="email" placeholder="info@company.lk">
+              </div>
+            </div>
+            <div class="editorActions" style="justify-content:flex-start; margin-top:2px;">
+              <button type="submit" class="primaryBtn">Save Company Profile</button>
+            </div>
+          </form>
+        </div>
+
         <div class="settingsGrid">
           <div class="dashCard">
             <h3>Profile</h3>
             <p class="cardSub">Your name shows in the sidebar and greeting.</p>
             <form id="profileFormEl">
-              <div class="setField">
-                <label class="fieldLabel" for="settingsNameInput">Full name</label>
-                <input class="setInput" id="settingsNameInput" type="text" maxlength="60">
+              <div class="setField" style="margin-bottom:16px;">
+                <label class="bizLabel" for="settingsNameInput">Full name</label>
+                <input class="bizInput" id="settingsNameInput" type="text" maxlength="60" style="margin-bottom:0;">
               </div>
-              <div class="setField">
-                <label class="fieldLabel" for="settingsEmailInput">Email address</label>
-                <input class="setInput" id="settingsEmailInput" type="email" disabled>
+              <div style="margin-bottom:16px;">
+                <label class="bizLabel" for="settingsEmailInput">Email address</label>
+                <input class="bizInput" id="settingsEmailInput" type="email" disabled style="margin-bottom:0;">
               </div>
               <button type="submit" class="primaryBtn">Save changes</button>
             </form>
@@ -952,9 +1523,64 @@
             </div>
           </div>
         </div>
+
+        <div class="dashCard" style="margin-top:16px;">
+          <h3>Backup &amp; Restore (Database)</h3>
+          <p class="cardSub">All business data (invoices, quotations, stock, GRNs, cheques, warranties, tasks) is saved in this browser’s local database. Export a backup file to keep it safe or move it to another device, then Import it there.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="primaryBtn" id="exportDbBtn">Export Backup (.json)</button>
+            <button type="button" class="ghostBtn" id="importDbBtn">Import Backup…</button>
+            <input type="file" id="importDbInput" accept=".json,application/json" hidden>
+          </div>
+          <div class="editorHint">Free shared-database upgrade: this generator can be connected to Perchance’s built-in server storage (free, saved on Perchance’s server, same data for the whole team), or to Supabase / Firebase free tiers. Ask for that as the next step if you want one shared company database across devices.</div>
+        </div>
       </section>
 
     </main>
+  </div>
+</div>
+
+<!-- ======================= PRINT PREVIEW ======================= -->
+<div class="printModal" id="printModalEl" hidden>
+  <div class="printToolbar">
+    <button type="button" class="ghostBtn" id="printCloseBtn">← Back to dashboard</button>
+    <button type="button" class="primaryBtn" id="printNowBtn">Print / Save as PDF</button>
+  </div>
+  <div id="printSheet">
+    <div class="printHead">
+      <div>
+        <div class="printCompanyName" id="printCompanyNameEl">Your Company</div>
+        <div class="printCompanyMeta" id="printCompanyMetaEl"></div>
+      </div>
+      <div>
+        <div class="printDocTitle" id="printDocTitleEl">INVOICE</div>
+        <div class="printMeta" id="printMetaEl"></div>
+      </div>
+    </div>
+    <div class="printCols">
+      <div>
+        <div class="printBlockLabel">Billed to</div>
+        <div class="printBlockVal" id="printCustomerEl">—</div>
+        <div class="printBlockSub" id="printCustomerSubEl"></div>
+      </div>
+      <div style="text-align:right;">
+        <div class="printBlockLabel" id="printDateLabelEl">Date</div>
+        <div class="printBlockVal" id="printDateEl">—</div>
+        <div class="printBlockSub" id="printDueEl"></div>
+      </div>
+    </div>
+    <table class="printTable">
+      <thead><tr><th>Item</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Rate</th><th class="r">Amount</th></tr></thead>
+      <tbody id="printItemsBodyEl"></tbody>
+    </table>
+    <div class="printTotals">
+      <div class="totalsRow"><span>Subtotal</span><span id="printSubtotalEl">Rs. 0</span></div>
+      <div class="totalsRow" id="printDiscountRowEl"><span>Discount</span><span id="printDiscountEl">− Rs. 0</span></div>
+      <div class="totalsRow"><span>Tax</span><span id="printTaxEl">Rs. 0</span></div>
+      <div class="totalsRow grand"><span>Total</span><span id="printTotalEl">Rs. 0</span></div>
+    </div>
+    <div class="printNotes" id="printNotesEl"></div>
+    <div class="printFoot" id="printFootEl">Thank you for your business.</div>
   </div>
 </div>
 
@@ -1004,7 +1630,49 @@
   function clearFieldError(inputEl, errorEl) { setFieldError(inputEl, errorEl, ""); }
   const delay = (ms) => new Promise(r => setTimeout(r, ms));
 
-  // ================= storage (local only, demo) =================
+  // money / date helpers (business)
+  function fmtMoney(n) {
+    n = Number(n) || 0;
+    return "Rs. " + Math.round(n).toLocaleString("en-US");
+  }
+  function fmtShort(n) {
+    n = Number(n) || 0;
+    if (Math.abs(n) >= 1e6) return "Rs. " + (n / 1e6).toFixed(2) + "M";
+    if (Math.abs(n) >= 1e3) return "Rs. " + (n / 1e3).toFixed(1) + "K";
+    return "Rs. " + Math.round(n);
+  }
+  function dateParts(iso) {
+    const p = String(iso || "").split("-").map(Number);
+    return { y: p[0] || 1970, m: (p[1] || 1) - 1, d: p[2] || 1 };
+  }
+  function toISODate(dt) {
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const d = String(dt.getDate()).padStart(2, "0");
+    return dt.getFullYear() + "-" + m + "-" + d;
+  }
+  function todayStr(offsetDays) {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + (offsetDays || 0));
+    return toISODate(dt);
+  }
+  function addMonthsISO(iso, months) {
+    const p = dateParts(iso);
+    return toISODate(new Date(p.y, p.m + months, p.d));
+  }
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    const p = dateParts(iso);
+    return new Date(p.y, p.m, p.d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  }
+  function calcTotals(items, discount, taxRate) {
+    const subtotal = (items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+    const disc = Math.min(Number(discount) || 0, subtotal);
+    const taxable = Math.max(subtotal - disc, 0);
+    const taxAmount = taxable * ((Number(taxRate) || 0) / 100);
+    return { subtotal: subtotal, discount: disc, taxRate: Number(taxRate) || 0, taxAmount: taxAmount, total: taxable + taxAmount };
+  }
+
+  // ================= auth storage =================
   function loadUsers() {
     try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
     catch (e) { return []; }
@@ -1046,6 +1714,121 @@
   function clearSession() {
     localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
+  }
+
+  // ================= business database (localStorage demo DB) =================
+  let bizDB = null;
+  function bizKey() { return "bizdb_" + (currentUser ? currentUser.email : "guest"); }
+
+  function seedBizDB() {
+    const now = Date.now();
+    const day = 86400000;
+    const mk = (items, discount, taxRate) => calcTotals(items, discount, taxRate);
+    const inv1001Items = [
+      { name: 'HP Laptop 15"', qty: 2, rate: 285000 },
+      { name: "Wireless Mouse", qty: 10, rate: 6500 }
+    ];
+    const inv1000Items = [
+      { name: "Office Chair", qty: 4, rate: 38500 },
+      { name: "Laser Printer", qty: 1, rate: 125000 }
+    ];
+    const inv0999Items = [
+      { name: '24" Monitor', qty: 2, rate: 78500 },
+      { name: "Wireless Mouse", qty: 10, rate: 6500 }
+    ];
+    const quo2001Items = [
+      { name: "Office Chair", qty: 6, rate: 38500 },
+      { name: "Office Desk", qty: 10, rate: 45000 }
+    ];
+    return {
+      seq: { invoice: 1002, quotation: 2002, grn: 5002 },
+      company: { name: "ABC Traders (Pvt) Ltd", address: "42 Galle Road, Colombo 03", phone: "011 234 5678", email: "info@abctraders.lk" },
+      stock: [
+        { id: "stk1", name: 'HP Laptop 15"', sku: "LAP-001", qty: 12, price: 285000, reorder: 5 },
+        { id: "stk2", name: "Wireless Mouse", sku: "MOU-010", qty: 120, price: 6500, reorder: 20 },
+        { id: "stk3", name: "Office Chair", sku: "CHR-005", qty: 8, price: 38500, reorder: 5 },
+        { id: "stk4", name: "Laser Printer", sku: "PRN-003", qty: 4, price: 125000, reorder: 3 },
+        { id: "stk5", name: '24" Monitor', sku: "MON-007", qty: 2, price: 78500, reorder: 5 }
+      ],
+      invoices: [
+        Object.assign({ id: "inv1001", number: "INV-1001", customer: { name: "Ceylon Traders (Pvt) Ltd", phone: "077 123 4567", address: "120 Union Place, Colombo 02" }, date: todayStr(-2), dueDate: todayStr(12), items: inv1001Items, notes: "Payment by cheque within 14 days.", warrantyMonths: 12, status: "Paid", createdAt: now - 2 * day }, mk(inv1001Items, 0, 0)),
+        Object.assign({ id: "inv1000", number: "INV-1000", customer: { name: "Green Valley Office", phone: "071 987 6543", address: "Kandy" }, date: todayStr(-4), dueDate: todayStr(3), items: inv1000Items, notes: "", warrantyMonths: 12, status: "Unpaid", createdAt: now - 4 * day }, mk(inv1000Items, 5000, 0)),
+        Object.assign({ id: "inv0999", number: "INV-0999", customer: { name: "Nimal Perera", phone: "077 555 0192", address: "Negombo" }, date: todayStr(-20), dueDate: todayStr(-6), items: inv0999Items, notes: "", warrantyMonths: 6, status: "Paid", createdAt: now - 20 * day }, mk(inv0999Items, 0, 0))
+      ],
+      quotations: [
+        Object.assign({ id: "quo2001", number: "QUO-2001", customer: { name: "Sunrise Hotel (Pvt) Ltd", phone: "011 555 7788", address: "Mount Lavinia" }, date: todayStr(-1), dueDate: todayStr(14), items: quo2001Items, notes: "Delivery within 7 working days of confirmation. Prices valid 14 days.", warrantyMonths: 0, status: "Sent", createdAt: now - 1 * day }, mk(quo2001Items, 50000, 0))
+      ],
+      grns: [
+        { id: "grn5001", number: "GRN-5001", supplier: "TechWorld Distributors", date: todayStr(-3), ref: "SUP-INV-2210", notes: "Delivered in good condition", status: "Received", createdAt: now - 3 * day,
+          items: [ { name: "Wireless Mouse", qty: 50, rate: 5200 }, { name: '24" Monitor', qty: 10, rate: 62000 } ],
+          total: 50 * 5200 + 10 * 62000 }
+      ],
+      cheques: [
+        { id: "chq1", number: "000123", bank: "People's Bank", payer: "Green Valley Office", amount: 274000, date: todayStr(-1), dueDate: todayStr(4), invoiceNo: "INV-1000", status: "Pending", createdAt: now - 1 * day },
+        { id: "chq2", number: "000118", bank: "Commercial Bank", payer: "Nimal Perera", amount: 222000, date: todayStr(-14), dueDate: todayStr(-10), invoiceNo: "INV-0999", status: "Cleared", createdAt: now - 14 * day },
+        { id: "chq3", number: "000121", bank: "Sampath Bank", payer: "Kandy Books", amount: 85000, date: todayStr(-5), dueDate: todayStr(-2), invoiceNo: "", status: "Bounced", createdAt: now - 5 * day }
+      ],
+      warranties: [
+        { id: "war1", customer: "Ceylon Traders (Pvt) Ltd", product: 'HP Laptop 15"', serial: "SN-88412-A", invoiceNo: "INV-1001", purchaseDate: todayStr(-90), months: 12, createdAt: now - 90 * day },
+        { id: "war2", customer: "Nimal Perera", product: '24" Monitor', serial: "SN-12045-B", invoiceNo: "INV-0999", purchaseDate: todayStr(-400), months: 12, createdAt: now - 400 * day }
+      ]
+    };
+  }
+
+  function normalizeDB(db) {
+    db = db || {};
+    db.seq = Object.assign({ invoice: 1001, quotation: 2001, grn: 5001 }, db.seq || {});
+    db.company = Object.assign({ name: "", address: "", phone: "", email: "" }, db.company || {});
+    ["stock", "invoices", "quotations", "grns", "cheques", "warranties"].forEach(k => {
+      if (!Array.isArray(db[k])) db[k] = [];
+    });
+    return db;
+  }
+  function loadBizDB() {
+    let parsed = null;
+    try { parsed = JSON.parse(localStorage.getItem(bizKey())); } catch (e) { parsed = null; }
+    if (!parsed) {
+      bizDB = normalizeDB(seedBizDB());
+      saveBizDB();
+    } else {
+      bizDB = normalizeDB(parsed);
+    }
+    return bizDB;
+  }
+  function saveBizDB() {
+    try { localStorage.setItem(bizKey(), JSON.stringify(bizDB)); } catch (e) {}
+  }
+  function nextNumber(kind) {
+    const prefix = kind === "invoice" ? "INV" : kind === "quotation" ? "QUO" : "GRN";
+    const n = bizDB.seq[kind]++;
+    return prefix + "-" + n;
+  }
+  function findStockByName(name) {
+    const norm = String(name || "").trim().toLowerCase();
+    return bizDB.stock.find(s => String(s.name).trim().toLowerCase() === norm) || null;
+  }
+  function applyStock(items, sign) {
+    (items || []).forEach(it => {
+      const st = findStockByName(it.name);
+      if (st) {
+        st.qty = Math.max(0, (Number(st.qty) || 0) + sign * (Number(it.qty) || 0));
+      } else if (sign > 0) {
+        bizDB.stock.push({
+          id: "stk" + Date.now() + Math.floor(Math.random() * 1e6),
+          name: it.name, sku: "AUTO-" + (bizDB.stock.length + 1),
+          qty: Number(it.qty) || 0, price: Number(it.rate) || 0, reorder: 5
+        });
+      }
+    });
+  }
+  function stockErrorFor(items) {
+    for (const it of items) {
+      const st = findStockByName(it.name);
+      if (st && (Number(it.qty) || 0) > (Number(st.qty) || 0)) {
+        return 'Not enough stock for "' + it.name + '". Available: ' + st.qty + ", requested: " + it.qty + ".";
+      }
+    }
+    return null;
   }
 
   // ================= auth UI =================
@@ -1278,13 +2061,15 @@
 
   function animateCounters() {
     document.querySelectorAll("[data-count]").forEach(el => {
-      const target = parseInt(el.dataset.count, 10) || 0;
+      const target = parseFloat(el.dataset.count) || 0;
+      const money = el.dataset.money === "1";
       const dur = 950;
       const start = performance.now();
       function tick(now) {
         const p = Math.min((now - start) / dur, 1);
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * eased);
+        const val = target * eased;
+        el.textContent = money ? fmtShort(val) : Math.round(val);
         if (p < 1) requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
@@ -1312,19 +2097,25 @@
     $("greetTimeEl").textContent = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     $("dashDateEl").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
+    loadBizDB();
+    loadCompanyInputs();
     paintUser();
     loadPrefs();
     loadTasks();
     renderTasks();
+    resetAllEditors();
+    setFormDateDefaults();
+    renderAllBusiness();
     showSection("overview");
-    playOverviewAnimations();
     window.scrollTo({ top: 0 });
   }
 
   function showLogin() {
     dashboardAppEl.hidden = true;
+    $("printModalEl").hidden = true;
     pageWrapEl.hidden = false;
     currentUser = null;
+    bizDB = null;
     passwordInput.value = "";
     confirmInput.value = "";
     capsWarnEl.classList.remove("show");
@@ -1340,27 +2131,893 @@
   document.querySelectorAll(".js-logout").forEach(btn => btn.addEventListener("click", doLogout));
 
   // ---- sections / nav ----
-  const SECTION_TITLES = { overview: "Overview", tasks: "My Tasks", projects: "Projects", messages: "Messages", settings: "Settings" };
+  const SECTION_TITLES = {
+    overview: "Overview", tasks: "My Tasks",
+    invoices: "Invoices", quotations: "Quotations", stock: "Stock Management",
+    grn: "GRN", cheques: "Cheques", warranty: "Warranty", settings: "Settings"
+  };
+  const SECTION_SEARCH = {
+    tasks: "Search tasks…", invoices: "Search invoices…", quotations: "Search quotations…",
+    stock: "Search stock…", grn: "Search GRNs…", cheques: "Search cheques…", warranty: "Search serial, customer…"
+  };
   function showSection(name) {
     currentSection = name;
-    ["overview", "tasks", "projects", "messages", "settings"].forEach(s => {
-      $("section-" + s).hidden = s !== name;
+    Object.keys(SECTION_TITLES).forEach(s => {
+      const el = $("section-" + s);
+      if (el) el.hidden = s !== name;
     });
     document.querySelectorAll(".sideNavBtn").forEach(b => {
       b.classList.toggle("active", b.dataset.section === name);
     });
     $("dashPageTitleEl").textContent = SECTION_TITLES[name] || name;
-    $("dashSearchInput").placeholder = name === "tasks" ? "Search tasks…" : "Search…";
+    $("dashSearchInput").value = "";
+    $("dashSearchInput").placeholder = SECTION_SEARCH[name] || "Search…";
+    if (name === "overview") playOverviewAnimations();
     window.scrollTo({ top: 0 });
   }
   document.querySelectorAll(".sideNavBtn").forEach(btn => {
     btn.addEventListener("click", () => showSection(btn.dataset.section));
   });
   $("topAvatarEl").addEventListener("click", () => showSection("settings"));
-  $("bellBtnEl").addEventListener("click", () => showToast("You have 3 new notifications (demo)."));
+  $("bellBtnEl").addEventListener("click", () => {
+    const pending = bizDB ? bizDB.cheques.filter(c => c.status === "Pending").length : 0;
+    const low = bizDB ? bizDB.stock.filter(s => (Number(s.qty) || 0) <= (Number(s.reorder) || 0)).length : 0;
+    showToast("Alerts: " + pending + " cheque(s) pending · " + low + " low-stock item(s).");
+  });
   $("dashSearchInput").addEventListener("input", () => {
+    renderAllBusiness();
     if (currentSection === "tasks") renderTasks();
   });
+  function searchQueryFor(section) {
+    return currentSection === section ? ($("dashSearchInput").value || "").trim().toLowerCase() : "";
+  }
+
+  // ---- small DOM builders ----
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function miniBtn(text, cls, onClick) {
+    const b = el("button", "miniBtn " + (cls || ""), text);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+  function statusSelect(current, options, onChange) {
+    const sel = el("select", "statusSelect");
+    options.forEach(o => {
+      const opt = el("option", "", o);
+      opt.value = o;
+      if (o === current) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener("change", () => onChange(sel.value));
+    return sel;
+  }
+  function pillFor(status) {
+    const map = {
+      Paid: "pillPaid", Unpaid: "pillUnpaid", Partial: "pillPartial",
+      Draft: "pillDraft", Sent: "pillSent", Accepted: "pillAccepted", Converted: "pillConverted",
+      Pending: "pillPending", Cleared: "pillCleared", Bounced: "pillBounced",
+      Received: "pillReceived", Active: "pillActive", Expired: "pillExpired"
+    };
+    return el("span", "pill " + (map[status] || "pillDraft"), status);
+  }
+
+  // ================= KPIs + activity =================
+  function renderKPIs() {
+    if (!bizDB) return;
+    const paid = bizDB.invoices.filter(i => i.status === "Paid");
+    const unpaid = bizDB.invoices.filter(i => i.status !== "Paid");
+    const revenue = paid.reduce((s, i) => s + (Number(i.total) || 0), 0);
+    const outstanding = unpaid.reduce((s, i) => s + (Number(i.total) || 0), 0);
+    const low = bizDB.stock.filter(s => (Number(s.qty) || 0) <= (Number(s.reorder) || 0));
+    const quoPending = bizDB.quotations.filter(q => q.status === "Draft" || q.status === "Sent").length;
+
+    $("kpiRevenueEl").dataset.count = revenue;
+    $("kpiOutstandingEl").dataset.count = outstanding;
+    $("kpiInvoicesEl").dataset.count = bizDB.invoices.length;
+    $("kpiLowStockEl").dataset.count = low.length;
+    $("kpiRevenueSub").textContent = paid.length + " paid invoice(s)";
+    $("kpiOutstandingSub").textContent = unpaid.length + " unpaid / partial";
+    $("kpiInvoicesSub").textContent = quoPending + " quotation(s) pending";
+    $("kpiLowStockSub").textContent = low.length ? low.slice(0, 2).map(s => s.name).join(", ") + (low.length > 2 ? "…" : "") : "All stock healthy";
+  }
+
+  function renderActivity() {
+    const wrap = $("activityListEl");
+    wrap.innerHTML = "";
+    if (!bizDB) return;
+    const events = [];
+    bizDB.invoices.forEach(i => events.push({
+      ts: i.createdAt || 0, color: i.status === "Paid" ? "#16a34a" : "#d97706", initials: initialsOf(i.customer && i.customer.name),
+      parts: [[i.customer && i.customer.name, true], [" invoice ", false], [i.number, true], [" · " + fmtMoney(i.total) + " (" + i.status + ")", false]],
+      date: i.date
+    }));
+    bizDB.quotations.forEach(q => events.push({
+      ts: q.createdAt || 0, color: "#0891b2", initials: initialsOf(q.customer && q.customer.name),
+      parts: [[q.customer && q.customer.name, true], [" quotation ", false], [q.number, true], [" · " + fmtMoney(q.total), false]],
+      date: q.date
+    }));
+    bizDB.grns.forEach(g => events.push({
+      ts: g.createdAt || 0, color: "#7c3aed", initials: initialsOf(g.supplier),
+      parts: [[g.supplier, true], [" GRN ", false], [g.number, true], [" received · " + fmtMoney(g.total), false]],
+      date: g.date
+    }));
+    bizDB.cheques.forEach(c => events.push({
+      ts: c.createdAt || 0, color: c.status === "Cleared" ? "#16a34a" : c.status === "Bounced" ? "#b91c1c" : "#d97706", initials: initialsOf(c.payer),
+      parts: [[c.payer, true], [" cheque ", false], [c.number, true], [" · " + fmtMoney(c.amount) + " (" + c.status + ")", false]],
+      date: c.date
+    }));
+    events.sort((a, b) => b.ts - a.ts);
+    const top = events.slice(0, 5);
+    if (!top.length) {
+      wrap.appendChild(el("div", "emptyNote", "No business activity yet."));
+      return;
+    }
+    top.forEach(ev => {
+      const row = el("div", "activityItem");
+      const av = el("div", "actAvatar", ev.initials);
+      av.style.background = ev.color;
+      const body = el("div");
+      const text = el("div", "actText");
+      ev.parts.forEach(([t, bold]) => {
+        if (bold) text.appendChild(el("b", "", t));
+        else text.appendChild(document.createTextNode(t));
+      });
+      body.appendChild(text);
+      body.appendChild(el("div", "actTime", fmtDate(ev.date)));
+      row.appendChild(av);
+      row.appendChild(body);
+      wrap.appendChild(row);
+    });
+  }
+
+  function updateBadges() {
+    if (!bizDB) return;
+    const unpaid = bizDB.invoices.filter(i => i.status !== "Paid").length;
+    const pendingChq = bizDB.cheques.filter(c => c.status === "Pending").length;
+    const low = bizDB.stock.filter(s => (Number(s.qty) || 0) <= (Number(s.reorder) || 0)).length;
+    const set = (id, n) => { const b = $(id); b.textContent = n; b.hidden = n === 0; };
+    set("invCountBadgeEl", unpaid);
+    set("chqCountBadgeEl", pendingChq);
+    set("stockCountBadgeEl", low);
+  }
+
+  function renderDatalists() {
+    if (!bizDB) return;
+    const fill = (id, values) => {
+      const dl = $(id);
+      dl.innerHTML = "";
+      Array.from(new Set(values.filter(Boolean))).forEach(v => {
+        const o = el("option");
+        o.value = v;
+        dl.appendChild(o);
+      });
+    };
+    fill("stockNameList", bizDB.stock.map(s => s.name));
+    fill("customerNameList", [
+      ...bizDB.invoices.map(i => i.customer && i.customer.name),
+      ...bizDB.quotations.map(q => q.customer && q.customer.name),
+      ...bizDB.cheques.map(c => c.payer),
+      ...bizDB.warranties.map(w => w.customer),
+      ...bizDB.grns.map(g => g.supplier)
+    ]);
+    fill("invoiceNoList", [
+      ...bizDB.invoices.map(i => i.number),
+      ...bizDB.quotations.map(q => q.number)
+    ]);
+  }
+
+  function renderAllBusiness() {
+    if (!bizDB) return;
+    renderKPIs();
+    renderActivity();
+    renderInvoices();
+    renderQuotations();
+    renderStock();
+    renderGRNs();
+    renderCheques();
+    renderWarranties();
+    renderDatalists();
+    updateBadges();
+  }
+
+  // ================= document editors (invoice / quotation / GRN) =================
+  function createItemRow(item) {
+    const row = el("div", "itemRow");
+    const name = el("input", "itName");
+    name.type = "text";
+    name.setAttribute("list", "stockNameList");
+    name.placeholder = "Item / product name";
+    name.value = item && item.name ? item.name : "";
+    const qty = el("input", "itQty");
+    qty.type = "number"; qty.min = "0"; qty.step = "any";
+    qty.value = item && item.qty !== undefined ? item.qty : 1;
+    const rate = el("input", "itRate");
+    rate.type = "number"; rate.min = "0"; rate.step = "any"; rate.placeholder = "0.00";
+    rate.value = item && item.rate !== undefined ? item.rate : "";
+    const total = el("span", "itTotal", "Rs. 0");
+    const del = el("button", "itRemove", "×");
+    del.type = "button";
+    del.setAttribute("aria-label", "Remove item");
+    row.appendChild(name); row.appendChild(qty); row.appendChild(rate); row.appendChild(total); row.appendChild(del);
+    return row;
+  }
+
+  function collectItems(rowsWrap) {
+    const items = [];
+    rowsWrap.querySelectorAll(".itemRow").forEach(row => {
+      const name = row.querySelector(".itName").value.trim();
+      const qty = parseFloat(row.querySelector(".itQty").value) || 0;
+      const rate = parseFloat(row.querySelector(".itRate").value) || 0;
+      if (name || qty > 0 || rate > 0) items.push({ name: name, qty: qty, rate: rate });
+    });
+    return items;
+  }
+
+  function recalcEditor(ed) {
+    let subtotal = 0;
+    ed.rows.querySelectorAll(".itemRow").forEach(row => {
+      const qty = parseFloat(row.querySelector(".itQty").value) || 0;
+      const rate = parseFloat(row.querySelector(".itRate").value) || 0;
+      const amount = qty * rate;
+      subtotal += amount;
+      row.querySelector(".itTotal").textContent = fmtMoney(amount);
+    });
+    const discount = ed.discount ? (parseFloat(ed.discount.value) || 0) : 0;
+    const taxRate = ed.tax ? (parseFloat(ed.tax.value) || 0) : 0;
+    const totals = calcTotals([{ qty: 1, rate: subtotal }], discount, taxRate);
+    if (ed.subEl) ed.subEl.textContent = fmtMoney(subtotal);
+    if (ed.taxEl) ed.taxEl.textContent = fmtMoney(totals.taxAmount);
+    if (ed.grandEl) ed.grandEl.textContent = fmtMoney(totals.total);
+    return totals;
+  }
+
+  function bindEditor(ed) {
+    ed.form.addEventListener("input", () => recalcEditor(ed));
+    ed.form.addEventListener("change", () => recalcEditor(ed));
+    ed.rows.addEventListener("click", (e) => {
+      const btn = e.target.closest(".itRemove");
+      if (!btn) return;
+      const row = btn.closest(".itemRow");
+      if (ed.rows.querySelectorAll(".itemRow").length > 1) row.remove();
+      else {
+        row.querySelector(".itName").value = "";
+        row.querySelector(".itQty").value = 1;
+        row.querySelector(".itRate").value = "";
+      }
+      recalcEditor(ed);
+    });
+    // stock name pick -> auto-fill rate
+    ed.rows.addEventListener("change", (e) => {
+      if (!e.target.classList.contains("itName")) return;
+      const st = findStockByName(e.target.value);
+      if (st) {
+        const rateInput = e.target.closest(".itemRow").querySelector(".itRate");
+        if (!rateInput.value) rateInput.value = st.price;
+        recalcEditor(ed);
+      }
+    });
+    if (ed.addBtn) ed.addBtn.addEventListener("click", () => {
+      const row = createItemRow();
+      ed.rows.appendChild(row);
+      row.querySelector(".itName").focus();
+      recalcEditor(ed);
+    });
+  }
+
+  function showEditorError(ed, msg) {
+    ed.error.textContent = msg;
+    ed.error.className = "banner show error";
+  }
+  function hideEditorError(ed) {
+    ed.error.textContent = "";
+    ed.error.className = "banner";
+  }
+
+  const EDITORS = {
+    inv: {
+      key: "inv", form: $("invForm"), rows: $("invItemsRows"), addBtn: $("invAddItemBtn"),
+      error: $("invErrorEl"), discount: $("invDiscount"), tax: $("invTaxRate"),
+      subEl: $("invSubTotalEl"), taxEl: $("invTaxAmtEl"), grandEl: $("invGrandTotalEl"),
+      customer: $("invCustomer"), phone: $("invPhone"), address: $("invAddress"),
+      date: $("invDate"), due: $("invDue"), notes: $("invNotes"), warranty: $("invWarrantyMonths"),
+      wrap: $("invEditorWrap"), dueDays: 14
+    },
+    quo: {
+      key: "quo", form: $("quoForm"), rows: $("quoItemsRows"), addBtn: $("quoAddItemBtn"),
+      error: $("quoErrorEl"), discount: $("quoDiscount"), tax: $("quoTaxRate"),
+      subEl: $("quoSubTotalEl"), taxEl: $("quoTaxAmtEl"), grandEl: $("quoGrandTotalEl"),
+      customer: $("quoCustomer"), phone: $("quoPhone"), address: $("quoAddress"),
+      date: $("quoDate"), due: $("quoDue"), notes: $("quoNotes"), warranty: null,
+      wrap: $("quoEditorWrap"), dueDays: 14
+    },
+    grn: {
+      key: "grn", form: $("grnFormEl"), rows: $("grnItemsRows"), addBtn: $("grnAddItemBtn"),
+      error: $("grnErrorEl"), discount: null, tax: null,
+      subEl: null, taxEl: null, grandEl: $("grnGrandTotalEl"),
+      customer: $("grnSupplier"), phone: null, address: $("grnRef"),
+      date: $("grnDate"), due: null, notes: $("grnNotes"), warranty: null,
+      wrap: null, dueDays: 0
+    }
+  };
+
+  function resetEditor(ed) {
+    hideEditorError(ed);
+    if (ed.customer) ed.customer.value = "";
+    if (ed.phone) ed.phone.value = "";
+    if (ed.address) ed.address.value = "";
+    if (ed.date) ed.date.value = todayStr(0);
+    if (ed.due) ed.due.value = todayStr(ed.dueDays || 0);
+    if (ed.discount) ed.discount.value = 0;
+    if (ed.tax) ed.tax.value = 0;
+    if (ed.notes) ed.notes.value = "";
+    if (ed.warranty) ed.warranty.value = 0;
+    ed.rows.innerHTML = "";
+    ed.rows.appendChild(createItemRow());
+    recalcEditor(ed);
+  }
+  function resetAllEditors() {
+    resetEditor(EDITORS.inv);
+    resetEditor(EDITORS.quo);
+    resetEditor(EDITORS.grn);
+    $("invEditorWrap").hidden = true;
+    $("quoEditorWrap").hidden = true;
+  }
+  function setFormDateDefaults() {
+    if (!$("chqDate").value) $("chqDate").value = todayStr(0);
+    if (!$("chqDueDate").value) $("chqDueDate").value = todayStr(7);
+    if (!$("warPurchaseDate").value) $("warPurchaseDate").value = todayStr(0);
+  }
+
+  Object.values(EDITORS).forEach(bindEditor);
+
+  function openEditor(section, wrapId, focusId) {
+    showSection(section);
+    $(wrapId).hidden = false;
+    setTimeout(() => { const f = $(focusId); if (f) f.focus(); }, 80);
+  }
+  $("newInvoiceBtn").addEventListener("click", () => openEditor("invoices", "invEditorWrap", "invCustomer"));
+  $("newQuotationBtn").addEventListener("click", () => openEditor("quotations", "quoEditorWrap", "quoCustomer"));
+  $("invCancelBtn").addEventListener("click", () => { $("invEditorWrap").hidden = true; resetEditor(EDITORS.inv); });
+  $("quoCancelBtn").addEventListener("click", () => { $("quoEditorWrap").hidden = true; resetEditor(EDITORS.quo); });
+
+  function buildDoc(ed) {
+    const itemsRaw = collectItems(ed.rows).filter(it => it.name);
+    if (!ed.customer.value.trim()) return { error: "Please enter the customer name." };
+    if (!itemsRaw.length) return { error: "Please add at least one item with a name." };
+    const items = [];
+    for (const it of itemsRaw) {
+      if (!(it.qty > 0)) return { error: 'Please enter a quantity greater than 0 for "' + it.name + '".' };
+      if (it.rate < 0) return { error: 'Rate cannot be negative for "' + it.name + '".' };
+      items.push({ name: it.name, qty: it.qty, rate: it.rate });
+    }
+    const totals = calcTotals(items, ed.discount ? parseFloat(ed.discount.value) || 0 : 0, ed.tax ? parseFloat(ed.tax.value) || 0 : 0);
+    return {
+      customer: {
+        name: ed.customer.value.trim(),
+        phone: ed.phone ? ed.phone.value.trim() : "",
+        address: ed.address ? ed.address.value.trim() : ""
+      },
+      date: ed.date && ed.date.value ? ed.date.value : todayStr(0),
+      dueDate: ed.due && ed.due.value ? ed.due.value : "",
+      items: items,
+      notes: ed.notes ? ed.notes.value.trim() : "",
+      warrantyMonths: ed.warranty ? (parseInt(ed.warranty.value, 10) || 0) : 0,
+      subtotal: totals.subtotal, discount: totals.discount, taxRate: totals.taxRate,
+      taxAmount: totals.taxAmount, total: totals.total,
+      createdAt: Date.now()
+    };
+  }
+
+  function registerWarranties(doc) {
+    if (!doc.warrantyMonths || doc.warrantyMonths <= 0) return;
+    doc.items.forEach(it => {
+      bizDB.warranties.unshift({
+        id: "war" + Date.now() + Math.floor(Math.random() * 1e6),
+        customer: doc.customer.name, product: it.name, serial: "",
+        invoiceNo: doc.number, purchaseDate: doc.date, months: doc.warrantyMonths,
+        createdAt: Date.now()
+      });
+    });
+  }
+
+  EDITORS.inv.form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ed = EDITORS.inv;
+    const built = buildDoc(ed);
+    if (built.error) { showEditorError(ed, built.error); return; }
+    const stockErr = stockErrorFor(built.items);
+    if (stockErr) { showEditorError(ed, stockErr); return; }
+    const doc = Object.assign({}, built, {
+      id: "inv" + Date.now(), number: nextNumber("invoice"), status: "Unpaid"
+    });
+    bizDB.invoices.push(doc);
+    applyStock(doc.items, -1);
+    registerWarranties(doc);
+    saveBizDB();
+    renderAllBusiness();
+    $("invEditorWrap").hidden = true;
+    resetEditor(ed);
+    openPrint(doc, "INVOICE");
+    showToast("Invoice " + doc.number + " created — " + fmtMoney(doc.total));
+  });
+
+  EDITORS.quo.form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ed = EDITORS.quo;
+    const built = buildDoc(ed);
+    if (built.error) { showEditorError(ed, built.error); return; }
+    const doc = Object.assign({}, built, {
+      id: "quo" + Date.now(), number: nextNumber("quotation"), status: "Draft"
+    });
+    bizDB.quotations.push(doc);
+    saveBizDB();
+    renderAllBusiness();
+    $("quoEditorWrap").hidden = true;
+    resetEditor(ed);
+    openPrint(doc, "QUOTATION");
+    showToast("Quotation " + doc.number + " saved — " + fmtMoney(doc.total));
+  });
+
+  EDITORS.grn.form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ed = EDITORS.grn;
+    const itemsRaw = collectItems(ed.rows).filter(it => it.name);
+    if (!ed.customer.value.trim()) { showEditorError(ed, "Please enter the supplier name."); return; }
+    if (!itemsRaw.length) { showEditorError(ed, "Please add at least one received item."); return; }
+    for (const it of itemsRaw) {
+      if (!(it.qty > 0)) { showEditorError(ed, 'Please enter a quantity greater than 0 for "' + it.name + '".'); return; }
+    }
+    const totals = calcTotals(itemsRaw, 0, 0);
+    const doc = {
+      id: "grn" + Date.now(), number: nextNumber("grn"),
+      supplier: ed.customer.value.trim(),
+      date: ed.date.value || todayStr(0),
+      ref: ed.address ? ed.address.value.trim() : "",
+      notes: ed.notes ? ed.notes.value.trim() : "",
+      items: itemsRaw, total: totals.total, status: "Received", createdAt: Date.now()
+    };
+    bizDB.grns.push(doc);
+    applyStock(doc.items, +1);
+    saveBizDB();
+    renderAllBusiness();
+    resetEditor(ed);
+    showToast("GRN " + doc.number + " saved — stock updated.");
+  });
+
+  // ================= print preview =================
+  function openPrint(doc, kind) {
+    const co = (bizDB && bizDB.company) || {};
+    $("printCompanyNameEl").textContent = co.name || "Your Company";
+    const metaLines = [co.address, [co.phone, co.email].filter(Boolean).join(" · ")].filter(Boolean);
+    $("printCompanyMetaEl").textContent = metaLines.join("\n");
+    $("printDocTitleEl").textContent = kind;
+    $("printMetaEl").innerHTML = "";
+    const meta = el("div");
+    meta.innerHTML = "";
+    const numLine = document.createElement("div");
+    numLine.innerHTML = "<b>" + (kind === "QUOTATION" ? "Quotation" : "Invoice") + " no:</b> ";
+    numLine.appendChild(document.createTextNode(doc.number));
+    meta.appendChild(numLine);
+    $("printMetaEl").appendChild(meta);
+
+    $("printCustomerEl").textContent = (doc.customer && doc.customer.name) || "—";
+    const subLines = [];
+    if (doc.customer && doc.customer.address) subLines.push(doc.customer.address);
+    if (doc.customer && doc.customer.phone) subLines.push(doc.customer.phone);
+    $("printCustomerSubEl").textContent = subLines.join("\n");
+
+    $("printDateLabelEl").textContent = kind === "QUOTATION" ? "Quotation date" : "Invoice date";
+    $("printDateEl").textContent = fmtDate(doc.date);
+    $("printDueEl").textContent = doc.dueDate ? ((kind === "QUOTATION" ? "Valid until: " : "Due date: ") + fmtDate(doc.dueDate)) : "";
+
+    const tbody = $("printItemsBodyEl");
+    tbody.innerHTML = "";
+    (doc.items || []).forEach(it => {
+      const tr = el("tr");
+      tr.appendChild(el("td", "", it.name));
+      const q = el("td", "r", String(it.qty)); q.style.textAlign = "right";
+      const r = el("td", "r", fmtMoney(it.rate)); r.style.textAlign = "right";
+      const a = el("td", "r", fmtMoney(it.qty * it.rate));
+      tr.appendChild(q); tr.appendChild(r); tr.appendChild(a);
+      tbody.appendChild(tr);
+    });
+
+    $("printSubtotalEl").textContent = fmtMoney(doc.subtotal || 0);
+    const hasDisc = (Number(doc.discount) || 0) > 0;
+    $("printDiscountRowEl").hidden = !hasDisc;
+    if (hasDisc) $("printDiscountEl").textContent = "− " + fmtMoney(doc.discount);
+    $("printTaxEl").textContent = fmtMoney(doc.taxAmount || 0) + ((Number(doc.taxRate) || 0) ? " (" + doc.taxRate + "%)" : "");
+    $("printTotalEl").textContent = fmtMoney(doc.total || 0);
+
+    const notesParts = [];
+    if (doc.notes) notesParts.push(doc.notes);
+    if (doc.warrantyMonths > 0) notesParts.push("Warranty: " + doc.warrantyMonths + " month(s) on supplied items.");
+    const notesEl = $("printNotesEl");
+    notesEl.textContent = notesParts.join("\n");
+    notesEl.hidden = !notesParts.length;
+    $("printFootEl").textContent = "Thank you for your business." + (co.phone ? "  ·  " + co.phone : "");
+
+    $("printModalEl").hidden = false;
+    window.scrollTo({ top: 0 });
+  }
+  $("printCloseBtn").addEventListener("click", () => { $("printModalEl").hidden = true; });
+  $("printNowBtn").addEventListener("click", () => window.print());
+
+  // ================= lists =================
+  function renderInvoices() {
+    const tbody = $("invTbodyEl");
+    tbody.innerHTML = "";
+    const q = searchQueryFor("invoices");
+    const docs = bizDB.invoices
+      .slice()
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .filter(d => !q || d.number.toLowerCase().includes(q) || (d.customer.name || "").toLowerCase().includes(q));
+    docs.forEach(doc => {
+      const tr = el("tr");
+      const cNum = el("td"); cNum.appendChild(el("span", "cellMain", doc.number));
+      const cDate = el("td", "", fmtDate(doc.date));
+      const cCust = el("td");
+      cCust.appendChild(el("div", "cellMain", doc.customer.name));
+      if (doc.customer.phone) cCust.appendChild(el("div", "cellSub", doc.customer.phone));
+      const cTot = el("td"); cTot.appendChild(el("span", "cellMain", fmtMoney(doc.total)));
+      const cStatus = el("td");
+      cStatus.appendChild(statusSelect(doc.status, ["Unpaid", "Partial", "Paid"], (val) => {
+        doc.status = val;
+        saveBizDB();
+        renderAllBusiness();
+        showToast(doc.number + " marked " + val + ".");
+      }));
+      const cAct = el("td");
+      const actions = el("div", "rowActions");
+      actions.appendChild(miniBtn("View", "", () => openPrint(doc, "INVOICE")));
+      if (doc.status !== "Paid") {
+        actions.appendChild(miniBtn("Mark Paid", "miniBtnGreen", () => {
+          doc.status = "Paid";
+          saveBizDB();
+          renderAllBusiness();
+          showToast(doc.number + " marked Paid.");
+        }));
+      }
+      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+        applyStock(doc.items, +1);
+        bizDB.warranties = bizDB.warranties.filter(w => w.invoiceNo !== doc.number);
+        bizDB.invoices = bizDB.invoices.filter(i => i.id !== doc.id);
+        saveBizDB();
+        renderAllBusiness();
+        showToast(doc.number + " deleted — stock restored.");
+      }));
+      cAct.appendChild(actions);
+      tr.appendChild(cNum); tr.appendChild(cDate); tr.appendChild(cCust); tr.appendChild(cTot); tr.appendChild(cStatus); tr.appendChild(cAct);
+      tbody.appendChild(tr);
+    });
+    $("invEmptyEl").hidden = docs.length > 0;
+    $("invTableCardEl").hidden = docs.length === 0;
+  }
+
+  function renderQuotations() {
+    const tbody = $("quoTbodyEl");
+    tbody.innerHTML = "";
+    const q = searchQueryFor("quotations");
+    const docs = bizDB.quotations
+      .slice()
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .filter(d => !q || d.number.toLowerCase().includes(q) || (d.customer.name || "").toLowerCase().includes(q));
+    docs.forEach(doc => {
+      const tr = el("tr");
+      const cNum = el("td"); cNum.appendChild(el("span", "cellMain", doc.number));
+      const cDate = el("td");
+      cDate.appendChild(el("div", "", fmtDate(doc.date)));
+      if (doc.dueDate) cDate.appendChild(el("div", "cellSub", "Valid until " + fmtDate(doc.dueDate)));
+      const cCust = el("td");
+      cCust.appendChild(el("div", "cellMain", doc.customer.name));
+      if (doc.customer.phone) cCust.appendChild(el("div", "cellSub", doc.customer.phone));
+      const cTot = el("td"); cTot.appendChild(el("span", "cellMain", fmtMoney(doc.total)));
+      const cStatus = el("td");
+      cStatus.appendChild(statusSelect(doc.status, ["Draft", "Sent", "Accepted", "Converted"], (val) => {
+        doc.status = val;
+        saveBizDB();
+        renderAllBusiness();
+        showToast(doc.number + " → " + val + ".");
+      }));
+      const cAct = el("td");
+      const actions = el("div", "rowActions");
+      actions.appendChild(miniBtn("View", "", () => openPrint(doc, "QUOTATION")));
+      if (doc.status !== "Converted") {
+        actions.appendChild(miniBtn("Convert to Invoice", "miniBtnPrimary", () => {
+          const stockErr = stockErrorFor(doc.items);
+          if (stockErr) { showToast(stockErr); return; }
+          const inv = {
+            id: "inv" + Date.now(), number: nextNumber("invoice"), status: "Unpaid",
+            customer: doc.customer, date: todayStr(0), dueDate: todayStr(14),
+            items: doc.items, notes: doc.notes, warrantyMonths: doc.warrantyMonths || 0,
+            subtotal: doc.subtotal, discount: doc.discount, taxRate: doc.taxRate,
+            taxAmount: doc.taxAmount, total: doc.total, createdAt: Date.now()
+          };
+          bizDB.invoices.push(inv);
+          applyStock(inv.items, -1);
+          registerWarranties(inv);
+          doc.status = "Converted";
+          saveBizDB();
+          renderAllBusiness();
+          showSection("invoices");
+          showToast(doc.number + " converted to " + inv.number + ".");
+        }));
+      }
+      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+        bizDB.quotations = bizDB.quotations.filter(x => x.id !== doc.id);
+        saveBizDB();
+        renderAllBusiness();
+        showToast(doc.number + " deleted.");
+      }));
+      cAct.appendChild(actions);
+      tr.appendChild(cNum); tr.appendChild(cDate); tr.appendChild(cCust); tr.appendChild(cTot); tr.appendChild(cStatus); tr.appendChild(cAct);
+      tbody.appendChild(tr);
+    });
+    $("quoEmptyEl").hidden = docs.length > 0;
+    $("quoTableCardEl").hidden = docs.length === 0;
+  }
+
+  // ---- stock ----
+  let editingStockId = null;
+  function resetStockForm() {
+    editingStockId = null;
+    $("stkFormTitleEl").textContent = "Add stock item";
+    $("stkSubmitBtn").textContent = "Add Item";
+    $("stkCancelEditBtn").hidden = true;
+    $("stkName").value = ""; $("stkSku").value = ""; $("stkPrice").value = "";
+    $("stkQty").value = ""; $("stkReorder").value = 5;
+  }
+  $("stkCancelEditBtn").addEventListener("click", resetStockForm);
+  $("stkFormEl").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("stkName").value.trim();
+    const price = parseFloat($("stkPrice").value);
+    const qty = parseInt($("stkQty").value, 10);
+    if (!name) { showToast("Please enter the product name."); $("stkName").focus(); return; }
+    if (!(price >= 0) || $("stkPrice").value === "") { showToast("Please enter a valid selling price."); $("stkPrice").focus(); return; }
+    if (!(qty >= 0) || $("stkQty").value === "") { showToast("Please enter the quantity in stock."); $("stkQty").focus(); return; }
+    const reorder = parseInt($("stkReorder").value, 10) || 0;
+    if (editingStockId) {
+      const st = bizDB.stock.find(s => s.id === editingStockId);
+      if (st) Object.assign(st, { name: name, sku: $("stkSku").value.trim(), price: price, qty: qty, reorder: reorder });
+      showToast("Stock item updated.");
+    } else {
+      bizDB.stock.unshift({
+        id: "stk" + Date.now(), name: name, sku: $("stkSku").value.trim() || "—",
+        price: price, qty: qty, reorder: reorder
+      });
+      showToast("Stock item added.");
+    }
+    saveBizDB();
+    resetStockForm();
+    renderAllBusiness();
+  });
+
+  function renderStock() {
+    const tbody = $("stkTbodyEl");
+    tbody.innerHTML = "";
+    const q = searchQueryFor("stock");
+    const items = bizDB.stock
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .filter(s => !q || s.name.toLowerCase().includes(q) || (s.sku || "").toLowerCase().includes(q));
+    items.forEach(st => {
+      const qty = Number(st.qty) || 0;
+      const reorder = Number(st.reorder) || 0;
+      const tr = el("tr");
+      const cName = el("td");
+      cName.appendChild(el("div", "cellMain", st.name));
+      cName.appendChild(el("div", "cellSub", "SKU: " + (st.sku || "—") + " · alert at " + reorder));
+      const cQty = el("td");
+      const qcls = qty <= reorder ? "qtyPill low" : (qty <= reorder * 2 ? "qtyPill mid" : "qtyPill");
+      cQty.appendChild(el("span", qcls, String(qty)));
+      const cPrice = el("td", "cellMain", fmtMoney(st.price));
+      const cVal = el("td", "", fmtMoney(qty * (Number(st.price) || 0)));
+      const cAct = el("td");
+      const actions = el("div", "rowActions");
+      actions.appendChild(miniBtn("Edit", "", () => {
+        editingStockId = st.id;
+        $("stkFormTitleEl").textContent = "Edit stock item";
+        $("stkSubmitBtn").textContent = "Save Changes";
+        $("stkCancelEditBtn").hidden = false;
+        $("stkName").value = st.name; $("stkSku").value = st.sku || "";
+        $("stkPrice").value = st.price; $("stkQty").value = st.qty; $("stkReorder").value = st.reorder;
+        $("stkName").focus();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+        bizDB.stock = bizDB.stock.filter(s => s.id !== st.id);
+        if (editingStockId === st.id) resetStockForm();
+        saveBizDB();
+        renderAllBusiness();
+        showToast("Removed from stock.");
+      }));
+      cAct.appendChild(actions);
+      tr.appendChild(cName); tr.appendChild(cQty); tr.appendChild(cPrice); tr.appendChild(cVal); tr.appendChild(cAct);
+      tbody.appendChild(tr);
+    });
+    $("stkEmptyEl").hidden = items.length > 0;
+    $("stkTableCardEl").hidden = items.length === 0;
+  }
+
+  // ---- GRN list ----
+  function renderGRNs() {
+    const tbody = $("grnTbodyEl");
+    tbody.innerHTML = "";
+    const q = searchQueryFor("grn");
+    const docs = bizDB.grns
+      .slice()
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .filter(d => !q || d.number.toLowerCase().includes(q) || (d.supplier || "").toLowerCase().includes(q));
+    docs.forEach(doc => {
+      const tr = el("tr");
+      const cNum = el("td"); cNum.appendChild(el("span", "cellMain", doc.number));
+      const cDate = el("td", "", fmtDate(doc.date));
+      const cSup = el("td");
+      cSup.appendChild(el("div", "cellMain", doc.supplier));
+      if (doc.ref) cSup.appendChild(el("div", "cellSub", "Ref: " + doc.ref));
+      const cItems = el("td");
+      (doc.items || []).forEach((it, idx) => {
+        cItems.appendChild(el("div", idx === 0 ? "cellMain" : "cellSub", it.name + " × " + it.qty));
+      });
+      const cTot = el("td"); cTot.appendChild(el("span", "cellMain", fmtMoney(doc.total)));
+      const cStatus = el("td"); cStatus.appendChild(pillFor(doc.status || "Received"));
+      const cAct = el("td");
+      const actions = el("div", "rowActions");
+      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+        applyStock(doc.items, -1);
+        bizDB.grns = bizDB.grns.filter(g => g.id !== doc.id);
+        saveBizDB();
+        renderAllBusiness();
+        showToast(doc.number + " deleted — stock reversed.");
+      }));
+      cAct.appendChild(actions);
+      tr.appendChild(cNum); tr.appendChild(cDate); tr.appendChild(cSup); tr.appendChild(cItems); tr.appendChild(cTot); tr.appendChild(cStatus); tr.appendChild(cAct);
+      tbody.appendChild(tr);
+    });
+    $("grnEmptyEl").hidden = docs.length > 0;
+    $("grnTableCardEl").hidden = docs.length === 0;
+  }
+
+  // ---- cheques ----
+  $("chqFormEl").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const number = $("chqNumber").value.trim();
+    const bank = $("chqBank").value.trim();
+    const payer = $("chqPayer").value.trim();
+    const amount = parseFloat($("chqAmount").value);
+    if (!number || !bank || !payer) { showToast("Please fill cheque number, bank and payer."); return; }
+    if (!(amount > 0)) { showToast("Please enter a valid amount."); $("chqAmount").focus(); return; }
+    bizDB.cheques.unshift({
+      id: "chq" + Date.now(), number: number, bank: bank, payer: payer, amount: amount,
+      date: $("chqDate").value || todayStr(0), dueDate: $("chqDueDate").value || todayStr(0),
+      invoiceNo: $("chqInvoiceNo").value.trim(), status: $("chqStatus").value, createdAt: Date.now()
+    });
+    saveBizDB();
+    renderAllBusiness();
+    e.target.reset();
+    setFormDateDefaults();
+    showToast("Cheque recorded.");
+  });
+
+  function renderCheques() {
+    const tbody = $("chqTbodyEl");
+    tbody.innerHTML = "";
+    const pending = bizDB.cheques.filter(c => c.status === "Pending");
+    $("chqPendingTotalEl").textContent = fmtMoney(pending.reduce((s, c) => s + (Number(c.amount) || 0), 0));
+    $("chqClearedTotalEl").textContent = fmtMoney(bizDB.cheques.filter(c => c.status === "Cleared").reduce((s, c) => s + (Number(c.amount) || 0), 0));
+    $("chqBouncedCountEl").textContent = bizDB.cheques.filter(c => c.status === "Bounced").length;
+
+    const q = searchQueryFor("cheques");
+    const docs = bizDB.cheques
+      .slice()
+      .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)))
+      .filter(d => !q || d.number.toLowerCase().includes(q) || (d.payer || "").toLowerCase().includes(q) || (d.bank || "").toLowerCase().includes(q));
+    docs.forEach(doc => {
+      const overdue = doc.status === "Pending" && doc.dueDate && doc.dueDate < todayStr(0);
+      const tr = el("tr", overdue ? "overdueRow" : "");
+      const cNum = el("td");
+      cNum.appendChild(el("span", "cellMain", "Chq #" + doc.number));
+      cNum.appendChild(el("div", "cellSub", fmtDate(doc.date)));
+      const cPayer = el("td", "cellMain", doc.payer);
+      const cBank = el("td", "", doc.bank);
+      const cAmt = el("td"); cAmt.appendChild(el("span", "cellMain", fmtMoney(doc.amount)));
+      const cDue = el("td");
+      cDue.appendChild(el("div", "", fmtDate(doc.dueDate)));
+      if (overdue) cDue.appendChild(el("div", "cellSub", "Overdue"));
+      const cInv = el("td", "", doc.invoiceNo || "—");
+      const cStatus = el("td");
+      const holder = el("div", "rowActions");
+      holder.appendChild(statusSelect(doc.status, ["Pending", "Cleared", "Bounced"], (val) => {
+        doc.status = val;
+        saveBizDB();
+        renderAllBusiness();
+        showToast("Cheque #" + doc.number + " → " + val + ".");
+      }));
+      holder.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+        bizDB.cheques = bizDB.cheques.filter(c => c.id !== doc.id);
+        saveBizDB();
+        renderAllBusiness();
+        showToast("Cheque removed.");
+      }));
+      cStatus.appendChild(holder);
+      tr.appendChild(cNum); tr.appendChild(cPayer); tr.appendChild(cBank); tr.appendChild(cAmt); tr.appendChild(cDue); tr.appendChild(cInv); tr.appendChild(cStatus);
+      tbody.appendChild(tr);
+    });
+    $("chqEmptyEl").hidden = docs.length > 0;
+    $("chqTableCardEl").hidden = docs.length === 0;
+  }
+
+  // ---- warranty ----
+  $("warFormEl").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const customer = $("warCustomer").value.trim();
+    const product = $("warProduct").value.trim();
+    const months = parseInt($("warMonths").value, 10);
+    if (!customer || !product) { showToast("Please enter customer and product."); return; }
+    if (!$("warPurchaseDate").value) { showToast("Please pick the purchase date."); return; }
+    if (!(months > 0)) { showToast("Please enter warranty months."); return; }
+    bizDB.warranties.unshift({
+      id: "war" + Date.now(), customer: customer, product: product,
+      serial: $("warSerial").value.trim(), invoiceNo: $("warInvoiceNo").value.trim(),
+      purchaseDate: $("warPurchaseDate").value, months: months, createdAt: Date.now()
+    });
+    saveBizDB();
+    renderAllBusiness();
+    e.target.reset();
+    $("warMonths").value = 12;
+    setFormDateDefaults();
+    showToast("Warranty registered — expires " + fmtDate(addMonthsISO($("warPurchaseDate").value || todayStr(0), months)) + ".");
+  });
+
+  function renderWarranties() {
+    const tbody = $("warTbodyEl");
+    tbody.innerHTML = "";
+    const today = todayStr(0);
+    let activeCount = 0;
+    const q = searchQueryFor("warranty");
+    const docs = bizDB.warranties
+      .slice()
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .filter(w => !q || (w.product || "").toLowerCase().includes(q) || (w.serial || "").toLowerCase().includes(q) || (w.customer || "").toLowerCase().includes(q));
+    docs.forEach(w => {
+      const expiry = addMonthsISO(w.purchaseDate, Number(w.months) || 0);
+      const isActive = expiry >= today;
+      if (isActive) activeCount++;
+      const daysLeft = Math.round((new Date(expiry + "T00:00:00") - new Date(today + "T00:00:00")) / 86400000);
+      const remaining = !isActive ? "Expired" : daysLeft <= 0 ? "Expires today" : Math.ceil(daysLeft / 30) + " month(s) left";
+      const tr = el("tr");
+      const cProd = el("td"); cProd.appendChild(el("span", "cellMain", w.product));
+      const cSer = el("td", "", w.serial || "—");
+      const cCust = el("td", "cellMain", w.customer);
+      const cInv = el("td", "", w.invoiceNo || "—");
+      const cExp = el("td");
+      cExp.appendChild(el("div", "cellMain", fmtDate(expiry)));
+      cExp.appendChild(el("div", "cellSub", "Bought " + fmtDate(w.purchaseDate) + " · " + w.months + " mo"));
+      const cRem = el("td", "", remaining);
+      const cStatus = el("td"); cStatus.appendChild(pillFor(isActive ? "Active" : "Expired"));
+      const cAct = el("td");
+      const actions = el("div", "rowActions");
+      actions.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
+        bizDB.warranties = bizDB.warranties.filter(x => x.id !== w.id);
+        saveBizDB();
+        renderAllBusiness();
+        showToast("Warranty record removed.");
+      }));
+      cAct.appendChild(actions);
+      tr.appendChild(cProd); tr.appendChild(cSer); tr.appendChild(cCust); tr.appendChild(cInv); tr.appendChild(cExp); tr.appendChild(cRem); tr.appendChild(cStatus); tr.appendChild(cAct);
+      tbody.appendChild(tr);
+    });
+    const totalActive = bizDB.warranties.filter(w => addMonthsISO(w.purchaseDate, Number(w.months) || 0) >= today).length;
+    $("warActiveCountEl").textContent = totalActive;
+    $("warEmptyEl").hidden = docs.length > 0;
+    $("warTableCardEl").hidden = docs.length === 0;
+  }
 
   // ---- tasks ----
   let tasks = [];
@@ -1371,7 +3028,7 @@
       if (raw) { tasks = JSON.parse(raw); return; }
     } catch (e) { tasks = []; }
     tasks = [
-      { id: Date.now() + 1, text: "Review the new login screen design", done: true },
+      { id: Date.now() + 1, text: "Review the new invoice system", done: true },
       { id: Date.now() + 2, text: "Prepare presentation for Friday’s meeting", done: false },
       { id: Date.now() + 3, text: "Message the team about Sprint 13", done: false }
     ];
@@ -1382,14 +3039,12 @@
   }
   function renderTasks() {
     const listEl = $("taskListEl");
-    const query = ($("dashSearchInput").value || "").trim().toLowerCase();
+    const query = currentSection === "tasks" ? ($("dashSearchInput").value || "").trim().toLowerCase() : "";
     const visible = tasks.filter(t => !query || t.text.toLowerCase().includes(query));
     listEl.innerHTML = "";
 
     visible.forEach(task => {
-      const row = document.createElement("div");
-      row.className = "taskItem" + (task.done ? " done" : "");
-
+      const row = el("div", "taskItem" + (task.done ? " done" : ""));
       const cb = document.createElement("input");
       cb.type = "checkbox";
       cb.checked = task.done;
@@ -1399,14 +3054,9 @@
         saveTasks();
         renderTasks();
       });
-
-      const label = document.createElement("span");
-      label.className = "taskText";
-      label.textContent = task.text;
-
-      const del = document.createElement("button");
+      const label = el("span", "taskText", task.text);
+      const del = el("button", "taskDelete");
       del.type = "button";
-      del.className = "taskDelete";
       del.setAttribute("aria-label", "Delete task");
       del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
       del.addEventListener("click", () => {
@@ -1415,7 +3065,6 @@
         renderTasks();
         showToast("Task deleted.");
       });
-
       row.appendChild(cb);
       row.appendChild(label);
       row.appendChild(del);
@@ -1442,7 +3091,26 @@
     showToast("Task added.");
   });
 
-  // ---- settings / preferences ----
+  // ---- settings: company / profile / prefs / backup ----
+  function loadCompanyInputs() {
+    if (!bizDB) return;
+    $("coNameInput").value = bizDB.company.name || "";
+    $("coAddressInput").value = bizDB.company.address || "";
+    $("coPhoneInput").value = bizDB.company.phone || "";
+    $("coEmailInput").value = bizDB.company.email || "";
+  }
+  $("companyFormEl").addEventListener("submit", (e) => {
+    e.preventDefault();
+    bizDB.company = {
+      name: $("coNameInput").value.trim(),
+      address: $("coAddressInput").value.trim(),
+      phone: $("coPhoneInput").value.trim(),
+      email: $("coEmailInput").value.trim()
+    };
+    saveBizDB();
+    showToast("Company profile saved — it now prints on invoices.");
+  });
+
   function prefsKey() { return "dashboard_prefs_" + (currentUser ? currentUser.email : "guest"); }
   function loadPrefs() {
     let prefs = { notif: true, summary: false };
@@ -1470,6 +3138,50 @@
     currentUser.name = newName;
     paintUser();
     showToast("Profile updated.");
+  });
+
+  $("exportDbBtn").addEventListener("click", () => {
+    const payload = { app: "business-dashboard-backup", exportedAt: new Date().toISOString(), bizDB: bizDB, tasks: tasks };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "business-backup-" + todayStr(0) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 800);
+    showToast("Backup downloaded.");
+  });
+  $("importDbBtn").addEventListener("click", () => $("importDbInput").click());
+  $("importDbInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || !parsed.bizDB || !Array.isArray(parsed.bizDB.invoices)) {
+          showToast("That file is not a valid backup.");
+          return;
+        }
+        bizDB = normalizeDB(parsed.bizDB);
+        saveBizDB();
+        if (Array.isArray(parsed.tasks)) {
+          tasks = parsed.tasks;
+          saveTasks();
+          renderTasks();
+        }
+        loadCompanyInputs();
+        resetAllEditors();
+        renderAllBusiness();
+        showToast("Backup imported — welcome back to your data.");
+      } catch (err) {
+        showToast("Could not read that backup file.");
+      }
+    };
+    reader.readAsText(file);
   });
 
   // ================= left-panel canvas animation =================
@@ -1527,17 +3239,15 @@
 
     function frame() {
       requestAnimationFrame(frame);
-      if (!dashboardAppEl.hidden) return;               // dashboard open — pause
+      if (!dashboardAppEl.hidden) return;
       if (canvas.clientWidth !== Math.round(W) || canvas.clientHeight !== Math.round(H)) resize();
       if (W < 10) return;
       t += 0.016;
       ctx.clearRect(0, 0, W, H);
 
-      // waves along the bottom
       drawWave(H * 0.90, 10, 95, 0.9, "rgba(103,232,249,0.10)", 0);
       drawWave(H * 0.94, 8, 70, 1.25, "rgba(167,139,250,0.14)", 2.1);
 
-      // links between near particles
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
         for (let j = i + 1; j < particles.length; j++) {
@@ -1550,7 +3260,6 @@
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           }
         }
-        // link + glow to mouse
         const mdx = a.x - mouse.x, mdy = a.y - mouse.y;
         const md = Math.sqrt(mdx * mdx + mdy * mdy);
         if (md < 150) {
@@ -1560,7 +3269,6 @@
         }
       }
 
-      // particles
       for (const p of particles) {
         p.x += p.vx; p.y += p.vy;
         if (p.x < -6) p.x = W + 6; else if (p.x > W + 6) p.x = -6;
