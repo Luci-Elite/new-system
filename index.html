@@ -990,6 +990,7 @@
             <span class="spinner" id="spinnerEl"></span>
             <span id="submitLabelEl">Sign In</span>
           </button>
+          <p class="finePrint" style="margin-top:10px;">Sign-in sends your email &amp; password to Supabase (nehnnhrtumcirtbgvndg.supabase.co) to verify them. Your company data is stored in that Supabase project, so the same login works on every device.</p>
         </form>
 
         <div id="socialSectionEl">
@@ -2281,270 +2282,7 @@
 
 <div class="toast" id="toastEl" role="status"></div>
 
-<script type="text/x-server-plugin">
-// Shared accounts + company database for the Business System.
-// State layout (durable Uint8Array):
-//   [0] version byte = 1
-//   [1..5) uint32 LE: users JSON byte length
-//   [5..9) uint32 LE: biz wrapper JSON byte length ({v:version, json:"<bizDB string>"})
-//   then users JSON bytes, then biz wrapper bytes (UTF-8).
-const TE = new TextEncoder(), TD = new TextDecoder();
-function u32get(off) { return state[off] | (state[off + 1] << 8) | (state[off + 2] << 16) | (state[off + 3] << 24); }
-function u32set(off, v) { state[off] = v & 255; state[off + 1] = (v >> 8) & 255; state[off + 2] = (v >> 16) & 255; state[off + 3] = (v >> 24) & 255; }
-function readSections() {
-  if (state[0] !== 1) return { users: {}, bizRaw: "" };
-  const ul = u32get(1), bl = u32get(5);
-  let users = {};
-  try { users = JSON.parse(ul > 0 ? TD.decode(state.subarray(9, 9 + ul)) : "{}"); } catch (e) { users = {}; }
-  const bizRaw = bl > 0 ? TD.decode(state.subarray(9 + ul, 9 + ul + bl)) : "";
-  return { users: users, bizRaw: bizRaw };
-}
-function bizInfoFromRaw(bizRaw) {
-  if (!bizRaw) return { v: 0, json: "" };
-  try { const w = JSON.parse(bizRaw); return { v: w.v || 0, json: w.json || "" }; } catch (e) { return { v: 0, json: "" }; }
-}
-function writeState(usersObj, bizRawStr) {
-  const ub = TE.encode(JSON.stringify(usersObj));
-  const bb = bizRawStr ? TE.encode(bizRawStr) : new Uint8Array(0);
-  const total = 9 + ub.length + bb.length;
-  if (total > state.length) throw new Error("storage full");
-  state[0] = 1; u32set(1, ub.length); u32set(5, bb.length);
-  state.set(ub, 9); state.set(bb, 9 + ub.length);
-  state.fill(0, total);
-}
-function hex(bytes) { let out = ""; for (let i = 0; i < bytes.length; i++) { const h = bytes[i].toString(16); out += (h.length < 2 ? "0" : "") + h; } return out; }
-function hashPw(salt, pw) { return hex(util.sha256(salt + ":" + pw)); }
-function newSalt() { return hex(crypto.getRandomValues(new Uint8Array(8))); }
-function pubProfile(u) { return { name: u.name, email: u.email, role: u.role, status: u.status, active: u.active !== false, permissions: u.permissions || [], createdAt: u.createdAt || 0 }; }
-function parseData(data) { try { return JSON.parse(data || "{}"); } catch (e) { return null; } }
-function fail(err) { return JSON.stringify({ ok: false, err: err }); }
-function ok(obj) { obj.ok = true; return JSON.stringify(obj); }
-function cleanEmail(v) { return String(v || "").trim().toLowerCase(); }
-function validEmail(e) { return e.length > 3 && e.includes("@") && e.includes("."); }
-const uploads = {};
-const attempts = {};
-function rateOk(conn) {
-  const now = Date.now();
-  let a = attempts[conn.id];
-  if (!a || now - a.start > 60000) { a = { n: 0, start: now }; attempts[conn.id] = a; }
-  a.n++;
-  return a.n <= 15;
-}
-function authUser(token) {
-  if (!token) return null;
-  const s = readSections();
-  for (const email in s.users) {
-    const u = s.users[email];
-    if (u.token && u.token === token && u.status === "approved" && u.active !== false) return { email: email, u: u, users: s.users, bizRaw: s.bizRaw };
-  }
-  return null;
-}
-function ownerUser(token) {
-  const a = authUser(token);
-  if (!a || a.u.role !== "owner") return null;
-  return a;
-}
-function publishUsers(action) { try { pubsub.publish("usersupdates", JSON.stringify({ action: action })); } catch (e) {} }
-function allProfiles(users) { return Object.keys(users).map(k => pubProfile(users[k])); }
 
-self.onopen = ({ conn }) => { try { conn.subscribe("bizupdates"); conn.subscribe("usersupdates"); } catch (e) {} };
-
-self.rpc = {
-  signup({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    if (!rateOk(conn)) return fail("busy");
-    const email = cleanEmail(d.email), name = String(d.name || "").trim(), pw = String(d.password || "");
-    if (!validEmail(email) || name.length < 2 || pw.length < 8) return fail("invalid");
-    const s = readSections(), users = s.users;
-    const userKeys = Object.keys(users);
-    if (users[email]) return fail("exists");
-    // No auto-master: a fresh system is only created when this connection is
-    // proven to be the generator owner (conn.isDev, set by socket.proveDev())
-    // and no Owner exists yet. Everyone else stays pending until the Master
-    // approves them in Team Users -> Owner Approvals.
-    const hasOwner = userKeys.some(k => users[k].role === "owner");
-    const isMasterSignup = !hasOwner && !!conn && conn.isDev === true;
-    const salt = newSalt();
-    const u = {
-      name: name, email: email, salt: salt, hash: hashPw(salt, pw),
-      role: isMasterSignup ? "owner" : "user", status: isMasterSignup ? "approved" : "pending", active: true,
-      permissions: isMasterSignup ? [] : (Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : ["invoices", "quotations"]),
-      token: "", createdAt: Date.now()
-    };
-    if (isMasterSignup) u.token = crypto.randomUUID();
-    users[email] = u;
-    let bizRaw = s.bizRaw;
-    if (isMasterSignup && !bizRaw && typeof d.initialBiz === "string" && d.initialBiz.length > 2 && d.initialBiz.length < 40000000) {
-      try { const parsed = JSON.parse(d.initialBiz); if (parsed && typeof parsed === "object") bizRaw = JSON.stringify({ v: 1, json: d.initialBiz }); } catch (e) {}
-    }
-    try { writeState(users, bizRaw); } catch (e) { return fail("full"); }
-    if (!isMasterSignup) publishUsers("signup");
-    const bi = bizInfoFromRaw(bizRaw);
-    return ok({ pending: !isMasterSignup, profile: pubProfile(u), token: isMasterSignup ? u.token : "", bizVersion: bi.v, bizSize: bi.json.length });
-  },
-  login({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    if (!rateOk(conn)) return fail("busy");
-    const email = cleanEmail(d.email), pw = String(d.password || "");
-    const s = readSections(), u = s.users[email];
-    if (!u) return fail("nouser");
-    if (u.status !== "approved") return fail("pending");
-    if (u.active === false) return fail("disabled");
-    if (hashPw(u.salt, pw) !== u.hash) return fail("badpass");
-    u.token = crypto.randomUUID();
-    try { writeState(s.users, s.bizRaw); } catch (e) { return fail("full"); }
-    const bi = bizInfoFromRaw(s.bizRaw);
-    return ok({ profile: pubProfile(u), token: u.token, bizVersion: bi.v, bizSize: bi.json.length });
-  },
-  resume({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = authUser(d.token);
-    if (!a) return fail("session");
-    const bi = bizInfoFromRaw(a.bizRaw);
-    return ok({ profile: pubProfile(a.u), bizVersion: bi.v, bizSize: bi.json.length });
-  },
-  logout({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = authUser(d.token);
-    if (a) { a.u.token = ""; try { writeState(a.users, a.bizRaw); } catch (e) {} }
-    return ok({});
-  },
-  listUsers({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = authUser(d.token);
-    if (!a) return fail("session");
-    const list = a.u.role === "owner" ? allProfiles(a.users).sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0)) : [pubProfile(a.u)];
-    return ok({ users: list });
-  },
-  adminCreateUser({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = ownerUser(d.token); if (!a) return fail("forbidden");
-    const email = cleanEmail(d.email), name = String(d.name || "").trim(), pw = String(d.password || "");
-    if (!validEmail(email) || name.length < 2 || pw.length < 8) return fail("invalid");
-    if (a.users[email]) return fail("exists");
-    const salt = newSalt();
-    a.users[email] = {
-      name: name, email: email, salt: salt, hash: hashPw(salt, pw),
-      role: d.role === "admin" ? "admin" : "user", status: "approved", active: d.active !== false,
-      permissions: Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : [],
-      token: "", createdAt: Date.now()
-    };
-    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
-    publishUsers("create");
-    return ok({ users: allProfiles(a.users) });
-  },
-  updateUser({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = ownerUser(d.token); if (!a) return fail("forbidden");
-    const targetEmail = cleanEmail(d.targetEmail);
-    const u = a.users[targetEmail];
-    if (!u) return fail("nouser");
-    const newEmail = cleanEmail(d.email) || targetEmail;
-    if (newEmail !== targetEmail && a.users[newEmail]) return fail("exists");
-    if (targetEmail === a.email && d.active === false) return fail("selfdisable");
-    if (d.password && String(d.password).length < 8) return fail("invalid");
-    u.name = String(d.name || u.name).trim() || u.name;
-    if (u.role !== "owner") u.role = d.role === "admin" ? "admin" : "user";
-    if (Array.isArray(d.permissions)) u.permissions = d.permissions.slice(0, 64);
-    if (typeof d.active === "boolean") u.active = d.active;
-    if (d.password) { u.salt = newSalt(); u.hash = hashPw(u.salt, String(d.password)); }
-    if (newEmail !== targetEmail) { delete a.users[targetEmail]; u.email = newEmail; a.users[newEmail] = u; }
-    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
-    publishUsers("update");
-    return ok({ users: allProfiles(a.users), profile: pubProfile(u) });
-  },
-  approveUser({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = ownerUser(d.token); if (!a) return fail("forbidden");
-    const u = a.users[cleanEmail(d.email)];
-    if (!u) return fail("nouser");
-    u.status = "approved";
-    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
-    publishUsers("approve");
-    return ok({ users: allProfiles(a.users) });
-  },
-  rejectUser({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = ownerUser(d.token); if (!a) return fail("forbidden");
-    const email = cleanEmail(d.email), u = a.users[email];
-    if (!u) return fail("nouser");
-    if (u.status !== "pending") return fail("notpending");
-    delete a.users[email];
-    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
-    publishUsers("reject");
-    return ok({ users: allProfiles(a.users) });
-  },
-  setUserActive({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = ownerUser(d.token); if (!a) return fail("forbidden");
-    const u = a.users[cleanEmail(d.email)];
-    if (!u) return fail("nouser");
-    if (cleanEmail(d.email) === a.email && d.active === false) return fail("selfdisable");
-    u.active = !!d.active;
-    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
-    publishUsers("active");
-    return ok({ users: allProfiles(a.users) });
-  },
-  deleteUser({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = ownerUser(d.token); if (!a) return fail("forbidden");
-    const email = cleanEmail(d.email), u = a.users[email];
-    if (!u) return fail("nouser");
-    if (email === a.email) return fail("selfdelete");
-    if (u.role === "owner") return fail("owner");
-    delete a.users[email];
-    try { writeState(a.users, a.bizRaw); } catch (e) { return fail("full"); }
-    publishUsers("delete");
-    return ok({ users: allProfiles(a.users) });
-  },
-  getBizMeta({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = authUser(d.token); if (!a) return fail("session");
-    const bi = bizInfoFromRaw(a.bizRaw);
-    return ok({ version: bi.v, size: bi.json.length });
-  },
-  getBizChunk({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = authUser(d.token); if (!a) return fail("session");
-    const bi = bizInfoFromRaw(a.bizRaw);
-    const off = Math.max(0, Math.min(Number(d.offset) || 0, bi.json.length));
-    return ok({ version: bi.v, size: bi.json.length, chunk: bi.json.slice(off, off + 300000) });
-  },
-  saveBizBegin({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = authUser(d.token); if (!a) return fail("session");
-    const id = crypto.randomUUID();
-    uploads[id] = { email: a.email, data: "", started: Date.now(), next: 0 };
-    return ok({ uploadId: id });
-  },
-  saveBizChunk({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = authUser(d.token); if (!a) return fail("session");
-    const up = uploads[String(d.uploadId || "")];
-    if (!up || up.email !== a.email) return fail("upload");
-    if ((Number(d.index) || 0) !== up.next) return fail("order");
-    const chunk = String(d.data || "");
-    if (up.data.length + chunk.length > 45000000) return fail("toobig");
-    up.data += chunk;
-    up.next++;
-    return ok({ received: up.data.length });
-  },
-  saveBizCommit({ conn }, data) {
-    const d = parseData(data); if (!d) return fail("bad");
-    const a = authUser(d.token); if (!a) return fail("session");
-    const id = String(d.uploadId || "");
-    const up = uploads[id];
-    if (!up || up.email !== a.email) return fail("upload");
-    try { const parsed = JSON.parse(up.data); if (!parsed || typeof parsed !== "object") return fail("invalid"); } catch (e) { return fail("invalid"); }
-    const bi = bizInfoFromRaw(a.bizRaw);
-    const version = bi.v + 1;
-    try { writeState(a.users, JSON.stringify({ v: version, json: up.data })); } catch (e) { return fail("full"); }
-    delete uploads[id];
-    try { pubsub.publish("bizupdates", JSON.stringify({ version: version })); } catch (e) {}
-    return ok({ version: version });
-  }
-};
-</script>
 
 <script>
   // ================= helpers =================
@@ -2791,6 +2529,21 @@ self.rpc = {
   let serverMode = false;
   let serverNoUserSeen = false;
   let serverUnreachableSeen = false;
+  // Fallback only used when window.generatorName is unavailable (e.g. the
+  // static GitHub copy). Update this if the generator is ever renamed.
+  const PERCHANCE_FALLBACK_NAME = "i9h8y44vi2";
+  function perchancePageLink() {
+    let name = "";
+    try { name = window.generatorName || ""; } catch (e) {}
+    if (!name) {
+      try {
+        const h = location.hostname || "";
+        if (h === "perchance.org" || h.endsWith(".perchance.org")) name = (location.pathname || "").split("/").filter(Boolean)[0] || "";
+      } catch (e) {}
+    }
+    if (!name) name = PERCHANCE_FALLBACK_NAME;
+    return "perchance.org/" + name;
+  }
   let serverBizReady = false;
   let serverSocket = null;
   let serverToken = null;
@@ -2810,102 +2563,412 @@ self.rpc = {
   function withTimeout(promise, ms) {
     return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   }
-  function attachServerSocketHandlers(sock) {
-    if (sock.__bizHandlersAttached) return;
-    sock.__bizHandlersAttached = true;
-    sock.addEventListener("message", (ev) => {
-      try {
-        const m = JSON.parse(ev.data);
-        if (!m || typeof m !== "object") return;
-        if (typeof m.version === "number" && serverMode && serverToken && !downloadingBiz && m.version > bizVersion) {
-          clearTimeout(bizDownloadTimer);
-          bizDownloadTimer = setTimeout(() => {
-            downloadBizFromServer().then((changed) => { if (changed && !dashboardAppEl.hidden) renderAllBusiness(); });
-          }, 600);
-        } else if (m.action !== undefined && serverMode && serverToken) {
-          refreshServerUsers();
-        }
-      } catch (e) {}
-    });
+  // ================= Supabase backend (shared login + company data) =================
+  // The publishable key is public by design; access is protected by Supabase
+  // Auth logins plus row-level security policies on profiles + data tables.
+  const SUPABASE_URL = "https://nehnnhrtumcirtbgvndg.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_NJD1xoOGUMUFruYpx2LFJg_VBZkUyUj";
+  const MASTER_EMAIL = "mujahidzuhar34@gmail.com";
+  const SB_SESSION_KEY = "nova_sb_session_v1";
+  let sbSession = null;
+  let sbBizCache = null;
+  let sbUploadParts = [];
+  let sbUploadVersion = 0;
+  let cloudPollTimer = null;
+
+  function cleanEmailLocal(v) { return String(v || "").trim().toLowerCase(); }
+  function sbLoadSession() {
+    if (sbSession) return sbSession;
+    try { const raw = localStorage.getItem(SB_SESSION_KEY) || sessionStorage.getItem(SB_SESSION_KEY); if (raw) sbSession = JSON.parse(raw); } catch (e) {}
+    return sbSession;
   }
-  function scheduleServerReconnect() {
-    if (!serverMode || !serverToken || reconnectTries > 12) return;
-    reconnectTries++;
-    setTimeout(async () => {
-      const sock = await ensureServerSocket();
-      if (!sock || !serverToken) return;
-      reconnectTries = 0;
+  function sbSaveSession() {
+    try {
+      const raw = JSON.stringify(sbSession);
+      if (rememberInput.checked) { localStorage.setItem(SB_SESSION_KEY, raw); sessionStorage.removeItem(SB_SESSION_KEY); }
+      else { sessionStorage.setItem(SB_SESSION_KEY, raw); localStorage.removeItem(SB_SESSION_KEY); }
+    } catch (e) {}
+  }
+  function sbSetSession(data) {
+    if (!data || !data.access_token) {
+      sbSession = null; serverToken = null;
+      try { localStorage.removeItem(SB_SESSION_KEY); sessionStorage.removeItem(SB_SESSION_KEY); } catch (e) {}
+      return null;
+    }
+    sbSession = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || (sbSession && sbSession.refresh_token) || "",
+      expires_at: data.expires_at ? data.expires_at * 1000 : Date.now() + 3600 * 1000,
+      user: data.user || (sbSession && sbSession.user) || null
+    };
+    serverToken = sbSession.access_token;
+    sbSaveSession();
+    return sbSession;
+  }
+  async function sbFetch(path, opts) {
+    const o = opts || {};
+    const headers = { "apikey": SUPABASE_KEY, "Content-Type": "application/json" };
+    if (o.token) headers["Authorization"] = "Bearer " + o.token;
+    else if (!o.noAuth) headers["Authorization"] = "Bearer " + SUPABASE_KEY;
+    if (o.headers) for (const hk in o.headers) headers[hk] = o.headers[hk];
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), o.timeoutMs || 25000);
+    try {
+      const res = await fetch(SUPABASE_URL + path, { method: o.method || "GET", headers: headers, body: o.body !== undefined ? JSON.stringify(o.body) : undefined, signal: ctrl.signal });
+      let json = null;
+      try { json = await res.json(); } catch (e) {}
+      return { status: res.status, ok: res.status >= 200 && res.status < 300, json: json, headers: res.headers };
+    } finally { clearTimeout(t); }
+  }
+  async function sbEnsureToken(force) {
+    const s = sbLoadSession();
+    if (!s || !s.access_token) return null;
+    if (!force && s.expires_at && s.expires_at > Date.now() + 60000) { serverToken = s.access_token; return s.access_token; }
+    if (!s.refresh_token) { serverToken = s.access_token; return s.access_token; }
+    try {
+      const r = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", noAuth: true, body: { refresh_token: s.refresh_token } });
+      if (r.ok && r.json && r.json.access_token) { sbSetSession(r.json); return sbSession.access_token; }
+    } catch (e) {}
+    serverToken = s.access_token;
+    return s.access_token;
+  }
+  async function sbAuthedFetch(path, opts) {
+    let tok = await sbEnsureToken(false);
+    let r = await sbFetch(path, Object.assign({}, opts, { token: tok }));
+    if (r.status === 401) { tok = await sbEnsureToken(true); r = await sbFetch(path, Object.assign({}, opts, { token: tok })); }
+    return r;
+  }
+  async function sbSignOut() {
+    const s = sbLoadSession();
+    try { if (s && s.access_token) await sbFetch("/auth/v1/logout", { method: "POST", token: s.access_token, body: {} }); } catch (e) {}
+    sbSetSession(null);
+    sbBizCache = null;
+  }
+  function sbPubProfile(row) {
+    return { name: row.name || "", email: row.email || "", role: row.role || "user", status: row.status || "pending", active: row.active !== false, permissions: Array.isArray(row.permissions) ? row.permissions.slice() : [], createdAt: row.created_at ? Date.parse(row.created_at) || 0 : 0 };
+  }
+  async function sbFetchProfileById(id) {
+    const r = await sbAuthedFetch("/rest/v1/profiles?select=*&id=eq." + encodeURIComponent(id) + "&limit=1");
+    return (r.ok && Array.isArray(r.json) && r.json.length) ? r.json[0] : null;
+  }
+  async function sbFetchProfileByEmail(email) {
+    const r = await sbAuthedFetch("/rest/v1/profiles?select=*&email=eq." + encodeURIComponent(email) + "&limit=1");
+    return (r.ok && Array.isArray(r.json) && r.json.length) ? r.json[0] : null;
+  }
+  async function sbListProfileRows() {
+    const r = await sbAuthedFetch("/rest/v1/profiles?select=*&order=created_at.asc");
+    return (r.ok && Array.isArray(r.json)) ? r.json : null;
+  }
+  async function sbOwnerExists() {
+    const r = await sbAuthedFetch("/rest/v1/profiles?select=id&role=eq.owner&limit=1");
+    return !!(r.ok && Array.isArray(r.json) && r.json.length);
+  }
+  async function sbCurrentRow() {
+    const s = sbLoadSession();
+    if (!s || !s.user) return null;
+    return sbFetchProfileById(s.user.id);
+  }
+  // Profile for the signed-in auth user, created on first login if missing.
+  // Bootstrap: the first Owner is created only for MASTER_EMAIL when no
+  // owner profile exists yet; everyone else starts as pending.
+  async function sbEnsureProfile(authUser, hint) {
+    if (!authUser || !authUser.id) return null;
+    let row = await sbFetchProfileById(authUser.id);
+    if (row) return row;
+    const isMaster = cleanEmailLocal(authUser.email) === MASTER_EMAIL && !(await sbOwnerExists());
+    row = {
+      id: authUser.id,
+      email: cleanEmailLocal(authUser.email),
+      name: (hint && hint.name) || authUser.email,
+      role: isMaster ? "owner" : "user",
+      status: isMaster ? "approved" : "pending",
+      active: true,
+      permissions: isMaster ? [] : ((hint && Array.isArray(hint.permissions) && hint.permissions.length) ? hint.permissions.slice(0, 64) : ["invoices", "quotations"])
+    };
+    const r = await sbAuthedFetch("/rest/v1/profiles", { method: "POST", body: row });
+    if (r.ok) return row;
+    return sbFetchProfileById(authUser.id);
+  }
+  // ---- normalized company data: one Supabase table per collection ----
+  // bizDB keys stock/invoices/quotations/grns/cheques/warranties/suppliers map
+  // to stock_items/invoices/quotations/grn_records/cheques/warranty_records/
+  // suppliers tables (id + ord + payload jsonb). Everything else in bizDB
+  // (seq, company, docFormat, quoteFormat, ...) lives in app_state id=1.
+  const SB_COLLECTIONS = { stock: "stock_items", invoices: "invoices", quotations: "quotations", grns: "grn_records", cheques: "cheques", warranties: "warranty_records", suppliers: "suppliers" };
+  let sbSyncedRows = null;
+  let sbSyncedState = null;
+  let sbSyncSig = "";
+  function sbHashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function sbSplitBiz(db) {
+    const state = {};
+    for (const k in db) if (!Object.prototype.hasOwnProperty.call(SB_COLLECTIONS, k)) state[k] = db[k];
+    const rows = {};
+    for (const k in SB_COLLECTIONS) {
+      rows[k] = {};
+      (Array.isArray(db[k]) ? db[k] : []).forEach((item, i) => {
+        if (!item || typeof item !== "object") return;
+        const id = (item.id !== undefined && item.id !== null && String(item.id) !== "") ? String(item.id) : "__noid_" + i + "_" + sbHashStr(JSON.stringify(item));
+        rows[k][id] = { ord: i, payload: item };
+      });
+    }
+    return { state: state, rows: rows };
+  }
+  function sbRowString(r) { return r.ord + ":" + JSON.stringify(r.payload); }
+  function sbSnapshotFromSplit(split) {
+    const rows = {};
+    for (const k in split.rows) { rows[k] = {}; for (const id in split.rows[k]) rows[k][id] = sbRowString(split.rows[k][id]); }
+    return { state: JSON.stringify(split.state), rows: rows };
+  }
+  async function sbFetchAllRows(table) {
+    const out = [];
+    let offset = 0;
+    while (true) {
+      const r = await sbAuthedFetch("/rest/v1/" + table + "?select=id,payload,ord&order=ord.asc,id.asc&limit=1000&offset=" + offset);
+      if (!r.ok || !Array.isArray(r.json)) return null;
+      out.push.apply(out, r.json);
+      if (r.json.length < 1000) break;
+      offset += r.json.length;
+    }
+    return out;
+  }
+  async function sbFetchStateRow() {
+    const r = await sbAuthedFetch("/rest/v1/app_state?select=data&id=eq.1");
+    if (r.ok && Array.isArray(r.json) && r.json.length) return r.json[0].data || {};
+    return null;
+  }
+  async function sbSyncMeta() {
+    const parts = [];
+    let maxTs = 0;
+    const tables = Object.keys(SB_COLLECTIONS).map(k => SB_COLLECTIONS[k]).concat(["app_state"]);
+    for (const t of tables) {
+      const r = await sbAuthedFetch("/rest/v1/" + t + "?select=updated_at&order=updated_at.desc&limit=1", { headers: { "Prefer": "count=exact" } });
+      let count = -1, ts = 0;
+      try { const cr = r.headers && r.headers.get ? r.headers.get("content-range") : null; if (cr) count = parseInt(String(cr).split("/")[1], 10); } catch (e) {}
+      if (r.ok && Array.isArray(r.json) && r.json.length && r.json[0].updated_at) ts = Date.parse(r.json[0].updated_at) || 0;
+      if (ts > maxTs) maxTs = ts;
+      parts.push(t + ":" + count + "@" + ts);
+    }
+    return { sig: parts.join("|"), maxTs: maxTs };
+  }
+  async function sbDownloadAll() {
+    const state = await sbFetchStateRow();
+    if (state === null) return null;
+    const rowsByKey = {};
+    let total = 0;
+    for (const k in SB_COLLECTIONS) {
+      const rows = await sbFetchAllRows(SB_COLLECTIONS[k]);
+      if (rows === null) return null;
+      total += rows.length;
+      rowsByKey[k] = rows;
+    }
+    return { state: state, rowsByKey: rowsByKey, total: total, stateEmpty: !state || (typeof state === "object" && Object.keys(state).length === 0) };
+  }
+  async function sbPushDiff() {
+    if (!sbSyncedRows) sbSyncedRows = {};
+    const split = sbSplitBiz(bizDB);
+    const nowIso = new Date().toISOString();
+    const stateStr = JSON.stringify(split.state);
+    if (stateStr !== sbSyncedState) {
+      const r = await sbAuthedFetch("/rest/v1/app_state?id=eq.1", { method: "PATCH", body: { data: split.state, updated_at: nowIso } });
+      if (!r.ok) return false;
+      sbSyncedState = stateStr;
+    }
+    for (const k in SB_COLLECTIONS) {
+      const table = SB_COLLECTIONS[k];
+      const cur = split.rows[k] || {};
+      const prev = sbSyncedRows[k] || {};
+      const upserts = [];
+      for (const id in cur) {
+        if (prev[id] !== sbRowString(cur[id])) upserts.push({ id: id, ord: cur[id].ord, payload: cur[id].payload, updated_at: nowIso });
+      }
+      const deletes = Object.keys(prev).filter(id => !cur[id]);
+      if (upserts.length) {
+        const r = await sbAuthedFetch("/rest/v1/" + table, { method: "POST", headers: { "Prefer": "resolution=merge-duplicates,return=minimal" }, body: upserts });
+        if (!r.ok) return false;
+      }
+      if (deletes.length) {
+        const inList = deletes.map(id => '"' + String(id).replace(/"/g, "") + '"').join(",");
+        const r = await sbAuthedFetch("/rest/v1/" + table + "?id=in.(" + inList + ")", { method: "DELETE" });
+        if (!r.ok) return false;
+      }
+      const next = {};
+      for (const id in cur) next[id] = sbRowString(cur[id]);
+      sbSyncedRows[k] = next;
+    }
+    return true;
+  }
+  function startCloudPoll() {
+    if (cloudPollTimer) return;
+    cloudPollTimer = setInterval(async () => {
+      if (!serverMode || !serverToken || downloadingBiz || bizPushing) return;
       try {
-        const res = await rpc("resume", { token: serverToken }, 15000);
-        if (res && res.ok) {
+        const meta = await sbSyncMeta();
+        if (meta.sig && sbSyncSig && meta.sig !== sbSyncSig) {
           const changed = await downloadBizFromServer();
           if (changed && !dashboardAppEl.hidden) renderAllBusiness();
-          refreshServerUsers();
-        }
+        } else if (meta.sig) { sbSyncSig = meta.sig; bizVersion = meta.maxTs; }
+        refreshServerUsers();
       } catch (e) {}
-    }, Math.min(30000, 3000 * reconnectTries));
+    }, 20000);
   }
   function ensureServerSocket() {
-    if (serverSocket && serverSocket.readyState === 1) return Promise.resolve(serverSocket);
-    return new Promise((resolve) => {
-      let factory = null;
-      try { factory = root.createServerSocket; } catch (e) {}
-      if (!factory) factory = window.createServerSocket;
-      if (!factory) { resolve(null); return; }
-      let sock = null;
-      try { sock = factory(); } catch (e) { resolve(null); return; }
-      serverSocket = sock;
-      let done = false;
-      const finish = (v) => { if (!done) { done = true; resolve(v); } };
-      try {
-        sock.addEventListener("open", () => { attachServerSocketHandlers(sock); finish(sock); });
-        sock.addEventListener("error", () => finish(null));
-        sock.addEventListener("close", () => {
-          if (serverSocket === sock) serverSocket = null;
-          finish(null);
-          scheduleServerReconnect();
-        });
-      } catch (e) { finish(null); }
-      setTimeout(() => finish(sock && sock.readyState === 1 ? sock : null), 20000);
-    });
+    // Supabase is reached over HTTPS fetch, so there is no socket to open.
+    // A ready dummy keeps existing callers (auth/resume) working unchanged.
+    return Promise.resolve({ readyState: 1 });
   }
   async function rpc(method, payload, timeoutMs) {
-    const sock = await ensureServerSocket();
-    if (!sock) throw new Error("noserver");
-    const raw = await withTimeout(sock.rpc[method](JSON.stringify(payload || {})), timeoutMs || 25000);
-    return JSON.parse(raw);
+    const d = payload || {};
+    try { return await sbRpc(method, d); } catch (e) { return { ok: false, err: "server" }; }
+  }
+  function sbErrMsg(j) { return String((j && (j.msg || j.message || j.error_description || j.error)) || "").toLowerCase(); }
+  async function sbRpc(method, d) {
+    if (method === "signup") {
+      const email = cleanEmailLocal(d.email);
+      const r = await sbFetch("/auth/v1/signup", { method: "POST", noAuth: true, body: { email: email, password: String(d.password || "") } });
+      const j = r.json || {};
+      if (!r.ok) {
+        const msg = sbErrMsg(j);
+        if (msg.includes("already") || msg.includes("registered")) return { ok: false, err: "exists" };
+        return { ok: false, err: "server" };
+      }
+      if (j.user && Array.isArray(j.user.identities) && j.user.identities.length === 0) return { ok: false, err: "exists" };
+      if (!j.session) return { ok: false, err: "confirm" };
+      sbSetSession(j.session);
+      const row = await sbEnsureProfile(j.session.user, { name: d.name, permissions: d.permissions });
+      if (!row) return { ok: false, err: "server" };
+      if (row.status !== "approved") { await sbSignOut(); return { ok: true, pending: true, profile: sbPubProfile(row), token: "" }; }
+      if (row.active === false) { await sbSignOut(); return { ok: false, err: "disabled" }; }
+      return { ok: true, pending: false, profile: sbPubProfile(row), token: serverToken };
+    }
+    if (method === "login") {
+      const email = cleanEmailLocal(d.email);
+      const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", noAuth: true, body: { email: email, password: String(d.password || "") } });
+      const j = r.json || {};
+      if (!r.ok || !j.access_token) {
+        const msg = sbErrMsg(j);
+        if (msg.includes("email not confirmed")) return { ok: false, err: "confirm" };
+        if (msg.includes("invalid") || msg.includes("credentials")) return { ok: false, err: "badpass" };
+        return { ok: false, err: "server" };
+      }
+      sbSetSession(j);
+      const row = await sbEnsureProfile(j.user, {});
+      if (!row) return { ok: false, err: "server" };
+      if (row.status !== "approved") { await sbSignOut(); return { ok: false, err: "pending" }; }
+      if (row.active === false) { await sbSignOut(); return { ok: false, err: "disabled" }; }
+      return { ok: true, profile: sbPubProfile(row), token: serverToken };
+    }
+    if (method === "resume") {
+      const tok = await sbEnsureToken(false);
+      const s = sbLoadSession();
+      if (!tok || !s || !s.user) return { ok: false, err: "session" };
+      const row = await sbFetchProfileById(s.user.id);
+      if (!row || row.status !== "approved" || row.active === false) return { ok: false, err: "session" };
+      return { ok: true, profile: sbPubProfile(row) };
+    }
+    if (method === "logout") { await sbSignOut(); return { ok: true }; }
+    if (method === "listUsers") {
+      const me = await sbCurrentRow();
+      if (!me) return { ok: false, err: "session" };
+      const rows = await sbListProfileRows();
+      if (!rows) return { ok: false, err: "server" };
+      const list = me.role === "owner" ? rows : rows.filter(x => x.id === me.id);
+      return { ok: true, users: list.map(sbPubProfile) };
+    }
+    if (method === "adminCreateUser") {
+      const me = await sbCurrentRow();
+      if (!me || me.role !== "owner") return { ok: false, err: "forbidden" };
+      const email = cleanEmailLocal(d.email);
+      if (await sbFetchProfileByEmail(email)) return { ok: false, err: "exists" };
+      const r = await sbFetch("/auth/v1/signup", { method: "POST", noAuth: true, body: { email: email, password: String(d.password || "") } });
+      const j = r.json || {};
+      if (!r.ok || !j.user || !j.user.id) return { ok: false, err: "server" };
+      if (Array.isArray(j.user.identities) && j.user.identities.length === 0) return { ok: false, err: "exists" };
+      const row = { id: j.user.id, email: email, name: String(d.name || "").trim(), role: d.role === "admin" ? "admin" : "user", status: "approved", active: d.active !== false, permissions: Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : [] };
+      const ins = await sbAuthedFetch("/rest/v1/profiles", { method: "POST", body: row });
+      if (!ins.ok) return { ok: false, err: "server" };
+      const rows = await sbListProfileRows();
+      return { ok: true, users: (rows || []).map(sbPubProfile) };
+    }
+    if (method === "updateUser") {
+      const me = await sbCurrentRow();
+      if (!me || me.role !== "owner") return { ok: false, err: "forbidden" };
+      const target = await sbFetchProfileByEmail(cleanEmailLocal(d.targetEmail));
+      if (!target) return { ok: false, err: "nouser" };
+      const newEmail = cleanEmailLocal(d.email) || target.email;
+      if (target.id === me.id && d.active === false) return { ok: false, err: "selfdisable" };
+      const patch = { name: String(d.name || target.name).trim() || target.name, email: newEmail, active: d.active !== false, permissions: Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : target.permissions };
+      if (target.role !== "owner") patch.role = d.role === "admin" ? "admin" : "user";
+      const r = await sbAuthedFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(target.id), { method: "PATCH", body: patch });
+      if (!r.ok) return { ok: false, err: "server" };
+      if (d.password) {
+        if (target.id === me.id) {
+          const tok = await sbEnsureToken(false);
+          await sbFetch("/auth/v1/user", { method: "PUT", token: tok, body: { password: String(d.password) } });
+        } else {
+          // The publishable key cannot set another user's password (that
+          // needs the service-role admin API) — email them a reset link.
+          try { await sbFetch("/auth/v1/recover", { method: "POST", noAuth: true, body: { email: target.email } }); } catch (e) {}
+        }
+      }
+      if (target.id === me.id && newEmail !== target.email) {
+        const tok = await sbEnsureToken(false);
+        if (tok) { await sbFetch("/auth/v1/user", { method: "PUT", token: tok, body: { email: newEmail } }); const s = sbLoadSession(); if (s && s.user) { s.user.email = newEmail; sbSaveSession(); } }
+      }
+      const after = await sbFetchProfileByEmail(newEmail);
+      const rows = await sbListProfileRows();
+      return { ok: true, users: (rows || []).map(sbPubProfile), profile: after ? sbPubProfile(after) : undefined };
+    }
+    if (method === "approveUser" || method === "rejectUser" || method === "setUserActive" || method === "deleteUser") {
+      const me = await sbCurrentRow();
+      if (!me || me.role !== "owner") return { ok: false, err: "forbidden" };
+      const target = await sbFetchProfileByEmail(cleanEmailLocal(d.email));
+      if (!target) return { ok: false, err: "nouser" };
+      if (method === "approveUser") {
+        const r = await sbAuthedFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(target.id), { method: "PATCH", body: { status: "approved" } });
+        if (!r.ok) return { ok: false, err: "server" };
+      } else if (method === "rejectUser") {
+        if (target.status !== "pending") return { ok: false, err: "notpending" };
+        const r = await sbAuthedFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(target.id), { method: "DELETE" });
+        if (!r.ok) return { ok: false, err: "server" };
+      } else if (method === "setUserActive") {
+        const r = await sbAuthedFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(target.id), { method: "PATCH", body: { active: d.active !== false } });
+        if (!r.ok) return { ok: false, err: "server" };
+      } else {
+        if (target.id === me.id) return { ok: false, err: "self" };
+        const r = await sbAuthedFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(target.id), { method: "DELETE" });
+        if (!r.ok) return { ok: false, err: "server" };
+      }
+      const rows = await sbListProfileRows();
+      return { ok: true, users: (rows || []).map(sbPubProfile) };
+    }
+    return { ok: false, err: "unknown" };
   }
   async function downloadBizFromServer() {
     if (downloadingBiz || !serverToken) return false;
     downloadingBiz = true;
     let changed = false;
     try {
-      const meta = await rpc("getBizMeta", { token: serverToken });
-      if (!meta || !meta.ok) return false;
-      if (meta.size > 0) {
-        let json = "";
-        let offset = 0;
-        let okAll = true;
-        while (offset < meta.size) {
-          const part = await rpc("getBizChunk", { token: serverToken, offset: offset });
-          if (!part || !part.ok || typeof part.chunk !== "string" || part.version !== meta.version) { okAll = false; break; }
-          json += part.chunk;
-          offset += part.chunk.length;
-          if (!part.chunk.length) break;
-        }
-        if (okAll && json.length === meta.size) {
-          bizDB = normalizeDB(JSON.parse(json));
-          bizVersion = meta.version;
-          changed = true;
-          try { localStorage.setItem(bizKey(), json); } catch (e) {}
-        }
-      } else if (meta.size === 0) {
-        bizVersion = meta.version;
+      const all = await sbDownloadAll();
+      if (!all) return false;
+      if (!(all.total === 0 && all.stateEmpty)) {
+        const db = Object.assign({}, all.state);
+        for (const k in SB_COLLECTIONS) db[k] = (all.rowsByKey[k] || []).map(r => r.payload);
+        bizDB = normalizeDB(db);
+        const snap = sbSnapshotFromSplit(sbSplitBiz(bizDB));
+        sbSyncedRows = snap.rows;
+        sbSyncedState = snap.state;
+        try { localStorage.setItem(bizKey(), JSON.stringify(bizDB)); } catch (e) {}
+        changed = true;
+        const meta = await sbSyncMeta();
+        sbSyncSig = meta.sig; bizVersion = meta.maxTs;
+      } else {
         if (!bizDB) loadBizDB();
+        sbSyncedRows = {};
+        sbSyncedState = "{}";
         serverBizReady = true;
         await pushBizToServer();
-      } else {
-        bizVersion = meta.version;
+        const meta = await sbSyncMeta();
+        sbSyncSig = meta.sig; bizVersion = meta.maxTs;
       }
       return changed;
     } catch (e) { return false; }
@@ -2921,17 +2984,8 @@ self.rpc = {
     bizPushing = true;
     let okPush = false;
     try {
-      const json = JSON.stringify(bizDB);
-      const begin = await rpc("saveBizBegin", { token: serverToken });
-      if (!begin || !begin.ok) return false;
-      const CH = 300000;
-      let idx = 0;
-      for (let off = 0; off < json.length; off += CH, idx++) {
-        const r = await rpc("saveBizChunk", { token: serverToken, uploadId: begin.uploadId, index: idx, data: json.slice(off, off + CH) });
-        if (!r || !r.ok) return false;
-      }
-      const commit = await rpc("saveBizCommit", { token: serverToken, uploadId: begin.uploadId });
-      if (commit && commit.ok) { bizVersion = commit.version; okPush = true; }
+      okPush = await sbPushDiff();
+      if (okPush) { const meta = await sbSyncMeta(); sbSyncSig = meta.sig; bizVersion = meta.maxTs; }
       return okPush;
     } catch (e) { return false; }
     finally {
@@ -2956,6 +3010,7 @@ self.rpc = {
     await downloadBizFromServer();
     serverBizReady = true;
     showDashboard(user);
+    startCloudPoll();
     refreshServerUsers();
   }
   async function resumeServerSession(session) {
@@ -2970,6 +3025,7 @@ self.rpc = {
       await downloadBizFromServer();
       serverBizReady = true;
       showDashboard(serverProfileToUser(res.profile));
+      startCloudPoll();
       refreshServerUsers();
       return true;
     } catch (e) { serverToken = null; return false; }
@@ -2981,16 +3037,16 @@ self.rpc = {
     const email = emailInput.value.trim().toLowerCase();
     try {
       if (mode === "signup") {
-        // Prove generator ownership (only succeeds for the generator's own
-        // editor/owner browser). The server only creates the Master account
-        // for a proven-dev connection when no Owner exists yet; everyone
-        // else's account waits for the Master's approval.
+        // Supabase Auth creates the account; the profile starts pending
+        // until the Master approves it (except the one-time Master signup
+        // for MASTER_EMAIL when no Owner exists yet — see sbEnsureProfile).
         try { if (sock && typeof sock.proveDev === "function") await sock.proveDev(); } catch (e) {}
         let initialBiz = "";
         try { const raw = localStorage.getItem(bizKey()); if (raw && raw.length < 900000) initialBiz = raw; } catch (e) {}
         const res = await rpc("signup", { name: nameInput.value.trim(), email: email, password: passwordInput.value, permissions: ["invoices", "quotations"], initialBiz: initialBiz });
         if (!res || !res.ok) {
           if (res && res.err === "exists") { setFieldError(emailInput, $("emailErrorEl"), "An account with this email already exists. Try signing in."); shakeCard(); return true; }
+          if (res && res.err === "confirm") { showBanner("Account created in Supabase, but email confirmation is still pending and blocks sign-in. In the Supabase dashboard turn off \"Confirm email\" (Authentication \u2192 Providers \u2192 Email), then create the account again.", "error"); return true; }
           if (res && res.err === "busy") { showBanner("Too many attempts \u2014 please wait a minute and try again.", "error"); return true; }
           return false;
         }
@@ -3013,6 +3069,10 @@ self.rpc = {
         }
         if (res && res.err === "disabled") {
           showBanner("This account has been disabled. Please contact your administrator.", "error");
+          shakeCard(); return true;
+        }
+        if (res && res.err === "confirm") {
+          showBanner("This account\u2019s email is not confirmed yet. Please confirm it from the email Supabase sent, or ask the Master to turn off \"Confirm email\" in the Supabase dashboard (Authentication \u2192 Providers \u2192 Email).", "error");
           shakeCard(); return true;
         }
         if (res && (res.err === "badpass" || res.err === "busy")) {
@@ -3251,8 +3311,8 @@ self.rpc = {
       const hash = await hashPassword(passwordInput.value);
       if (!user || user.passHash !== hash) {
         setLoading(false);
-        if (serverNoUserSeen) showBanner("No shared account found for this email on the server yet. If you are the Master: open this link (perchance.org/" + window.generatorName + ") in the editor while logged in as the generator owner and Create Account once \u2014 that becomes the Master account. Everyone else: Create Account on this link and wait for the Master\u2019s approval, then sign in on any device. Accounts made on the GitHub copy cannot log in here.", "error");
-        else if (serverUnreachableSeen) showBanner("Could not reach the shared server (internet/browser connection issue). Open this page directly in Chrome or Safari at perchance.org/" + window.generatorName + " and try again \u2014 in-app browsers (e.g. inside Facebook/WhatsApp) and the GitHub copy cannot reach the shared accounts, so login works only in a full browser on this link.", "error");
+        if (serverNoUserSeen) showBanner("No shared account found for this email on the server yet. If you are the Master: open this link (" + perchancePageLink() + ") in the editor while logged in as the generator owner and Create Account once \u2014 that becomes the Master account. Everyone else: Create Account on this link and wait for the Master\u2019s approval, then sign in on any device. Accounts made on the GitHub copy cannot log in here.", "error");
+        else if (serverUnreachableSeen) showBanner("Could not reach the shared server (internet/browser connection issue). Open this page directly in Chrome or Safari at " + perchancePageLink() + " and try again \u2014 in-app browsers (e.g. inside Facebook/WhatsApp) and the GitHub copy cannot reach the shared accounts, so login works only in a full browser on this link. If you opened this from an old home-screen icon or bookmark, delete it first, then open the Perchance link above in Chrome/Safari.", "error");
         else showBanner("Incorrect email or password. Please try again, or create an account if you are new here.", "error");
         setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
         shakeCard();
