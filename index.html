@@ -2310,11 +2310,11 @@
     }
     if (!document.title) document.title = "Business System";
     // Proper installable PWA only when served as a top-level site (e.g. GitHub Pages):
-    // copy .web + sw.js + icon-192/512.png next to index.html in the repo root.
+    // copy manifest.webmanifest + sw.js + icon-192/512.png next to index.html in the repo root.
     // Inside the Perchance iframe this stays off — there the $meta icon home-screen shortcut is used.
     if (/github\.io$/i.test(location.hostname)) {
-      if (!document.querySelector('link[rel=""]')) {
-        const mf = document.createElement("link"); mf.rel = ""; mf.href = ".web"; head.appendChild(mf);
+      if (!document.querySelector('link[rel="manifest"]')) {
+        const mf = document.createElement("link"); mf.rel = "manifest"; mf.href = "manifest.webmanifest"; head.appendChild(mf);
       }
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     }
