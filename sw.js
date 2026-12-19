@@ -1,5 +1,5 @@
 // Business System service worker (used when hosted as a top-level site, e.g. GitHub Pages).
-const CACHE = "business-system-v1";
+const CACHE = "business-system-v2";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
