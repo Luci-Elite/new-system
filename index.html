@@ -165,7 +165,7 @@
         <div class="navGroup">BUSINESS</div>
         <button type="button" class="sideNavBtn" id="documentsNavBtn" data-section="documents">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          Invoices &amp; Quotations
+          Documents
           <span class="navBadge" id="invCountBadgeEl" hidden>0</span>
         </button>
         <button type="button" class="sideNavBtn" data-section="stock" data-perm="stock">
@@ -188,14 +188,6 @@
         <button type="button" class="sideNavBtn" data-section="po" data-perm="po">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
           Purchase Orders
-        </button>
-        <button type="button" class="sideNavBtn" data-section="adv" data-perm="adv">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
-          Advance Receipts
-        </button>
-        <button type="button" class="sideNavBtn" data-section="pf" data-perm="pf">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>
-          Proforma Invoices
         </button>
         <button type="button" class="sideNavBtn" data-section="staff" data-perm="staff">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -406,16 +398,16 @@
         </div>
       </section>
 
-      <!-- ============ INVOICES & QUOTATIONS (tabbed editors) ============ -->
+      <!-- ============ DOCUMENTS (invoices, quotations, accessories, proforma, advance receipts) ============ -->
       <section id="section-documents" hidden>
         <div class="sectionHead">
           <div>
-            <h2 class="greetTitle">Invoices &amp; Quotations</h2>
-            <p class="greetSub">Invoice and quotation editors together in tabs — switch tabs to create, print and track documents.</p>
+            <h2 class="greetTitle">Documents</h2>
+            <p class="greetSub">Invoices, quotations, accessories quotations, proforma invoices and advance receipts — switch tabs to create, print and track documents.</p>
           </div>
         </div>
 
-        <div class="docTabs" role="tablist" aria-label="Invoice and quotation editor tabs">
+        <div class="docTabs" role="tablist" aria-label="Document tabs">
           <button type="button" class="docTabBtn active" id="docTabInvoicesBtn" data-doc-tab="invoices" data-perm="invoices" role="tab" aria-selected="true" aria-controls="section-invoices">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             Invoices
@@ -425,6 +417,21 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9.5 13.5 2 2 3.5-4"/></svg>
             Quotations
             <span class="docTabCount" id="docTabQuoCountEl">0</span>
+          </button>
+          <button type="button" class="docTabBtn" id="docTabAccQuoBtn" data-doc-tab="accessories" data-perm="quotations" role="tab" aria-selected="false" aria-controls="section-quotations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/></svg>
+            Accessories Quotations
+            <span class="docTabCount" id="docTabAccCountEl">0</span>
+          </button>
+          <button type="button" class="docTabBtn" id="docTabPfBtn" data-doc-tab="pf" data-perm="pf" role="tab" aria-selected="false" aria-controls="section-pf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>
+            Proforma Invoices
+            <span class="docTabCount" id="docTabPfCountEl">0</span>
+          </button>
+          <button type="button" class="docTabBtn" id="docTabAdvBtn" data-doc-tab="adv" data-perm="adv" role="tab" aria-selected="false" aria-controls="section-adv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+            Advance Receipts
+            <span class="docTabCount" id="docTabAdvCountEl">0</span>
           </button>
         </div>
 
@@ -542,11 +549,16 @@
       <div id="section-quotations" role="tabpanel" hidden>
         <div class="sectionHead">
           <div>
-            <h2 class="greetTitle">Quotations</h2>
-            <p class="greetSub">Prepare price quotations and convert accepted ones into invoices in one click.</p>
+            <h2 class="greetTitle" id="quoPanelTitleEl">Quotations</h2>
+            <p class="greetSub" id="quoPanelSubEl">Prepare price quotations and convert accepted ones into invoices in one click.</p>
           </div>
-          <button type="button" class="primaryBtn" id="newQuotationBtn" data-perm="quotations">+ New Quotation</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="ghostBtn" id="quoExportBtn" data-perm="quotations" title="Download these quotations as a JSON export file (same format as quotations_export)">Export</button>
+            <label class="ghostBtn" style="cursor:pointer;display:inline-flex;align-items:center;" id="quoImportBtn" data-perm="quotations" title="Import a quotations JSON export file">Import<input type="file" id="quoImportInput" accept=".json,application/json" hidden></label>
+            <button type="button" class="primaryBtn" id="newQuotationBtn" data-perm="quotations">+ New Quotation</button>
+          </div>
         </div>
+        <p class="editorHint" id="quoExportHintEl" style="margin:0 0 14px;">Export downloads a <b>quotations_export</b> JSON file — Import reads that same file back in (existing quotation numbers are updated, new ones added).</p>
 
         <div class="dashCard editorCard" id="quoEditorWrap" hidden>
           <form id="quoForm" novalidate>
@@ -580,7 +592,7 @@
               </div>
             </div>
             <div class="formGrid2">
-              <div>
+              <div id="quoKindRow">
                 <label class="bizLabel" for="quoKind">Quotation type</label>
                 <select class="bizInput" id="quoKind"><option value="lap">Laptop quotation</option><option value="acc">Accessories quotation</option></select>
               </div>
@@ -646,10 +658,6 @@
         </div>
 
         <div class="emptyDocs" id="quoEmptyEl" hidden>No quotations yet — click “New Quotation” to prepare one.</div>
-        <div class="docTabs" role="tablist" aria-label="Quotation type" style="margin:0 0 14px;">
-          <button type="button" class="docTabBtn active" id="quoFilterLapBtn" aria-selected="true">Laptop quotations <span class="docTabCount" id="quoLapCountEl">0</span></button>
-          <button type="button" class="docTabBtn" id="quoFilterAccBtn" aria-selected="false">Accessories quotations <span class="docTabCount" id="quoAccCountEl">0</span></button>
-        </div>
         <div class="dashCard tableWrap" id="quoTableCardEl">
           <table class="bizTable">
             <thead><tr><th>Quotation</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
@@ -657,6 +665,146 @@
           </table>
         </div>
       </div>
+
+      <!-- ============ ADVANCE RECEIPTS ============ -->
+      <section id="section-adv" hidden>
+        <div class="sectionHead">
+          <div>
+            <h2 class="greetTitle">Advance Receipts</h2>
+            <p class="greetSub">Laptop reservations — advance payments received from customers.</p>
+          </div>
+          <button type="button" class="primaryBtn" id="newAdvBtn" data-perm="adv">+ New Advance Receipt</button>
+        </div>
+        <div class="dashCard editorCard" id="advEditorWrap" hidden>
+          <form id="advFormEl" novalidate>
+            <div class="editorHead"><h3 id="advFormTitleEl">New Advance Receipt</h3></div>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="advCustomer">Customer name *</label>
+                <input class="bizInput" id="advCustomer" type="text" list="customerNameList" placeholder="Customer name">
+              </div>
+              <div>
+                <label class="bizLabel" for="advPhone">Phone / contact</label>
+                <input class="bizInput" id="advPhone" type="text">
+              </div>
+              <div>
+                <label class="bizLabel" for="advNic">NIC No</label>
+                <input class="bizInput" id="advNic" type="text">
+              </div>
+            </div>
+            <label class="bizLabel" for="advAddress">Customer address</label>
+            <textarea class="bizInput" id="advAddress" rows="2"></textarea>
+            <label class="bizLabel" for="advModels">Reserved item(s) * <span style="color:#8a93a8; font-weight:500;">(one model per line)</span></label>
+            <textarea class="bizInput" id="advModels" rows="3" placeholder="e.g. HP Victus FA2082WM"></textarea>
+            <div class="formGrid3" style="margin-top:14px;">
+              <div>
+                <label class="bizLabel" for="advTotal">Total amount (LKR)</label>
+                <input class="bizInput" id="advTotal" type="number" min="0" step="0.01">
+              </div>
+              <div>
+                <label class="bizLabel" for="advPaid">Advance paid (LKR)</label>
+                <input class="bizInput" id="advPaid" type="number" min="0" step="0.01">
+              </div>
+              <div>
+                <label class="bizLabel" for="advMethod">Paid method</label>
+                <select class="bizInput" id="advMethod"><option>Cash</option><option>Card</option><option>Bank transfer</option><option>Cheque</option><option>Credit</option></select>
+              </div>
+            </div>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="advDate">Paid date</label>
+                <input class="bizInput" id="advDate" type="date">
+              </div>
+              <div>
+                <label class="bizLabel" for="advNote">Note</label>
+                <input class="bizInput" id="advNote" type="text">
+              </div>
+            </div>
+            <label class="bizLabel" for="advTerms">Terms</label>
+            <textarea class="bizInput" id="advTerms" rows="3"></textarea>
+            <div class="editorActions">
+              <button type="button" class="ghostBtn" id="advCancelBtn">Cancel</button>
+              <button type="submit" class="primaryBtn">Save Advance Receipt</button>
+            </div>
+          </form>
+        </div>
+        <div class="emptyDocs" id="advEmptyEl" hidden>No advance receipts yet — click “New Advance Receipt” to prepare one.</div>
+        <div class="dashCard tableWrap" id="advTableCardEl">
+          <table class="bizTable">
+            <thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="advTbodyEl"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ PROFORMA INVOICES ============ -->
+      <section id="section-pf" hidden>
+        <div class="sectionHead">
+          <div>
+            <h2 class="greetTitle">Proforma Invoices</h2>
+            <p class="greetSub">Manual proformas, or import everything from a quotation.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="ghostBtn" id="pfImportBtn" data-perm="pf">Import from quotation</button>
+            <button type="button" class="primaryBtn" id="newPfBtn" data-perm="pf">+ New Proforma</button>
+          </div>
+        </div>
+        <div class="dashCard editorCard" id="pfEditorWrap" hidden>
+          <form id="pfFormEl" novalidate>
+            <div class="editorHead"><h3 id="pfFormTitleEl">New Proforma Invoice</h3><span class="docTypeBadge" id="pfQuoteRefBadge" hidden></span></div>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="pfCustomer">Customer name *</label>
+                <input class="bizInput" id="pfCustomer" type="text" list="customerNameList" placeholder="Customer name">
+              </div>
+              <div>
+                <label class="bizLabel" for="pfPhone">Phone</label>
+                <input class="bizInput" id="pfPhone" type="text">
+              </div>
+              <div>
+                <label class="bizLabel" for="pfDate">Date</label>
+                <input class="bizInput" id="pfDate" type="date">
+              </div>
+            </div>
+            <label class="bizLabel" for="pfAddress">Customer address</label>
+            <textarea class="bizInput" id="pfAddress" rows="2"></textarea>
+            <div class="formGrid2">
+              <div>
+                <label class="bizLabel" for="pfValid">Valid until</label>
+                <input class="bizInput" id="pfValid" type="text" placeholder="e.g. 7 Days">
+              </div>
+              <div>
+                <label class="bizLabel" for="pfDiscount">Discount (Rs.)</label>
+                <input class="bizInput" id="pfDiscount" type="number" min="0" step="0.01" value="0">
+              </div>
+            </div>
+            <div class="itemsBlock">
+              <div class="itemsHead"><span>Item / Product</span><span>Qty</span><span>Rate (Rs.)</span><span style="text-align:right;">Amount</span><span></span></div>
+              <div id="pfItemsRows"></div>
+              <button type="button" class="addItemBtn" id="pfAddItemBtn">+ Add item</button>
+            </div>
+            <label class="bizLabel" for="pfNote">Note</label>
+            <input class="bizInput" id="pfNote" type="text">
+            <label class="bizLabel" for="pfTerms">Terms &amp; Conditions</label>
+            <textarea class="bizInput" id="pfTerms" rows="3"></textarea>
+            <div class="totalsBox">
+              <div class="totalsRow"><span>Subtotal</span><span id="pfSubTotalEl">Rs. 0</span></div>
+              <div class="totalsRow grand"><span>Total</span><span id="pfGrandTotalEl">Rs. 0</span></div>
+            </div>
+            <div class="editorActions">
+              <button type="button" class="ghostBtn" id="pfCancelBtn">Cancel</button>
+              <button type="submit" class="primaryBtn">Save Proforma</button>
+            </div>
+          </form>
+        </div>
+        <div class="emptyDocs" id="pfEmptyEl" hidden>No proforma invoices yet — click “New Proforma” or import from a quotation.</div>
+        <div class="dashCard tableWrap" id="pfTableCardEl">
+          <table class="bizTable">
+            <thead><tr><th>Proforma</th><th>Date</th><th>Customer</th><th>Products</th><th>Total</th><th>Actions</th></tr></thead>
+            <tbody id="pfTbodyEl"></tbody>
+          </table>
+        </div>
+      </section>
       </section>
 
 
@@ -1027,147 +1175,6 @@
           </table>
         </div>
       </section>
-
-      <!-- ============ ADVANCE RECEIPTS ============ -->
-      <section id="section-adv" hidden>
-        <div class="sectionHead">
-          <div>
-            <h2 class="greetTitle">Advance Receipts</h2>
-            <p class="greetSub">Laptop reservations — advance payments received from customers.</p>
-          </div>
-          <button type="button" class="primaryBtn" id="newAdvBtn" data-perm="adv">+ New Advance Receipt</button>
-        </div>
-        <div class="dashCard editorCard" id="advEditorWrap" hidden>
-          <form id="advFormEl" novalidate>
-            <div class="editorHead"><h3 id="advFormTitleEl">New Advance Receipt</h3></div>
-            <div class="formGrid3">
-              <div>
-                <label class="bizLabel" for="advCustomer">Customer name *</label>
-                <input class="bizInput" id="advCustomer" type="text" list="customerNameList" placeholder="Customer name">
-              </div>
-              <div>
-                <label class="bizLabel" for="advPhone">Phone / contact</label>
-                <input class="bizInput" id="advPhone" type="text">
-              </div>
-              <div>
-                <label class="bizLabel" for="advNic">NIC No</label>
-                <input class="bizInput" id="advNic" type="text">
-              </div>
-            </div>
-            <label class="bizLabel" for="advAddress">Customer address</label>
-            <textarea class="bizInput" id="advAddress" rows="2"></textarea>
-            <label class="bizLabel" for="advModels">Reserved item(s) * <span style="color:#8a93a8; font-weight:500;">(one model per line)</span></label>
-            <textarea class="bizInput" id="advModels" rows="3" placeholder="e.g. HP Victus FA2082WM"></textarea>
-            <div class="formGrid3" style="margin-top:14px;">
-              <div>
-                <label class="bizLabel" for="advTotal">Total amount (LKR)</label>
-                <input class="bizInput" id="advTotal" type="number" min="0" step="0.01">
-              </div>
-              <div>
-                <label class="bizLabel" for="advPaid">Advance paid (LKR)</label>
-                <input class="bizInput" id="advPaid" type="number" min="0" step="0.01">
-              </div>
-              <div>
-                <label class="bizLabel" for="advMethod">Paid method</label>
-                <select class="bizInput" id="advMethod"><option>Cash</option><option>Card</option><option>Bank transfer</option><option>Cheque</option><option>Credit</option></select>
-              </div>
-            </div>
-            <div class="formGrid2">
-              <div>
-                <label class="bizLabel" for="advDate">Paid date</label>
-                <input class="bizInput" id="advDate" type="date">
-              </div>
-              <div>
-                <label class="bizLabel" for="advNote">Note</label>
-                <input class="bizInput" id="advNote" type="text">
-              </div>
-            </div>
-            <label class="bizLabel" for="advTerms">Terms</label>
-            <textarea class="bizInput" id="advTerms" rows="3"></textarea>
-            <div class="editorActions">
-              <button type="button" class="ghostBtn" id="advCancelBtn">Cancel</button>
-              <button type="submit" class="primaryBtn">Save Advance Receipt</button>
-            </div>
-          </form>
-        </div>
-        <div class="emptyDocs" id="advEmptyEl" hidden>No advance receipts yet — click “New Advance Receipt” to prepare one.</div>
-        <div class="dashCard tableWrap" id="advTableCardEl">
-          <table class="bizTable">
-            <thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody id="advTbodyEl"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ============ PROFORMA INVOICES ============ -->
-      <section id="section-pf" hidden>
-        <div class="sectionHead">
-          <div>
-            <h2 class="greetTitle">Proforma Invoices</h2>
-            <p class="greetSub">Manual proformas, or import everything from a quotation.</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="ghostBtn" id="pfImportBtn" data-perm="pf">Import from quotation</button>
-            <button type="button" class="primaryBtn" id="newPfBtn" data-perm="pf">+ New Proforma</button>
-          </div>
-        </div>
-        <div class="dashCard editorCard" id="pfEditorWrap" hidden>
-          <form id="pfFormEl" novalidate>
-            <div class="editorHead"><h3 id="pfFormTitleEl">New Proforma Invoice</h3><span class="docTypeBadge" id="pfQuoteRefBadge" hidden></span></div>
-            <div class="formGrid3">
-              <div>
-                <label class="bizLabel" for="pfCustomer">Customer name *</label>
-                <input class="bizInput" id="pfCustomer" type="text" list="customerNameList" placeholder="Customer name">
-              </div>
-              <div>
-                <label class="bizLabel" for="pfPhone">Phone</label>
-                <input class="bizInput" id="pfPhone" type="text">
-              </div>
-              <div>
-                <label class="bizLabel" for="pfDate">Date</label>
-                <input class="bizInput" id="pfDate" type="date">
-              </div>
-            </div>
-            <label class="bizLabel" for="pfAddress">Customer address</label>
-            <textarea class="bizInput" id="pfAddress" rows="2"></textarea>
-            <div class="formGrid2">
-              <div>
-                <label class="bizLabel" for="pfValid">Valid until</label>
-                <input class="bizInput" id="pfValid" type="text" placeholder="e.g. 7 Days">
-              </div>
-              <div>
-                <label class="bizLabel" for="pfDiscount">Discount (Rs.)</label>
-                <input class="bizInput" id="pfDiscount" type="number" min="0" step="0.01" value="0">
-              </div>
-            </div>
-            <div class="itemsBlock">
-              <div class="itemsHead"><span>Item / Product</span><span>Qty</span><span>Rate (Rs.)</span><span style="text-align:right;">Amount</span><span></span></div>
-              <div id="pfItemsRows"></div>
-              <button type="button" class="addItemBtn" id="pfAddItemBtn">+ Add item</button>
-            </div>
-            <label class="bizLabel" for="pfNote">Note</label>
-            <input class="bizInput" id="pfNote" type="text">
-            <label class="bizLabel" for="pfTerms">Terms &amp; Conditions</label>
-            <textarea class="bizInput" id="pfTerms" rows="3"></textarea>
-            <div class="totalsBox">
-              <div class="totalsRow"><span>Subtotal</span><span id="pfSubTotalEl">Rs. 0</span></div>
-              <div class="totalsRow grand"><span>Total</span><span id="pfGrandTotalEl">Rs. 0</span></div>
-            </div>
-            <div class="editorActions">
-              <button type="button" class="ghostBtn" id="pfCancelBtn">Cancel</button>
-              <button type="submit" class="primaryBtn">Save Proforma</button>
-            </div>
-          </form>
-        </div>
-        <div class="emptyDocs" id="pfEmptyEl" hidden>No proforma invoices yet — click “New Proforma” or import from a quotation.</div>
-        <div class="dashCard tableWrap" id="pfTableCardEl">
-          <table class="bizTable">
-            <thead><tr><th>Proforma</th><th>Date</th><th>Customer</th><th>Products</th><th>Total</th><th>Actions</th></tr></thead>
-            <tbody id="pfTbodyEl"></tbody>
-          </table>
-        </div>
-      </section>
-
 
       <!-- ============ STAFF ============ -->
       <section id="section-staff" hidden>
@@ -1699,12 +1706,11 @@
           <button type="button" class="primaryBtn" id="newJobBtn">+ New warranty job note</button>
           <button type="button" class="miniBtn" id="printBlankJobBtn">Print blank form</button>
           <button type="button" class="miniBtn" id="exportJobsBtn">Export all</button>
-          <button type="button" class="miniBtn" id="importJobsBtn" title="Import a job notes JSON export — this system's exports and old LaptopCare exports (job_type + rows, e.g. repair_export_*.json) both work">Import</button>
+          <button type="button" class="miniBtn" id="importJobsBtn">Import</button>
           <input type="file" id="importJobsInput" accept=".json,application/json" hidden>
           <button type="button" class="miniBtn" id="supplierStatusesBtn">Supplier statuses</button>
           <button type="button" class="miniBtn" id="editSupplierStatusesBtn">Edit hand-over statuses</button>
         </div>
-        <p class="editorHint" style="margin:0 0 12px;">Import accepts this system's job-notes JSON <b>and</b> old LaptopCare exports (<span style="font-family:monospace;">repair_export_*.json</span> — <span style="font-family:monospace;">job_type</span> + <span style="font-family:monospace;">rows</span>). Old job numbers like <span style="font-family:monospace;">RP_00009</span> are converted to <span style="font-family:monospace;">RP-00009</span>.</p>
 
         <div class="dashCard" style="margin-bottom:16px;">
           <div class="formGrid2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
