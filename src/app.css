@@ -799,6 +799,7 @@
     .printModal.jobMode #jobPrintSheet { display: flex !important; box-shadow: none !important; width: 210mm !important; max-width: 210mm !important; min-height: 296mm !important; padding: 11mm 12mm !important; margin: 0 !important; }
   }
   .printModal.letterMode #printSheet { display: none !important; }
+  .letterLogo { display: block; margin: 0 auto 10px; max-height: 76px; max-width: 320px; width: auto; object-fit: contain; }
   .letterCompany { text-align: center; font-size: 27px; font-weight: 900; letter-spacing: .01em; color: #111827; }
   .letterMeta { text-align: center; font-size: 12.5px; color: #374151; line-height: 1.55; margin-top: 4px; white-space: pre-line; }
   .letterBody { margin-top: 36px; font-size: 14px; line-height: 1.7; }
