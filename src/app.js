@@ -39,6 +39,7 @@
   const loginTabBtn = $("loginTabBtn"), signupTabBtn = $("signupTabBtn");
   const bannerEl = $("bannerEl"), authFormEl = $("authFormEl");
   const nameInput = $("nameInput"), emailInput = $("emailInput");
+  const usernameInput = $("usernameInput");
   const passwordInput = $("passwordInput"), confirmInput = $("confirmInput");
   const nameFieldWrapEl = $("nameFieldWrapEl"), passwordFieldWrapEl = $("passwordFieldWrapEl");
   const confirmFieldWrapEl = $("confirmFieldWrapEl"), strengthWrapEl = $("strengthWrapEl");
@@ -196,6 +197,10 @@
     const norm = email.trim().toLowerCase();
     return loadUsers().find(u => u.email === norm) || null;
   }
+  function findUserByLoginId(id) {
+    const norm = String(id || "").trim().toLowerCase();
+    return loadUsers().find(u => u.email === norm || (u.username && u.username.toLowerCase() === norm)) || null;
+  }
   function saveSession(user) {
     const data = JSON.stringify({ email: user.email, name: user.name, at: Date.now(), token: serverMode ? serverToken : undefined, server: serverMode || undefined });
     if (rememberInput.checked) localStorage.setItem(SESSION_KEY, data);
@@ -293,7 +298,7 @@
 
   function serverProfileToUser(p) {
     const perms = (p.role === "owner" || p.role === "admin") ? ALL_PERM_IDS.slice() : (p.permissions || []).slice();
-    return { name: p.name, email: p.email, role: p.role, permissions: perms, active: p.active !== false, status: p.status };
+    return { name: p.name, email: p.email, username: p.username || "", role: p.role, permissions: perms, active: p.active !== false, status: p.status };
   }
   function withTimeout(promise, ms) {
     return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
@@ -312,6 +317,19 @@
   let cloudPollTimer = null;
 
   function cleanEmailLocal(v) { return String(v || "").trim().toLowerCase(); }
+  // Username logins: every account stores BOTH a real email and a username
+  // in profiles. At sign-in a bare username is resolved to the account's
+  // real email via the email_for_username RPC (see setup SQL), so either
+  // identifier opens the same account. Usernames: 3-30 chars, unique.
+  const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+  function identifierOk(v) { const s = cleanEmailLocal(v); if (!s) return false; if (s.indexOf("@") !== -1) return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s); return USERNAME_RE.test(s); }
+  async function sbLookupEmailByUsername(username) {
+    try {
+      const r = await sbFetch("/rest/v1/rpc/email_for_username", { method: "POST", noAuth: true, body: { p_username: cleanEmailLocal(username) } });
+      if (r.ok && typeof r.json === "string" && r.json) return cleanEmailLocal(r.json);
+    } catch (e) {}
+    return null;
+  }
   function sbLoadSession() {
     if (sbSession) return sbSession;
     try { const raw = localStorage.getItem(SB_SESSION_KEY) || sessionStorage.getItem(SB_SESSION_KEY); if (raw) sbSession = JSON.parse(raw); } catch (e) {}
@@ -380,7 +398,7 @@
     sbBizCache = null;
   }
   function sbPubProfile(row) {
-    return { name: row.name || "", email: row.email || "", role: row.role || "user", status: row.status || "pending", active: row.active !== false, permissions: Array.isArray(row.permissions) ? row.permissions.slice() : [], createdAt: row.created_at ? Date.parse(row.created_at) || 0 : 0 };
+    return { name: row.name || "", email: row.email || "", username: row.username || "", role: row.role || "user", status: row.status || "pending", active: row.active !== false, permissions: Array.isArray(row.permissions) ? row.permissions.slice() : [], createdAt: row.created_at ? Date.parse(row.created_at) || 0 : 0 };
   }
   async function sbFetchProfileById(id) {
     const r = await sbAuthedFetch("/rest/v1/profiles?select=*&id=eq." + encodeURIComponent(id) + "&limit=1");
@@ -388,6 +406,10 @@
   }
   async function sbFetchProfileByEmail(email) {
     const r = await sbAuthedFetch("/rest/v1/profiles?select=*&email=eq." + encodeURIComponent(email) + "&limit=1");
+    return (r.ok && Array.isArray(r.json) && r.json.length) ? r.json[0] : null;
+  }
+  async function sbFetchProfileByUsername(username) {
+    const r = await sbAuthedFetch("/rest/v1/profiles?select=*&username=eq." + encodeURIComponent(username) + "&limit=1");
     return (r.ok && Array.isArray(r.json) && r.json.length) ? r.json[0] : null;
   }
   async function sbListProfileRows() {
@@ -414,6 +436,7 @@
     row = {
       id: authUser.id,
       email: cleanEmailLocal(authUser.email),
+      username: (hint && hint.username) ? cleanEmailLocal(hint.username) : null,
       name: (hint && hint.name) || authUser.email,
       role: isMaster ? "owner" : "user",
       status: isMaster ? "approved" : "pending",
@@ -559,6 +582,8 @@
   async function sbRpc(method, d) {
     if (method === "signup") {
       const email = cleanEmailLocal(d.email);
+      const username = cleanEmailLocal(d.username);
+      if (email.indexOf("@") === -1 || !USERNAME_RE.test(username)) return { ok: false, err: "badinput" };
       const r = await sbFetch("/auth/v1/signup", { method: "POST", noAuth: true, body: { email: email, password: String(d.password || "") } });
       const j = r.json || {};
       if (!r.ok) {
@@ -569,14 +594,19 @@
       if (j.user && Array.isArray(j.user.identities) && j.user.identities.length === 0) return { ok: false, err: "exists" };
       if (!j.session) return { ok: false, err: "confirm" };
       sbSetSession(j.session);
-      const row = await sbEnsureProfile(j.session.user, { name: d.name, permissions: d.permissions });
+      const row = await sbEnsureProfile(j.session.user, { name: d.name, permissions: d.permissions, username: username });
       if (!row) return { ok: false, err: "server" };
       if (row.status !== "approved") { await sbSignOut(); return { ok: true, pending: true, profile: sbPubProfile(row), token: "" }; }
       if (row.active === false) { await sbSignOut(); return { ok: false, err: "disabled" }; }
       return { ok: true, pending: false, profile: sbPubProfile(row), token: serverToken };
     }
     if (method === "login") {
-      const email = cleanEmailLocal(d.email);
+      let email = cleanEmailLocal(d.email);
+      if (email.indexOf("@") === -1) {
+        if (!USERNAME_RE.test(email)) return { ok: false, err: "badpass" };
+        email = await sbLookupEmailByUsername(email);
+        if (!email) return { ok: false, err: "badpass" };
+      }
       const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", noAuth: true, body: { email: email, password: String(d.password || "") } });
       const j = r.json || {};
       if (!r.ok || !j.access_token) {
@@ -591,6 +621,17 @@
       if (row.status !== "approved") { await sbSignOut(); return { ok: false, err: "pending" }; }
       if (row.active === false) { await sbSignOut(); return { ok: false, err: "disabled" }; }
       return { ok: true, profile: sbPubProfile(row), token: serverToken };
+    }
+    if (method === "forgot") {
+      let email = cleanEmailLocal(d.email);
+      if (email.indexOf("@") === -1) {
+        if (!USERNAME_RE.test(email)) return { ok: false, err: "badinput" };
+        email = await sbLookupEmailByUsername(email);
+      }
+      if (email && email.indexOf("@") !== -1) {
+        try { await sbFetch("/auth/v1/recover", { method: "POST", noAuth: true, body: { email: email } }); } catch (e) {}
+      }
+      return { ok: true };
     }
     if (method === "resume") {
       const tok = await sbEnsureToken(false);
@@ -613,12 +654,16 @@
       const me = await sbCurrentRow();
       if (!me || me.role !== "owner") return { ok: false, err: "forbidden" };
       const email = cleanEmailLocal(d.email);
+      const username = cleanEmailLocal(d.username);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !USERNAME_RE.test(username)) return { ok: false, err: "invalid" };
       if (await sbFetchProfileByEmail(email)) return { ok: false, err: "exists" };
+      if (await sbFetchProfileByUsername(username)) return { ok: false, err: "exists" };
       const r = await sbFetch("/auth/v1/signup", { method: "POST", noAuth: true, body: { email: email, password: String(d.password || "") } });
       const j = r.json || {};
-      if (!r.ok || !j.user || !j.user.id) return { ok: false, err: "server" };
-      if (Array.isArray(j.user.identities) && j.user.identities.length === 0) return { ok: false, err: "exists" };
-      const row = { id: j.user.id, email: email, name: String(d.name || "").trim(), role: d.role === "admin" ? "admin" : "user", status: "approved", active: d.active !== false, permissions: Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : [] };
+      const au = j.user || (j && j.id ? j : null);
+      if (!r.ok || !au || !au.id) return { ok: false, err: "server" };
+      if (Array.isArray(au.identities) && au.identities.length === 0) return { ok: false, err: "exists" };
+      const row = { id: au.id, email: email, username: username, name: String(d.name || "").trim(), role: d.role === "admin" ? "admin" : "user", status: "approved", active: d.active !== false, permissions: Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : [] };
       const ins = await sbAuthedFetch("/rest/v1/profiles", { method: "POST", body: row });
       if (!ins.ok) return { ok: false, err: "server" };
       const rows = await sbListProfileRows();
@@ -630,8 +675,14 @@
       const target = await sbFetchProfileByEmail(cleanEmailLocal(d.targetEmail));
       if (!target) return { ok: false, err: "nouser" };
       const newEmail = cleanEmailLocal(d.email) || target.email;
+      const newUsername = cleanEmailLocal(d.username) || target.username || "";
+      if (newUsername && !USERNAME_RE.test(newUsername)) return { ok: false, err: "invalid" };
+      if (newUsername && newUsername !== (target.username || "")) {
+        const clash = await sbFetchProfileByUsername(newUsername);
+        if (clash && clash.id !== target.id) return { ok: false, err: "exists" };
+      }
       if (target.id === me.id && d.active === false) return { ok: false, err: "selfdisable" };
-      const patch = { name: String(d.name || target.name).trim() || target.name, email: newEmail, active: d.active !== false, permissions: Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : target.permissions };
+      const patch = { name: String(d.name || target.name).trim() || target.name, email: newEmail, username: newUsername || null, active: d.active !== false, permissions: Array.isArray(d.permissions) ? d.permissions.slice(0, 64) : target.permissions };
       if (target.role !== "owner") patch.role = d.role === "admin" ? "admin" : "user";
       const r = await sbAuthedFetch("/rest/v1/profiles?id=eq." + encodeURIComponent(target.id), { method: "PATCH", body: patch });
       if (!r.ok) return { ok: false, err: "server" };
@@ -778,17 +829,18 @@
         try { if (sock && typeof sock.proveDev === "function") await sock.proveDev(); } catch (e) {}
         let initialBiz = "";
         try { const raw = localStorage.getItem(bizKey()); if (raw && raw.length < 900000) initialBiz = raw; } catch (e) {}
-        const res = await rpc("signup", { name: nameInput.value.trim(), email: email, password: passwordInput.value, permissions: ["invoices", "quotations"], initialBiz: initialBiz });
+        const res = await rpc("signup", { name: nameInput.value.trim(), email: email, username: usernameInput.value.trim().toLowerCase(), password: passwordInput.value, permissions: ["invoices", "quotations"], initialBiz: initialBiz });
         if (!res || !res.ok) {
-          if (res && res.err === "exists") { setFieldError(emailInput, $("emailErrorEl"), "An account with this email already exists. Try signing in."); shakeCard(); return true; }
+          if (res && res.err === "exists") { setFieldError(emailInput, $("emailErrorEl"), "An account with this email or username already exists. Try signing in."); shakeCard(); return true; }
           if (res && res.err === "confirm") { showBanner("Account created in Supabase, but email confirmation is still pending and blocks sign-in. In the Supabase dashboard turn off \"Confirm email\" (Authentication \u2192 Providers \u2192 Email), then create the account again.", "error"); return true; }
+          if (res && res.err === "badinput") { setFieldError(usernameInput, $("usernameErrorEl"), "Please choose a valid username (3-30 characters: letters, numbers, . _ -) and enter a valid email address."); shakeCard(); return true; }
           if (res && res.err === "busy") { showBanner("Too many attempts \u2014 please wait a minute and try again.", "error"); return true; }
           return false;
         }
         if (res.pending) {
           setMode("login");
           emailInput.value = email;
-          showBanner("Account created for " + email + ". The Master (Owner) must approve it first \u2014 after approval you can sign in with the same email and password on any phone or computer.", "success");
+          showBanner("Account created for " + email + ". The Master (Owner) must approve it first \u2014 after approval you can sign in with the same email or username and password on any phone or computer.", "success");
           showToast("Waiting for Owner approval.");
           return true;
         }
@@ -811,8 +863,8 @@
           shakeCard(); return true;
         }
         if (res && (res.err === "badpass" || res.err === "busy")) {
-          showBanner("Incorrect email or password. Please try again.", "error");
-          setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
+          showBanner("Incorrect email/username or password. Please try again.", "error");
+          setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email/username or password.");
           shakeCard(); return true;
         }
         if (res && res.err === "nouser") serverNoUserSeen = true;
@@ -862,6 +914,7 @@
     hideBanner();
     clearFieldError(nameInput, $("nameErrorEl"));
     clearFieldError(emailInput, $("emailErrorEl"));
+    clearFieldError(usernameInput, $("usernameErrorEl"));
     clearFieldError(passwordInput, $("passwordErrorEl"));
     clearFieldError(confirmInput, $("confirmErrorEl"));
 
@@ -874,6 +927,10 @@
     tabRowEl.style.display = isForgot ? "none" : "grid";
 
     nameFieldWrapEl.hidden = !isSignup;
+    if ($("usernameFieldWrapEl")) $("usernameFieldWrapEl").hidden = !isSignup;
+    const emailLabelEl = document.querySelector('label[for="emailInput"]');
+    if (emailLabelEl) emailLabelEl.textContent = isSignup ? "Email address" : "Email address or username";
+    emailInput.placeholder = isSignup ? "you@example.com" : "you@example.com or username";
     confirmFieldWrapEl.hidden = !isSignup;
     strengthWrapEl.classList.toggle("show", isSignup);
     passwordFieldWrapEl.hidden = isForgot;
@@ -887,7 +944,7 @@
       formTitleEl.textContent = "Welcome back";
       formSubEl.textContent = "Enter your details to sign in to your account.";
       submitLabelEl.textContent = "Sign In";
-      finePrintEl.textContent = "Same email + password works on phone and computer \u2014 your account and company data are shared on this system\u2019s server. (The GitHub copy keeps data in that browser only.)";
+      finePrintEl.textContent = "Same email or username + password works on phone and computer \u2014 your account and company data are shared on this system\u2019s server. (The GitHub copy keeps data in that browser only.)";
     } else if (isSignup) {
       formTitleEl.textContent = "Create your account";
       formSubEl.textContent = "Join in under a minute. No credit card needed.";
@@ -896,7 +953,7 @@
       updateStrength();
     } else {
       formTitleEl.textContent = "Reset your password";
-      formSubEl.textContent = "Enter the email you signed up with and we’ll send you a reset link.";
+      formSubEl.textContent = "Enter your email address or username and we’ll send you a reset link.";
       submitLabelEl.textContent = "Send Reset Link";
       finePrintEl.textContent = "For your privacy, we always show the same message — whether or not an account exists.";
     }
@@ -959,9 +1016,12 @@
       setFieldError(nameInput, $("nameErrorEl"), "Please enter your full name."); ok = false;
     }
     if (!emailInput.value.trim()) {
-      setFieldError(emailInput, $("emailErrorEl"), "Please enter your email address."); ok = false;
-    } else if (!emailOk(emailInput.value)) {
-      setFieldError(emailInput, $("emailErrorEl"), "That doesn’t look like a valid email address."); ok = false;
+      setFieldError(emailInput, $("emailErrorEl"), mode === "signup" ? "Please enter your email address." : "Please enter your email address or username."); ok = false;
+    } else if (mode === "signup" ? !emailOk(emailInput.value) : !identifierOk(emailInput.value)) {
+      setFieldError(emailInput, $("emailErrorEl"), mode === "signup" ? "That doesn’t look like a valid email address." : "That doesn’t look like a valid email address or username (username: 3-30 characters - letters, numbers, . _ -)."); ok = false;
+    }
+    if (mode === "signup" && !USERNAME_RE.test(usernameInput.value.trim().toLowerCase())) {
+      setFieldError(usernameInput, $("usernameErrorEl"), "Username is required: 3-30 characters, letters, numbers, . _ - . You will sign in with this username."); ok = false;
     }
     if (mode === "login") {
       if (!passwordInput.value) {
@@ -1001,9 +1061,15 @@
       await delay(750);
 
       if (mode === "forgot") {
+        const fres = await rpc("forgot", { email: emailInput.value });
         setLoading(false);
-        showBanner("If an account exists for " + emailInput.value.trim() + ", a password reset link has been sent to it. (Browser-only version: no email is actually sent.)", "success");
-        showToast("Reset request noted. (Browser-only version: no email is sent.)");
+        if (fres && fres.ok) {
+          showBanner("If an account exists for " + emailInput.value.trim() + ", a password reset link has been sent to the email linked to it.", "success");
+          showToast("Password reset link sent (if the account exists).");
+        } else {
+          showBanner("If an account exists for " + emailInput.value.trim() + ", a password reset link has been sent to it. (Browser-only version: no email is actually sent.)", "success");
+          showToast("Reset request noted. (Browser-only version: no email is sent.)");
+        }
         return;
       }
 
@@ -1021,10 +1087,18 @@
           shakeCard();
           return;
         }
+        const signupUsername = usernameInput.value.trim().toLowerCase();
+        if (loadUsers().some(u => (u.username || "").toLowerCase() === signupUsername)) {
+          setLoading(false);
+          setFieldError(usernameInput, $("usernameErrorEl"), "This username is already taken. Try signing in with it, or choose another.");
+          shakeCard();
+          return;
+        }
         const isFirstUser = loadUsers().length === 0;
         const user = {
           name: nameInput.value.trim(),
           email: email,
+          username: signupUsername,
           passHash: await hashPassword(passwordInput.value),
           role: isFirstUser ? "owner" : "user",
           permissions: isFirstUser ? ALL_PERM_IDS.slice() : ["invoices", "quotations"],
@@ -1042,14 +1116,14 @@
         return;
       }
 
-      const user = findUser(email);
+      const user = findUserByLoginId(email);
       const hash = await hashPassword(passwordInput.value);
       if (!user || user.passHash !== hash) {
         setLoading(false);
         if (serverNoUserSeen) showBanner("No shared account found for this email on the server yet. If you are the Master: open this link (" + perchancePageLink() + ") in the editor while logged in as the generator owner and Create Account once \u2014 that becomes the Master account. Everyone else: Create Account on this link and wait for the Master\u2019s approval, then sign in on any device. Accounts made on the GitHub copy cannot log in here.", "error");
         else if (serverUnreachableSeen) showBanner("Could not reach the shared server (internet/browser connection issue). Open this page directly in Chrome or Safari at " + perchancePageLink() + " and try again \u2014 in-app browsers (e.g. inside Facebook/WhatsApp) and the GitHub copy cannot reach the shared accounts, so login works only in a full browser on this link. If you opened this from an old home-screen icon or bookmark, delete it first, then open the Perchance link above in Chrome/Safari.", "error");
-        else showBanner("Incorrect email or password. Please try again, or create an account if you are new here.", "error");
-        setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email or password.");
+        else showBanner("Incorrect email/username or password. Please try again, or create an account if you are new here.", "error");
+        setFieldError(passwordInput, $("passwordErrorEl"), "Incorrect email/username or password.");
         shakeCard();
         return;
       }
@@ -1158,7 +1232,7 @@
     const initials = initialsOf(currentUser.name);
     const first = currentUser.name.trim().split(/\s+/)[0] || "there";
     document.querySelectorAll(".js-user-name").forEach(el => el.textContent = currentUser.name);
-    document.querySelectorAll(".js-user-email").forEach(el => el.textContent = currentUser.email);
+    document.querySelectorAll(".js-user-email").forEach(el => el.textContent = currentUser.username || currentUser.email);
     document.querySelectorAll(".js-user-first").forEach(el => el.textContent = first);
     document.querySelectorAll(".js-user-initials").forEach(el => el.textContent = initials);
     const roleLabel = currentUser.role === "owner" ? "Owner" : currentUser.role === "admin" ? "Admin" : "User";
@@ -4965,7 +5039,8 @@
   let editingChqId = null;
   let editingSupplierId = null;
   let chqSupplierFilter = "";
-  const chqFilters = { month: "", from: "", to: "", supplier: "", status: "", no: "" };
+  const chqFilters = { month: "", from: "", to: "", supplier: "", no: "" };
+  let chqStatusTab = "Pending";
   const chqStopSelected = new Set();
   const chqDetailSelected = new Set();
   let chqDetailsShown = [];
@@ -5000,6 +5075,18 @@
     });
   }
   document.querySelectorAll("[data-chq-tab]").forEach(btn => btn.addEventListener("click", () => setChqTab(btn.dataset.chqTab)));
+  function setChqStatusTab(st) {
+    if (CHQ_STATUSES.indexOf(st) < 0) return;
+    chqStatusTab = st;
+    document.querySelectorAll("[data-chq-status-tab]").forEach(btn => {
+      const on = btn.dataset.chqStatusTab === st;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    renderChqDetails();
+    renderChqNewList();
+  }
+  document.querySelectorAll("[data-chq-status-tab]").forEach(btn => btn.addEventListener("click", () => setChqStatusTab(btn.dataset.chqStatusTab)));
   function resetChqForm() {
     editingChqId = null;
     $("chqFormEl").reset();
@@ -5149,6 +5236,7 @@
     const panelQ = (($("chqSearchInput") && $("chqSearchInput").value) || "").trim().toLowerCase();
     const q = panelQ || searchQueryFor("cheques");
     if (chqSupplierFilter) docs = docs.filter(c => chqSupplierName(c).toLowerCase() === chqSupplierFilter.toLowerCase());
+    docs = docs.filter(c => (c.status || "Pending") === chqStatusTab);
     if (q) docs = docs.filter(c => (c.number || "").toLowerCase().includes(q) || chqSupplierName(c).toLowerCase().includes(q) || (c.bank || "").toLowerCase().includes(q));
     const total = docs.length;
     docs = docs.slice(0, 200);
@@ -5187,7 +5275,7 @@
         touchChq(doc);
         saveBizDB();
         renderAllBusiness();
-        showToast("Cheque #" + doc.number + " \u2192 " + val + ".");
+        showToast("Cheque #" + doc.number + " \u2192 " + val + (val !== chqStatusTab ? " \u2014 moved to the " + val + " tab." : "."));
       }));
       holder.appendChild(miniBtn("Edit", "", () => editCheque(doc.id)));
       if (hasPerm("delete")) holder.appendChild(miniBtn("Delete", "miniBtnDanger", () => {
@@ -5201,9 +5289,10 @@
       tr.appendChild(cDate); tr.appendChild(cNum); tr.appendChild(cSup); tr.appendChild(cBank); tr.appendChild(cAmt); tr.appendChild(cBal); tr.appendChild(cStatus);
       tbody.appendChild(tr);
     });
+    $("chqEmptyEl").textContent = "No " + chqStatusTab.toLowerCase() + " cheques here \u2014 pick another status tab above, or add a new cheque (it starts as Pending).";
     $("chqEmptyEl").hidden = total > 0;
     $("chqTableWrapEl").hidden = total === 0;
-    $("chqShowingNoteEl").textContent = total ? ("Showing latest " + docs.length + " of " + total + " cheque(s)." + (chqSupplierFilter ? " Filtered by supplier: " + chqSupplierFilter + "." : "") + " Use search to find older ones.") : "";
+    $("chqShowingNoteEl").textContent = total ? (chqStatusTab + " cheques \u00b7 showing latest " + docs.length + " of " + total + "." + (chqSupplierFilter ? " Filtered by supplier: " + chqSupplierFilter + "." : "") + " Use search to find older ones.") : "";
   }
   function fmtDateTime(ts) {
     if (!ts) return "\u2014";
@@ -5322,6 +5411,11 @@
     const dateStr = todayStr(0).split("-").reverse().join("/");
     const dmy = (iso) => (iso || "").split("-").reverse().join("/");
     $("letterCompanyEl").textContent = co.name || "Your Company";
+    const letterLogoEl = $("letterLogoEl");
+    if (letterLogoEl) {
+      if (co.logo) { letterLogoEl.src = co.logo; letterLogoEl.hidden = false; }
+      else { letterLogoEl.removeAttribute("src"); letterLogoEl.hidden = true; }
+    }
     const metaBits = [co.address, [co.phone ? "Tel: " + co.phone : "", co.email ? "E-mail: " + co.email : "", co.website ? "Web: " + co.website : ""].filter(Boolean).join("  \u00b7  ")].filter(Boolean);
     $("letterMetaEl").textContent = metaBits.join("\n");
     $("letterDateEl").textContent = "Date: " + dateStr;
@@ -5447,13 +5541,14 @@
     touchChq(c);
     saveBizDB();
     renderAllBusiness();
-    showToast("Cheque #" + c.number + " marked as Paid.");
+    showToast("Cheque #" + c.number + " marked as Paid" + (chqStatusTab !== "Cleared" ? " \u2014 moved to the Cleared tab." : "."));
   }
   function renderChqDetails() {
     const tbody = $("chqDetailsTbodyEl");
     if (!tbody) return;
     tbody.innerHTML = "";
     let docs = chqApplyFilters(bizDB.cheques);
+    docs = docs.filter(c => (c.status || "Pending") === chqStatusTab);
     const topQ = searchQueryFor("cheques");
     if (topQ) docs = docs.filter(c => (c.number || "").toLowerCase().includes(topQ) || chqSupplierName(c).toLowerCase().includes(topQ));
     // Pending/unpaid first (nearest date at top, later dates below), then Stopped/Bounced, cleared cheques at the very bottom.
@@ -5530,7 +5625,7 @@
           touchChq(c);
           saveBizDB();
           renderAllBusiness();
-          showToast("Cheque #" + c.number + " \u2192 " + val + ".");
+          showToast("Cheque #" + c.number + " \u2192 " + val + (val !== chqStatusTab ? " \u2014 moved to the " + val + " tab." : "."));
         }));
         tr.appendChild(cStatus);
         const cAct = el("td");
@@ -5561,7 +5656,8 @@
     });
     $("chqDetailsEmptyEl").hidden = docs.length > 0;
     $("chqDetailsWrapEl").hidden = docs.length === 0;
-    $("chqDetailsNoteEl").textContent = docs.length ? ("Pending cheques first, nearest date first, cleared cheques at the bottom \u2014 showing " + docs.length + " cheque(s) under the current filter, grouped by date.") : "Pending cheques first, cleared cheques at the bottom, grouped by date.";
+    $("chqDetailsEmptyEl").textContent = "No " + chqStatusTab.toLowerCase() + " cheques match the current filter.";
+    $("chqDetailsNoteEl").textContent = docs.length ? ((chqStatusTab === "Pending" ? "Pending cheques, nearest date first" : chqStatusTab + " cheques, grouped by date") + " \u2014 showing " + docs.length + " cheque(s). Change a status dropdown and the cheque moves to that status tab automatically.") : ("No " + chqStatusTab.toLowerCase() + " cheques" + (chqStatusTab === "Pending" ? " \u2014 new pending cheques appear here." : " yet."));
     const all = $("chqSelectAllInput");
     if (all) {
       const sel = docs.filter(c => chqDetailSelected.has(c.id)).length;
@@ -5597,7 +5693,7 @@
     targets.forEach(c => chqDetailSelected.delete(c.id));
     saveBizDB();
     renderAllBusiness();
-    showToast("Marked " + targets.length + " cheque(s) as Paid.");
+    showToast("Marked " + targets.length + " cheque(s) as Paid" + (chqStatusTab !== "Cleared" ? " \u2014 they moved to the Cleared tab." : "."));
   });
   $("chqFilterMonth").addEventListener("change", (e) => {
     if (e.target.value) { $("chqFilterFrom").value = ""; $("chqFilterTo").value = ""; }
@@ -5621,6 +5717,8 @@
     $("chqRecentCountEl").hidden = recentCount === 0;
     $("chqSupplierCountEl").textContent = bizDB.suppliers.length;
     $("chqSupplierCountEl").hidden = !bizDB.suppliers.length;
+    CHQ_STATUSES.forEach(st => { const cntEl = $("chqStatusCount" + st + "El"); if (cntEl) cntEl.textContent = bizDB.cheques.filter(c => (c.status || "Pending") === st).length; });
+    document.querySelectorAll("[data-chq-status-tab]").forEach(btn => { const on = btn.dataset.chqStatusTab === chqStatusTab; btn.classList.toggle("active", on); btn.setAttribute("aria-selected", on ? "true" : "false"); });
     setChqTab(currentChqTab);
   }
   $("chqSearchInput").addEventListener("input", () => renderChqNewList());
@@ -5632,15 +5730,14 @@
     chqFilters.from = $("chqFilterFrom").value || "";
     chqFilters.to = $("chqFilterTo").value || "";
     chqFilters.supplier = $("chqFilterSupplier").value || "";
-    chqFilters.status = $("chqFilterStatus").value || "";
     chqFilters.no = $("chqFilterNo").value.trim() || "";
     renderAllBusiness();
     showToast("Filter applied.");
   });
   $("chqFilterClearBtn").addEventListener("click", () => {
     $("chqFilterMonth").value = ""; $("chqFilterFrom").value = ""; $("chqFilterTo").value = "";
-    $("chqFilterSupplier").value = ""; $("chqFilterStatus").value = ""; $("chqFilterNo").value = "";
-    chqFilters.month = ""; chqFilters.from = ""; chqFilters.to = ""; chqFilters.supplier = ""; chqFilters.status = ""; chqFilters.no = "";
+    $("chqFilterSupplier").value = ""; $("chqFilterNo").value = "";
+    chqFilters.month = ""; chqFilters.from = ""; chqFilters.to = ""; chqFilters.supplier = ""; chqFilters.no = "";
     renderAllBusiness();
     showToast("Filter cleared.");
   });
@@ -6519,6 +6616,7 @@
     $("teamUserPassword").value = "";
     $("teamUserName").value = "";
     $("teamUserEmail").value = "";
+    $("teamUserUsername").value = "";
     $("teamUserRole").value = "user";
     $("teamUserRole").disabled = false;
     $("teamUserActive").checked = true;
@@ -6532,15 +6630,19 @@
     if (!requirePerm("users", "manage team users")) return;
     const name = $("teamUserName").value.trim();
     const email = $("teamUserEmail").value.trim().toLowerCase();
+    const username = $("teamUserUsername").value.trim().toLowerCase();
     const password = $("teamUserPassword").value;
     const roleSel = $("teamUserRole").value;
     if (name.length < 2) { showToast("Please enter the user's full name."); $("teamUserName").focus(); return; }
-    if (!emailOk(email)) { showToast("Please enter a valid email address."); $("teamUserEmail").focus(); return; }
+    if (!emailOk(email)) { showToast("Please enter a valid email address. Email is required."); $("teamUserEmail").focus(); return; }
+    if (!editingUserId && !USERNAME_RE.test(username)) { showToast("Username is required (3-30 characters: letters, numbers, . _ -). They will log in with this username."); $("teamUserUsername").focus(); return; }
+    if (username && !USERNAME_RE.test(username)) { showToast("Username must be 3-30 characters: letters, numbers, . _ - ."); $("teamUserUsername").focus(); return; }
     if (serverMode) {
       if (!currentUser || currentUser.role !== "owner") { showToast("Only the Master (Owner) can manage accounts."); return; }
       const cache = serverUsersCache || [];
       const editingS = editingUserId ? cache.find(u => u.email === editingUserId) : null;
       if (cache.some(u => u.email === email && (!editingS || u.email !== editingS.email))) { showToast("A user with this email already exists."); $("teamUserEmail").focus(); return; }
+      if (username && cache.some(u => (u.username || "").toLowerCase() === username && (!editingS || u.email !== editingS.email))) { showToast("This username is already taken."); $("teamUserUsername").focus(); return; }
       if (!editingS && password.length < 8) { showToast("Password must be at least 8 characters."); $("teamUserPassword").focus(); return; }
       if (editingS && password && password.length < 8) { showToast("New password must be at least 8 characters."); $("teamUserPassword").focus(); return; }
       const roleS = editingS && editingS.role === "owner" ? "owner" : roleSel;
@@ -6550,13 +6652,13 @@
       if (isSelfS && !activeS) { showToast("You cannot disable your own account."); return; }
       let res = null;
       if (editingS) {
-        res = await rpc("updateUser", { token: serverToken, targetEmail: editingS.email, name: name, email: email, role: roleS, permissions: permsS, active: activeS, password: password || "" });
+        res = await rpc("updateUser", { token: serverToken, targetEmail: editingS.email, name: name, email: email, username: username, role: roleS, permissions: permsS, active: activeS, password: password || "" });
       } else {
-        res = await rpc("adminCreateUser", { token: serverToken, name: name, email: email, password: password, role: roleS, permissions: permsS, active: activeS });
+        res = await rpc("adminCreateUser", { token: serverToken, name: name, email: email, username: username, password: password, role: roleS, permissions: permsS, active: activeS });
       }
       if (!res || !res.ok) { showToast("Could not save user (" + ((res && res.err) || "server error") + ")."); return; }
       if (res.users) serverUsersCache = res.users;
-      showToast(editingS ? "User updated \u2014 " + name + " now has " + permsS.length + " permission(s) ticked." : "User created \u2014 " + name + " can now log in with " + email + ".");
+      showToast(editingS ? "User updated \u2014 " + name + " now has " + permsS.length + " permission(s) ticked." : "User created \u2014 " + name + " can now log in with username " + username + " (or email " + email + ").");
       resetUserForm();
       if (isSelfS && res.profile) {
         currentUser = Object.assign({}, currentUser, serverProfileToUser(res.profile));
@@ -6570,7 +6672,9 @@
     const users = loadUsers();
     const editing = editingUserId ? users.find(u => u.id === editingUserId || u.email === editingUserId) : null;
     const duplicate = users.some(u => u.email === email && (!editing || u.email !== editing.email));
+    const duplicateUsername = username && users.some(u => ((u.username || "").toLowerCase() === username) && (!editing || u.email !== editing.email));
     if (duplicate) { showToast("A user with this email already exists."); $("teamUserEmail").focus(); return; }
+    if (duplicateUsername) { showToast("This username is already taken."); $("teamUserUsername").focus(); return; }
     if (!editing && password.length < 8) { showToast("Password must be at least 8 characters."); $("teamUserPassword").focus(); return; }
     if (editing && password && password.length < 8) { showToast("New password must be at least 8 characters."); $("teamUserPassword").focus(); return; }
 
@@ -6590,19 +6694,19 @@
     if (editing) {
       const idx = users.findIndex(u => u.email === editing.email);
       users[idx] = Object.assign({}, users[idx], {
-        name: name, email: email, role: role, permissions: permissions, active: active,
+        name: name, email: email, username: username || users[idx].username || "", role: role, permissions: permissions, active: active,
         passHash: password ? await hashPassword(password) : users[idx].passHash
       });
       saveUsers(users);
       showToast("User updated — " + name + " now has " + permissions.length + " permission(s) ticked.");
     } else {
       users.push({
-        name: name, email: email, passHash: await hashPassword(password),
+        name: name, email: email, username: username, passHash: await hashPassword(password),
         role: role, permissions: permissions, active: active,
         createdBy: currentUser ? currentUser.email : "", createdAt: Date.now()
       });
       saveUsers(users);
-      showToast("User created — " + name + " can now log in with " + email + ".");
+      showToast("User created — " + name + " can now log in with username " + username + " (or email " + email + ").");
     }
 
     const freshSelf = currentUser && loadUsers().find(u => u.email === (isSelf ? email : currentUser.email));
@@ -6652,6 +6756,7 @@
     $("teamUserPassword").value = "";
     $("teamUserName").value = currentUser.name;
     $("teamUserEmail").value = currentUser.email;
+    $("teamUserUsername").value = currentUser.username || "";
     $("teamUserRole").value = "user";
     $("teamUserRole").disabled = true;
     $("teamUserActive").checked = true;
@@ -6695,7 +6800,7 @@
       const info = el("div");
       info.style.flex = "1";
       info.appendChild(el("div", "cellMain", u.name));
-      info.appendChild(el("div", "cellSub", u.email + (u.createdAt ? " \u00b7 signed up " + fmtDateTime(u.createdAt) : "")));
+      info.appendChild(el("div", "cellSub", (u.username ? (u.username + " \u00b7 " + u.email) : u.email) + (u.createdAt ? " \u00b7 signed up " + fmtDateTime(u.createdAt) : "")));
       row.appendChild(info);
       const acts = el("div", "rowActions");
       acts.appendChild(miniBtn("Approve", "miniBtnPrimary", () => approveServerUser(u.email)));
@@ -6713,7 +6818,7 @@
     const users = serverMode ? (serverUsersCache || []) : loadUsers();
     const q = searchQueryFor("users");
     users
-      .filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+      .filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q))
       .forEach(u => {
         const isSelf = currentUser && u.email === currentUser.email;
         const tr = el("tr");
@@ -6724,7 +6829,7 @@
         av.style.width = "36px"; av.style.height = "36px"; av.style.fontSize = "12px";
         const nameBox = el("div");
         nameBox.appendChild(el("div", "cellMain", u.name + (isSelf ? " (you)" : "")));
-        nameBox.appendChild(el("div", "cellSub", u.email));
+        nameBox.appendChild(el("div", "cellSub", u.username ? (u.username + " \u00b7 " + u.email) : u.email));
         nameRow.appendChild(av); nameRow.appendChild(nameBox);
         cUser.appendChild(nameRow);
 
@@ -6757,6 +6862,7 @@
           $("teamUserPassword").value = "";
           $("teamUserName").value = u.name;
           $("teamUserEmail").value = u.email;
+          $("teamUserUsername").value = u.username || "";
           $("teamUserRole").value = u.role === "admin" ? "admin" : "user";
           $("teamUserRole").disabled = u.role === "owner";
           $("teamUserActive").checked = u.active !== false;
