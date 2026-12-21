@@ -1,7 +1,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="src/app.css">
 
 <!-- shared datalists (filled from saved data) -->
 <datalist id="stockNameList"></datalist>
@@ -1176,8 +1176,18 @@
             <h2 class="greetTitle">Staff Management</h2>
             <p class="greetSub">Staff, attendance, salary payments and salary slips.</p>
           </div>
-          <button type="button" class="primaryBtn" id="newStaffBtn" data-perm="staff">+ Add Staff</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="ghostBtn" style="cursor:pointer;display:inline-flex;align-items:center;" title="Fingerprint machine Excel (.xls/.xlsx) or CSV export">Import Fingerprint Excel<input type="file" id="stfImportInput" accept=".xls,.xlsx,.csv" hidden></label>
+            <button type="button" class="primaryBtn" id="newStaffBtn" data-perm="staff">+ Add Staff</button>
+          </div>
         </div>
+        <div class="docTabs" role="tablist" aria-label="Staff sections" style="margin-bottom:16px;">
+          <button type="button" class="docTabBtn active" id="staffTabMainBtn" data-staff-tab="main" role="tab" aria-selected="true">Staff</button>
+          <button type="button" class="docTabBtn" id="staffTabAdvBtn" data-staff-tab="adv" role="tab" aria-selected="false">Advances</button>
+          <button type="button" class="docTabBtn" id="staffTabSheetBtn" data-staff-tab="sheet" role="tab" aria-selected="false">Salary Sheet</button>
+        </div>
+        <div id="staffPanelMain">
+        <p class="editorHint" style="margin:0 0 12px;">Fingerprint Excel import: the header row holds the dates (e.g. 2026/12/01), column A = Employee ID, column C = staff name, date cells hold the punch times. New Employee IDs are added as staff automatically (set their salary after). The file is read in your browser — nothing is uploaded.</p>
         <div class="dashCard editorCard" id="staffEditorWrap" hidden>
           <form id="staffFormEl" novalidate>
             <div class="editorHead"><h3 id="staffFormTitleEl">New Staff Member</h3></div>
@@ -1251,6 +1261,85 @@
             <thead><tr><th>Name</th><th>Salary + Allowance</th><th>Advance</th><th>Paid</th><th>Balance</th><th>Shift</th><th>Actions</th></tr></thead>
             <tbody id="staffTbodyEl"></tbody>
           </table>
+        </div>
+        </div>
+
+        <div id="staffPanelAdv" hidden>
+          <div class="dashCard">
+            <h3>Give an advance</h3>
+            <p class="cardSub">Advance given now, deducted from the salary of the month you pick.</p>
+            <div class="formGrid3">
+              <div>
+                <label class="bizLabel" for="stfAdvStaffSel">Staff</label>
+                <select class="bizInput" id="stfAdvStaffSel"><option value="">Select staff…</option></select>
+              </div>
+              <div>
+                <label class="bizLabel" for="stfAdvDate">Date given</label>
+                <input class="bizInput" id="stfAdvDate" type="date">
+              </div>
+              <div>
+                <label class="bizLabel" for="stfAdvAmt">Amount (Rs.)</label>
+                <input class="bizInput" id="stfAdvAmt" type="number" min="0" step="0.01">
+              </div>
+            </div>
+            <div class="formGrid2" style="margin-top:12px;">
+              <div>
+                <label class="bizLabel" for="stfAdvMonth">Deduct from salary of</label>
+                <input class="bizInput" id="stfAdvMonth" type="month">
+              </div>
+              <div>
+                <label class="bizLabel" for="stfAdvNote">Note</label>
+                <input class="bizInput" id="stfAdvNote" type="text">
+              </div>
+            </div>
+            <div class="editorActions">
+              <button type="button" class="primaryBtn" id="stfAdvSaveBtn">Save Advance</button>
+            </div>
+          </div>
+          <div class="dashCard">
+            <div class="formGrid2" style="align-items:end;">
+              <div>
+                <label class="bizLabel" for="stfAdvMoInput">Advances deducted in month</label>
+                <input class="bizInput" id="stfAdvMoInput" type="month">
+              </div>
+              <div id="stfAdvTotalEl" style="font-size:14px;color:#5b6478;padding-bottom:8px;"></div>
+            </div>
+          </div>
+          <div class="emptyDocs" id="stfAdvEmptyEl" hidden>No advances in this month.</div>
+          <div class="dashCard tableWrap" id="stfAdvTableCardEl">
+            <table class="bizTable">
+              <thead><tr><th>Date given</th><th>Staff</th><th>Amount</th><th>Deducted from</th><th>Note</th><th></th></tr></thead>
+              <tbody id="stfAdvTbodyEl"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="staffPanelSheet" hidden>
+          <div class="dashCard">
+            <div class="formGrid3" style="align-items:end;">
+              <div>
+                <label class="bizLabel" for="sheetMoInput">Salary month</label>
+                <input class="bizInput" id="sheetMoInput" type="month">
+              </div>
+              <div>
+                <label class="bizLabel" for="sheetPaidDateInput">Paid date</label>
+                <input class="bizInput" id="sheetPaidDateInput" type="date">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:2px;">
+                <button type="button" class="primaryBtn" id="sheetPayAllBtn">Pay All Balances</button>
+                <button type="button" class="ghostBtn" id="sheetPrintBtn">Print Sheet</button>
+              </div>
+            </div>
+            <p class="editorHint" style="margin-top:8px;">Net pay = Basic + Allowance + Bonus + Commission − Advance − Late − Leave − Other deductions. Absent / late come from the imported fingerprint data (Sundays ignored) and are for your information. Use <b>Deduct</b> to reduce the pay, or change the amount in the Pay window.</p>
+          </div>
+          <div class="emptyDocs" id="sheetEmptyEl" hidden>No active staff.</div>
+          <div class="dashCard tableWrap" id="sheetTableCardEl">
+            <table class="bizTable">
+              <thead><tr><th>Staff</th><th>Basic</th><th>Allowance</th><th>Attendance</th><th>Bonus + Comm.</th><th>Advance</th><th>Deductions</th><th>Net Pay</th><th>Paid</th><th>Balance</th><th>Actions</th></tr></thead>
+              <tbody id="sheetTbodyEl"></tbody>
+              <tfoot id="sheetTfootEl"></tfoot>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -1610,11 +1699,12 @@
           <button type="button" class="primaryBtn" id="newJobBtn">+ New warranty job note</button>
           <button type="button" class="miniBtn" id="printBlankJobBtn">Print blank form</button>
           <button type="button" class="miniBtn" id="exportJobsBtn">Export all</button>
-          <button type="button" class="miniBtn" id="importJobsBtn">Import</button>
+          <button type="button" class="miniBtn" id="importJobsBtn" title="Import a job notes JSON export — this system's exports and old LaptopCare exports (job_type + rows, e.g. repair_export_*.json) both work">Import</button>
           <input type="file" id="importJobsInput" accept=".json,application/json" hidden>
           <button type="button" class="miniBtn" id="supplierStatusesBtn">Supplier statuses</button>
           <button type="button" class="miniBtn" id="editSupplierStatusesBtn">Edit hand-over statuses</button>
         </div>
+        <p class="editorHint" style="margin:0 0 12px;">Import accepts this system's job-notes JSON <b>and</b> old LaptopCare exports (<span style="font-family:monospace;">repair_export_*.json</span> — <span style="font-family:monospace;">job_type</span> + <span style="font-family:monospace;">rows</span>). Old job numbers like <span style="font-family:monospace;">RP_00009</span> are converted to <span style="font-family:monospace;">RP-00009</span>.</p>
 
         <div class="dashCard" style="margin-bottom:16px;">
           <div class="formGrid2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
@@ -2713,4 +2803,4 @@ Rejected by supplier"></textarea>
 
 
 
-<script src="app.js"></script>
+<script src="src/app.js"></script>
