@@ -2583,133 +2583,319 @@
   }
   function openPrint(doc, kind) {
     const co = (bizDB && bizDB.company) || {};
-    const fmt = Object.assign(docFormatDefaults(), (bizDB && (kind === "QUOTATION" ? (bizDB.quoteFormat || bizDB.docFormat) : bizDB.docFormat)) || {});
-    const sheet = $("printSheet");
-    if (!classicSheetHTML && sheet.querySelector("#printDocTitleEl")) classicSheetHTML = sheet.innerHTML;
-    if (fmt.style === "proposal" || kind === "QUOTATION") {
-      sheet.style.fontFamily = fmt.font;
-      sheet.style.maxWidth = "";
-      const isAccDoc = kind === "QUOTATION" && doc.qkind === "acc";
-      sheet.innerHTML = isAccDoc ? buildAccHtml(Object.assign({}, doc, { kindWord: kind }), fmt, { company: co }) : buildProposalHtml(Object.assign({}, doc, { kindWord: kind }), fmt, { company: co });
-      if (isAccDoc) requestAnimationFrame(() => { const bx = sheet.querySelector("#accFitBox"); if (bx) { fitAccBox(bx, 1031); setTimeout(() => fitAccBox(bx, 1031), 350); } });
-      $("printModalEl").classList.remove("letterMode");
-      $("printModalEl").classList.remove("jobMode");
-      $("printModalEl").hidden = false;
-      window.scrollTo({ top: 0 });
+    if (kind === "QUOTATION") {
+      const fmt = Object.assign(docFormatDefaults(), (bizDB && (bizDB.quoteFormat || bizDB.docFormat)) || {});
+      const isAccDoc = doc.qkind === "acc";
+      const inner = isAccDoc ? buildAccHtml(Object.assign({}, doc, { kindWord: kind }), fmt, { company: co }) : buildProposalHtml(Object.assign({}, doc, { kindWord: kind }), fmt, { company: co });
+      sysWrapPrint(inner, 12, "Quotation " + (doc.number || ""));
       return;
     }
-    if (!sheet.querySelector("#printDocTitleEl") && classicSheetHTML) sheet.innerHTML = classicSheetHTML;
-    sheet.style.fontFamily = fmt.font;
-    sheet.style.maxWidth = ""; // A4 size (210 x 297mm) comes from CSS
-    sheet.style.setProperty("--docAccent", fmt.accent);
-    sheet.style.setProperty("--docAccentSoft", fmt.accent + "22");
-    sheet.dataset.layout = fmt.layout;
-    $("printDocTitleEl").style.fontSize = fmt.titleSize + "px";
-    const pcnEl = $("printCompanyNameEl");
-    if (pcnEl) pcnEl.style.fontSize = (fmt.companySize || 23) + "px";
-    [["printThItem", fmt.itemLabel], ["printThQty", fmt.qtyLabel], ["printThRate", fmt.rateLabel], ["printThAmount", fmt.amountLabel]].forEach(pair => { const thEl = $(pair[0]); if (thEl && pair[1]) thEl.textContent = pair[1]; });
-    const printLogoEl = $("printLogoEl");
-    if (fmt.showLogo !== false && co.logo) {
-      printLogoEl.src = co.logo;
-      printLogoEl.hidden = false;
-      printLogoEl.style.height = fmt.logoSize + "px";
-    } else {
-      printLogoEl.hidden = true;
-    }
-    $("printCompanyNameEl").textContent = co.name || "Your Company";
-    const phoneDisp = (fmt.phoneText || "").trim() || co.phone || "";
-    const metaLines = [co.address, [phoneDisp, co.email].filter(Boolean).join(" · ")].filter(Boolean);
-    $("printCompanyMetaEl").textContent = metaLines.join("\n");
-    const descEl = $("printDescEl");
-    descEl.textContent = (fmt.descriptionText || "").trim();
-    descEl.hidden = !descEl.textContent || fmt.showDesc === false;
-    $("printCustomerLabelEl").textContent = (fmt.customerLabel || "").trim() || (kind === "QUOTATION" ? "Quoted to" : "Billed to");
-    $("printDocTitleEl").textContent = (fmt.titleText || "").trim() || kind;
-    $("printMetaEl").innerHTML = "";
-    const meta = el("div");
-    meta.innerHTML = "";
-    const numLine = document.createElement("div");
-    numLine.innerHTML = "<b>" + (kind === "QUOTATION" ? "Quotation" : "Invoice") + " no:</b> ";
-    numLine.appendChild(document.createTextNode(doc.number));
-    meta.appendChild(numLine);
-    $("printMetaEl").appendChild(meta);
-
-    $("printCustomerEl").textContent = (doc.customer && doc.customer.name) || "—";
-    const subLines = [];
-    if (doc.customer && doc.customer.address) subLines.push(doc.customer.address);
-    if (doc.customer && doc.customer.phone) subLines.push(doc.customer.phone);
-    $("printCustomerSubEl").textContent = subLines.join("\n");
-
-    $("printDateLabelEl").textContent = kind === "QUOTATION" ? "Quotation date" : "Invoice date";
-    $("printDateEl").textContent = fmtDate(doc.date);
-    $("printDueEl").textContent = (doc.dueDate && fmt.showDue !== false) ? ((kind === "QUOTATION" ? "Valid until: " : "Due date: ") + fmtDate(doc.dueDate)) : "";
-
-    const tbody = $("printItemsBodyEl");
-    tbody.innerHTML = "";
-    (doc.items || []).forEach(it => {
-      const tr = el("tr");
-      tr.appendChild(el("td", "", it.name));
-      const q = el("td", "r", String(it.qty)); q.style.textAlign = "right";
-      const r = el("td", "r", fmtMoney(it.rate)); r.style.textAlign = "right";
-      const a = el("td", "r", fmtMoney(it.qty * it.rate));
-      tr.appendChild(q); tr.appendChild(r); tr.appendChild(a);
-      tbody.appendChild(tr);
-      const specs = (it.specs || []).filter(s => s.k && s.v);
-      if (specs.length) {
-        const str = el("tr");
-        const std = el("td");
-        std.colSpan = 4;
-        std.appendChild(el("div", "printSpecsTitle", "Specifications"));
-        const tbl = el("table", "printSpecs");
-        specs.forEach(s => {
-          const sr = el("tr");
-          sr.appendChild(el("td", "", s.k));
-          sr.appendChild(el("td", "", s.v));
-          tbl.appendChild(sr);
-        });
-        std.appendChild(tbl);
-        str.appendChild(std);
-        tbody.appendChild(str);
-      }
-    });
-
-    [["printSubtotalLabelEl", fmt.subtotalLabel], ["printDiscountLabelEl", fmt.discountLabel], ["printTaxLabelEl", fmt.taxLabel], ["printTotalLabelEl", fmt.grandTotalLabel]].forEach(pair => { const lbEl = $(pair[0]); if (lbEl && pair[1]) lbEl.textContent = pair[1]; });
-    $("printSubtotalEl").textContent = fmtMoney(doc.subtotal || 0);
-    const hasDisc = (Number(doc.discount) || 0) > 0 && fmt.showDiscount !== false;
-    $("printDiscountRowEl").hidden = !hasDisc;
-    if (hasDisc) $("printDiscountEl").textContent = "− " + fmtMoney(doc.discount);
-    $("printTaxRowEl").hidden = fmt.showTax === false;
-    $("printTaxEl").textContent = fmtMoney(doc.taxAmount || 0) + ((Number(doc.taxRate) || 0) ? " (" + doc.taxRate + "%)" : "");
-    $("printTotalEl").textContent = fmtMoney(doc.total || 0);
-
-    const notesParts = [];
-    if (doc.notes) notesParts.push(doc.notes);
-    if (doc.warrantyMonths > 0) notesParts.push("Warranty: " + doc.warrantyMonths + " month(s) on supplied items.");
-    const notesEl = $("printNotesEl");
-    notesEl.textContent = notesParts.join("\n");
-    notesEl.hidden = !notesParts.length || fmt.showNotes === false;
-    $("printFootEl").textContent = (fmt.footerText || "Thank you for your business.") + (phoneDisp ? "  ·  " + phoneDisp : "");
-
-    $("printTermsTitleEl").textContent = (fmt.termsTitle || "").trim() || "Terms & Conditions";
-    const termsBodyEl = $("printTermsEl");
-    termsBodyEl.textContent = (fmt.termsText || "").trim();
-    $("printTermsWrapEl").hidden = !termsBodyEl.textContent || fmt.showTerms === false;
-    $("printSignTextEl").textContent = (fmt.signatureText || "").trim() || "Authorised Signature";
-    $("printSignWrapEl").hidden = fmt.showSign === false;
-    reorderSheetSections(sheet, sheet.querySelector(".printCols"), {
-      desc: [$("printDescEl")],
-      items: [sheet.querySelector(".printTable"), sheet.querySelector(".printTotals")],
-      notes: [$("printNotesEl")],
-      terms: [$("printTermsWrapEl")],
-      sign: [$("printSignWrapEl")]
-    }, fmt.sectionOrder, DOC_SECTION_DEFS);
-    $("printModalEl").classList.remove("letterMode");
-    $("printModalEl").classList.remove("jobMode");
-    $("printModalEl").hidden = false;
-    window.scrollTo({ top: 0 });
+    const fmt = Object.assign(docFormatDefaults(), (bizDB && bizDB.docFormat) || {});
+    sysShowPreview(sysInvoiceDoc(doc, fmt, co, true), sysInvoiceDoc(doc, fmt, co, false));
   }
   $("printCloseBtn").addEventListener("click", () => { $("printModalEl").hidden = true; });
-  $("printNowBtn").addEventListener("click", () => window.print());
+  $("printNowBtn").addEventListener("click", () => {
+    const m = $("printModalEl");
+    if (m && m.classList.contains("sysMode") && !m.classList.contains("letterMode") && sysPrintHtml) sysSlipPrint(sysPrintHtml);
+    else window.print();
+  });
+  // ================= SYSTEM print engine (standalone A4 documents) =================
+  // Print rendering follows the attached SYSTEM-main templates: a complete
+  // standalone HTML document with @page A4 margins, printed through a hidden
+  // iframe (the SYSTEM slipPrintDoc method). Editors/data are unchanged.
+  let sysPrintHtml = null;
+  function exitSysPreview() {
+    const m = $("printModalEl"); if (m) m.classList.remove("sysMode");
+    const f = $("sysPrintPreviewEl"); if (f) { f.hidden = true; f.removeAttribute("srcdoc"); }
+    sysPrintHtml = null;
+  }
+  function sysSlipPrint(html) {
+    const f = document.createElement("iframe");
+    f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    document.body.appendChild(f);
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+    setTimeout(() => {
+      try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {}
+      setTimeout(() => f.remove(), 60000);
+    }, 500);
+  }
+  function sysShowPreview(previewHtml, printHtml) {
+    const m = $("printModalEl");
+    m.classList.remove("letterMode"); m.classList.remove("jobMode"); m.classList.add("sysMode");
+    m.hidden = false;
+    const f = $("sysPrintPreviewEl");
+    if (f) { f.hidden = false; f.srcdoc = previewHtml || printHtml; }
+    sysPrintHtml = printHtml || previewHtml;
+    window.scrollTo({ top: 0 });
+  }
+  function sysFitJs(HHmm, Mmm) {
+    const H = Math.round((HHmm - 2 * Mmm) * 3.7795) - 10;
+    return "<script>(function(){var f=document.getElementById('fitbox');if(!f)return;var H=" + H + ";function fit(){f.style.zoom=1;var h=f.getBoundingClientRect().height,z=1,k=0;while(h>H-4&&k<12){z=z*((H-6)/h);f.style.zoom=z.toFixed(4);h=f.getBoundingClientRect().height;k++}}fit();window.addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);var im=f.querySelectorAll('img');for(var i=0;i<im.length;i++)im[i].addEventListener('load',fit)})()<\/script>";
+  }
+  function sysFontLink() { return '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">'; }
+  // Wrap an existing inline-style builder HTML (quotation / PO / proforma / advance)
+  // in a standalone A4 document with the SYSTEM fit-to-one-page script.
+  function sysInlineDoc(inner, opts) {
+    const o = opts || {}, M = o.margin != null ? o.margin : 12, pv = !!o.pv;
+    const css = "@page{size:A4;margin:" + M + "mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+      "html,body{margin:0;padding:0}body{font:12px/1.4 Arial,Helvetica,sans-serif;color:#000;" + (pv ? "background:#dfe3e8;" : "") + "}" +
+      ".sheet{" + (pv ? "width:210mm;min-height:297mm;padding:" + M + "mm;background:#fff;margin:0 auto;" : "") + "}";
+    return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + jobEsc(o.title || "Document") + "</title>" + sysFontLink() + "<style>" + css + "</style></head><body><div class=\"sheet\"><div id=\"fitbox\">" + inner + "</div></div>" + sysFitJs(297, M) + "</body></html>";
+  }
+  function sysWrapPrint(inner, margin, title) {
+    sysShowPreview(sysInlineDoc(inner, { margin: margin, title: title, pv: true }), sysInlineDoc(inner, { margin: margin, title: title, pv: false }));
+  }
+  function sysWtyText(m) {
+    m = +m || 0; if (!m) return "";
+    return m % 12 === 0 ? (m / 12) + (m === 12 ? " YEAR" : " YEARS") : m + (m === 1 ? " MONTH" : " MONTHS");
+  }
+  // ---------- INVOICE (SYSTEM invDoc, A4) ----------
+  function sysInvoiceDoc(doc, fmtIn, coIn, pv) {
+    const fmt = Object.assign(docFormatDefaults(), fmtIn || {});
+    const co = coIn || ((bizDB && bizDB.company) || {});
+    const esc = jobEsc;
+    const M = 10, W = 210, H = 297;
+    let fs = Number(fmt.bodySize) || 12; if (fs > 13) fs = 12;
+    const nameSize = Math.max(18, Math.min(30, Number(fmt.companySize) || 26));
+    const titleSize = Math.max(16, Math.min(40, Number(fmt.titleSize) || 26));
+    const logoH = Math.min(Number(fmt.logoSize) || 80, 110);
+    const cust = doc.customer || {};
+    const stockByName = {};
+    ((bizDB && bizDB.stock) || []).forEach(s => { if (s && s.name) stockByName[String(s.name).toLowerCase()] = s; });
+    const custCode = (() => {
+      const rec = ((bizDB && bizDB.customers) || []).find(c => c && String(c.name || "").trim().toLowerCase() === String(cust.name || "").trim().toLowerCase() && String(cust.name || "").trim());
+      return rec && rec.code ? String(rec.code) : "";
+    })();
+    const items = (doc.items || []).map(it => {
+      const st = stockByName[String(it.name || "").toLowerCase()];
+      const serials = (it.serials || []).map(x => (typeof x === "string" ? x : (x && x.serial != null ? String(x.serial) : ""))).filter(Boolean);
+      return {
+        code: it.sku || (st && st.sku && st.sku !== "—" ? String(st.sku) : ""),
+        desc: it.name || "",
+        details: (it.specs || []).filter(s => s && String(s.k || "").trim() && String(s.v || "").trim()).map(s => s.k + ": " + s.v).join("\n"),
+        serials: serials, qty: it.qty, price: Number(it.rate) || 0,
+        amount: (Number(it.qty) || 0) * (Number(it.rate) || 0)
+      };
+    });
+    const showC = items.some(i => i.code);
+    const showW = (Number(doc.warrantyMonths) || 0) > 0;
+    const serList = (arr) => arr.map(t => "<div>" + esc(t) + "</div>").join("");
+    const rows = items.map(l =>
+      "<tr>" + (showC ? "<td>" + esc(l.code) + "</td>" : "") +
+      "<td>" + esc(l.desc) + (l.details ? "<div class=\"dt\">" + esc(l.details).replace(/\n/g, "<br>") + "</div>" : "") + (l.serials.length ? serList(l.serials) : "") + "</td>" +
+      (showW ? "<td style=\"text-align:center;white-space:nowrap\">" + esc(sysWtyText(doc.warrantyMonths)) + "</td>" : "") +
+      "<td class=\"r\">" + esc(l.qty != null ? l.qty : "") + "</td><td class=\"r\">" + fmtMoneyPlain(l.price) + "</td><td class=\"r\">" + fmtMoneyPlain(l.amount) + "</td></tr>"
+    ).join("");
+    const cw = [];
+    if (showC) cw.push(13);
+    cw.push(100 - (showC ? 13 : 0) - (showW ? 11 : 0) - 37);
+    if (showW) cw.push(11);
+    cw.push(6, 15, 16);
+    let acc = 0;
+    const vlines = cw.slice(0, -1).map(w => { acc += w; return "<div class=\"vl\" style=\"left:" + acc + "%\"></div>"; }).join("");
+    const colg = "<colgroup>" + cw.map(w => "<col style=\"width:" + w + "%\">").join("") + "</colgroup>";
+    const pays = Array.isArray(doc.payments) ? doc.payments : [];
+    const paidTot = pays.reduce((a, p) => a + (Number(p.amt != null ? p.amt : p.amount) || 0), 0);
+    const bal = Math.max(0, (Number(doc.total) || 0) - paidTot);
+    const payRows = pays.length
+      ? pays.map(p => "<tr class=\"pr\"><td>" + esc((p.m || p.method || "Payment") + ((p.ref ? " (" + p.ref + ")" : ""))) + "</td><td>" + fmtMoneyPlain(p.amt != null ? p.amt : p.amount) + "</td></tr>").join("") +
+        (bal > 0.005 ? "<tr class=\"pr\"><td>Balance</td><td>" + fmtMoneyPlain(bal) + "</td></tr>" : "")
+      : "";
+    const totRows = (Number(doc.discount) || 0) > 0
+      ? "<tr><td>Subtotal</td><td>" + fmtMoneyPlain(doc.subtotal || 0) + "</td></tr><tr><td>Discount</td><td>" + fmtMoneyPlain(doc.discount) + "</td></tr>"
+      : "";
+    const taxRow = (Number(doc.taxAmount) || 0) > 0
+      ? "<tr><td>Tax" + ((Number(doc.taxRate) || 0) ? " (" + doc.taxRate + "%)" : "") + "</td><td>" + fmtMoneyPlain(doc.taxAmount) + "</td></tr>"
+      : "";
+    const tot = "<table class=\"tt\">" + totRows + taxRow + "<tr class=\"g\"><td>Total</td><td>" + fmtMoneyPlain(doc.total) + "</td></tr>" + payRows + "</table>";
+    const termsTxt = (fmt.termsText || "").trim();
+    const termsBlk = (fmt.showTerms !== false && termsTxt)
+      ? "<div class=\"tm\"><b><u>" + esc((fmt.termsTitle || "").trim() || "TERMS & CONDITIONS") + "</u></b><div>" + esc(termsTxt).replace(/\n/g, "<br>") + "</div></div>"
+      : "";
+    const notesBlk = (doc.notes || "").trim()
+      ? "<div style=\"margin-top:6px;font-size:" + (fs * 0.92) + "px;white-space:pre-line;\">" + esc(doc.notes) + "</div>"
+      : "";
+    const footerTxt = (fmt.footerText || "").trim() || "Thank you for your business.";
+    let sigR = (fmt.signatureText || "").trim();
+    if (!sigR || sigR === "Authorised Signature") sigR = "Customer signature";
+    const sigLabels = ["Prepared by", sigR].filter(Boolean);
+    const sig = (fmt.showSign !== false && sigLabels.length)
+      ? "<div class=\"sGrow\"><div class=\"sg\">" + sigLabels.map(x => "<div>" + esc(x) + "</div>").join("") + "</div></div>"
+      : "";
+    const cl = (x) => (x ? "<div>" + esc(x) + "</div>" : "");
+    const contact = [
+      co.phone ? "Mob : " + co.phone : "",
+      co.email ? "Email : " + co.email : "",
+      co.website ? "Website : " + co.website : ""
+    ].filter(Boolean).map(esc).join("&nbsp;&nbsp;&nbsp;");
+    const comp = "<div><div class=\"nm\">" + esc(co.name || "Your Company") + "</div>" +
+      String(co.address || "").split("\n").filter(Boolean).map(cl).join("") +
+      (contact ? "<div>" + contact + "</div>" : "") + "</div>";
+    const logo = (fmt.showLogo !== false && co.logo)
+      ? "<img src=\"" + co.logo + "\" alt=\"\" style=\"height:" + logoH + "px;width:auto;max-width:100%;display:block\">"
+      : "";
+    const head = fmt.layout === "center"
+      ? "<div class=\"c\">" + logo + comp + "</div>"
+      : fmt.layout === "left"
+        ? "<div class=\"hd\"><div class=\"co\">" + logo + comp + "</div></div>"
+        : "<div class=\"hd\"><div>" + comp + "</div><div>" + logo + "</div></div>";
+    const titleTxt = (fmt.titleText || "").trim() || "INVOICE";
+    const termsVal = doc.dueDate ? "Due " + doc.dueDate : (doc.status || "");
+    const meta = "<table class=\"mt\">" +
+      "<tr><th>Invoice #</th><td>" + esc(doc.number || "") + "</td></tr>" +
+      "<tr><th>Date</th><td>" + esc(doc.date || "") + "</td></tr>" +
+      "<tr><th>Terms</th><td>" + esc(termsVal) + "</td></tr>" +
+      "<tr><th>PO No</th><td>" + esc(doc.poNo || "") + "</td></tr>" +
+      "<tr><th>Rep Code</th><td>" + esc(doc.rep || "") + "</td></tr></table>";
+    const custBlk = "<div class=\"cbox\"><div class=\"cr\"><span>Customer :</span><span>" + esc(custCode) + "</span></div>" +
+      "<div class=\"cn\">" + esc(cust.name || "") + "</div>" +
+      (cust.address ? "<div>" + esc(cust.address).replace(/\n/g, "<br>") + "</div>" : "") +
+      (cust.phone ? "<div>" + esc(cust.phone) + "</div>" : "") + "</div>";
+    const css = "@page{size:A4;margin:" + M + "mm}" +
+      "*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+      "html,body{margin:0}" +
+      "body{font:" + fs + "px/1.4 Arial,Helvetica,sans-serif;color:#000;" + (pv ? "background:#dfe3e8;" : "") + "}" +
+      ".sheet{" + (pv ? "width:" + W + "mm;padding:" + M + "mm;background:#fff;margin:0 auto;" : "width:" + (W - 2 * M) + "mm;") + "}" +
+      ".pg{display:flex;flex-direction:column;width:100%;min-height:" + (H - 2 * M - 2) + "mm;overflow-x:clip;border:1.5px solid #000;padding:4mm}" +
+      ".sGrow{margin-top:auto}" +
+      ".nm{font-size:" + nameSize + "px;font-weight:700;line-height:1.15;margin-bottom:2px}" +
+      ".ti{font-size:" + titleSize + "px;text-align:center;text-decoration:underline;margin:6px 0 4px;letter-spacing:1px;white-space:pre-wrap}" +
+      ".hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.co{display:flex;gap:14px;align-items:flex-start}.c{text-align:center}" +
+      ".mrow{display:flex;gap:16px;align-items:flex-start;margin-top:6px}.mrow>.cw{flex:1}.mrow>.mw{width:40%}" +
+      ".cbox{border:1.5px solid #000;border-radius:14px;padding:6px 12px;min-height:26mm;height:100%}.cr{display:flex;justify-content:space-between}.cn{margin-top:4px;font-weight:600}" +
+      ".mt{border-collapse:collapse;width:100%}.mt th{text-align:left;padding:3px 8px 3px 0;white-space:nowrap}.mt td{padding:3px 0}" +
+      ".itbox{position:relative;flex:1 0 auto;min-height:60mm;border:1.5px solid #000;margin-top:10px}" +
+      ".itbox .vl{position:absolute;top:0;bottom:0;border-left:1px solid #000;z-index:0}" +
+      ".it{position:relative;z-index:1;width:100%;border-collapse:collapse;table-layout:fixed}" +
+      ".it th{border-bottom:1.5px solid #000;padding:4px 6px;text-align:center}" +
+      ".it td{padding:3px 6px;vertical-align:top;overflow-wrap:anywhere}" +
+      ".r{text-align:right}.dt{font-size:.9em}" +
+      ".btm{display:flex;justify-content:flex-end;gap:12px;margin-top:6px;align-items:flex-start}.btm>.tt2{width:44%}.tfull{margin-top:8px}" +
+      ".tm{font-size:9px;line-height:1.3}" +
+      ".tt{border-collapse:collapse;width:100%}.tt td{border:1.5px solid #000;padding:4px 8px}.tt td:last-child{text-align:right}.tt tr.g td{font-weight:700}.tt tr.pr td{font-size:.92em;padding:2px 8px}" +
+      ".sg{display:flex;justify-content:space-between;gap:20px;margin-top:26px}.sg div{border-top:1px solid #000;padding-top:3px;flex:1;text-align:center}";
+    const html = "<div class=\"sheet\"><div class=\"pg\">" + head +
+      "<div class=\"ti\">" + esc(titleTxt) + "</div>" +
+      "<div class=\"mrow\"><div class=\"cw\">" + custBlk + "</div><div class=\"mw\">" + meta + "</div></div>" +
+      "<div class=\"itbox\">" + vlines + "<table class=\"it\">" + colg + "<thead><tr>" +
+      (showC ? "<th>Code</th>" : "") + "<th>Item Description</th>" + (showW ? "<th>Wty</th>" : "") + "<th>Qty</th><th>Unit Price</th><th>Amount</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      notesBlk +
+      "<div class=\"btm\"><div class=\"tt2\">" + tot + "</div></div>" +
+      (termsBlk ? "<div class=\"tfull\">" + termsBlk + "</div>" : "") +
+      "<p style=\"text-align:center;margin:10px 0 0\">" + esc(footerTxt) + "</p>" +
+      sig + "</div></div>";
+    return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + esc(doc.number || "Invoice") + "</title>" + sysFontLink() + "<style>" + css + "</style></head><body>" + html + "</body></html>";
+  }
+  // ---------- JOB NOTE (SYSTEM jobDoc, A4) ----------
+  function sysJobDoc(job, fmtIn, coIn, pv) {
+    const fmt = Object.assign(jobFormatDefaults(), fmtIn || {});
+    const co = coIn || ((bizDB && bizDB.company) || {});
+    const j = job || {};
+    const esc = jobEsc;
+    const A = fmt.accent || "#e8731a";
+    const M = 7;
+    let fs = Number(fmt.bodySize) || 10.5; if (fs >= 12.5) fs = 10.5;
+    const W = 210 - 2 * M, H = 297 - 2 * M;
+    const G = { border: "#6a6a6a", headBg: "#e8e8e8", headText: "#111111", label: "#111111", value: "#111111", line: "#c4c4c4", title: "#1d2b3a", subtitle: "#444444", box: "#444444" };
+    const bc = G.border, hb = G.headBg, ht = G.headText, lc = G.label, vc = G.value, ln = G.line, cbc = G.box;
+    const ff = "Arial, Helvetica, sans-serif";
+    const coName = co.name || "Your Company";
+    const addr = String(co.address || "").split("\n").filter(Boolean).join(", ");
+    const phoneDisp = (fmt.phoneText || "").trim() || co.phone || "";
+    const contact = phoneDisp ? "Contact: " + phoneDisp : "";
+    const foot = (fmt.footerText || "").trim() || [coName, addr, co.phone || ""].filter(Boolean).join("   |   ");
+    const logo = (fmt.showLogo && co.logo) ? co.logo : "";
+    const titleTxt = fmt.showTitle === false ? "" : ((fmt.titleText || "").trim() || "JOB NOTE");
+    const subtitleTxt = fmt.showSubtitle === false ? "" : ((fmt.subtitleText || "").trim() || "SERVICE INTAKE / REPAIR RECORD");
+    const titlePx = Math.min(Number(fmt.titleSize) || Math.round(fs * 2.6), 36);
+    const secTitle = (keyName, defTitle) => {
+      const rawTitles = fmt.sectionTitles || {};
+      const raw = rawTitles[keyName];
+      return (raw === undefined ? defTitle : String(raw)).trim();
+    };
+    const lb = (t) => "<b>" + esc(t) + "</b>";
+    const cell = (l, v, fl) => "<div class=\"gc\" style=\"flex:" + (fl || 1) + "\">" + lb(l) + "<span class=\"v\">" + esc(v) + "</span></div>";
+    const sec = (keyName, defTitle, body, cls) => {
+      const t = secTitle(keyName, defTitle);
+      return "<div class=\"sec" + (cls ? " " + cls : "") + "\">" + (t ? "<div class=\"sh\">" + esc(t) + "</div>" : "") + body + "</div>";
+    };
+    const ci = (list, selArr, otherTxt) =>
+      list.map(x => "<span class=\"ci\"><i class=\"cb\">" + ((selArr || []).includes(x) ? "&#10003;" : "") + "</i>" + esc(x) + (/other/i.test(x) && otherTxt ? ": <u>" + esc(otherTxt) + "</u>" : "") + "</span>").join("");
+    const rich = (v, color) => "<div style=\"color:" + color + "\">" + esc(v || "").replace(/\n/g, "<br>") + "</div>";
+    const selectedTech = (j.technicians || []).filter(Boolean).join(", ");
+    const custDisp = (j.customer || "") + (j.customerCode ? "  (" + j.customerCode + ")" : "");
+    const dtDisp = j.dateTime ? String(j.dateTime).replace("T", " ") : "";
+    const rbName = (j.receivedByName || "").trim() || (j.technicians && j.technicians[0]) || "STAFF";
+    const js2 = (bizDB && bizDB.jobSettings) || {};
+    const rulesDefault = "A hard disk or operating system failure may require formatting and cause data loss. Please back up important data and programs before handing over any device. {COMPANY} WILL NOT BE RESPONSIBLE FOR LOSS OF DATA. Customers will be informed when repairs are complete and are requested to collect items within 14 days. Items uncollected after 30 days may incur storage charges; the original collection and disposal conditions apply.";
+    const rulesTxt = (((js2.rules != null ? js2.rules : "") || "").trim() || rulesDefault).replace(/\{COMPANY\}/g, String(coName || "THE COMPANY").toUpperCase());
+    const css = "@page{size:A4;margin:" + M + "mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+      "html,body{margin:0}body{font:" + fs + "px/1.3 " + ff + ";color:" + vc + ";" + (pv ? "background:#dfe3e8;" : "") + "}" +
+      ".sheet{" + (pv ? "width:210mm;padding:" + M + "mm;background:#fff;margin:0 auto;min-height:297mm;" : "width:" + W + "mm;") + "}" +
+      ".jp{display:flex;flex-direction:column;min-height:" + (H - 2) + "mm;width:100%;border-top:2.2mm solid " + A + "}" +
+      ".jh{display:flex;justify-content:space-between;align-items:center;padding:1.6mm 0 .7mm}.jh img{display:block}" +
+      ".t1{font-size:" + titlePx + "px;font-weight:800;letter-spacing:1px;text-align:right;color:" + G.title + "}.t2{font-size:" + (fs * 0.85) + "px;letter-spacing:.6px;text-align:right;color:" + G.subtitle + "}" +
+      ".jc{display:flex;justify-content:space-between;align-items:flex-end;padding:.7mm 0 1.3mm;border-bottom:1.5px solid " + A + "}.jc b{font-size:" + (fs * 1.25) + "px}.ct{color:" + A + ";font-weight:800;font-size:" + (fs * 1.1) + "px}" +
+      ".sec{margin-top:1.8mm;border:1px solid " + bc + "}.sh{background:" + hb + ";color:" + ht + ";border-left:3mm solid " + A + ";padding:1mm 2.5mm;font-weight:800;letter-spacing:.4px;border-bottom:1px solid " + bc + "}" +
+      ".gr{display:flex;border-bottom:1px solid " + bc + ";min-height:6.5mm}.gr:last-child{border-bottom:0}" +
+      ".gc{display:flex;align-items:flex-end;gap:2.5mm;padding:.8mm 2.5mm;border-right:1px solid " + bc + "}.gc:last-child{border-right:0}.gc b{white-space:nowrap;font-size:" + (fs * 0.92) + "px;color:" + lc + "}" +
+      ".v{flex:1;border-bottom:1px solid " + ln + ";min-height:4.6mm;padding:0 1mm;overflow-wrap:anywhere;color:" + vc + "}" +
+      ".chk2{display:flex;align-items:center;gap:6mm;flex-wrap:wrap;padding:1.2mm 3mm;border-bottom:1px solid " + bc + ";min-height:6.5mm}.chk2:last-child{border-bottom:0}.chk2>b{min-width:25mm;font-size:" + (fs * 0.92) + "px;color:" + lc + "}" +
+      ".ci{display:inline-flex;align-items:center;gap:1.8mm;margin-right:4mm}.cb{display:inline-block;width:4.2mm;height:4.2mm;border:1.2px solid " + cbc + ";color:" + cbc + ";text-align:center;line-height:3.6mm;font-style:normal;font-weight:700;font-size:" + (fs * 1.1) + "px;font-family:'Segoe UI Symbol','DejaVu Sans',Arial,sans-serif}" +
+      ".is{display:flex;border-bottom:1px solid " + bc + "}.is>b{width:31mm;padding:.8mm 2.5mm;border-right:1px solid " + bc + ";font-size:" + (fs * 0.92) + "px;color:" + lc + "}" +
+      ".rich{white-space:normal}.rich p{margin:0}.rich ul,.rich ol{margin:0 0 0 5mm;padding:0}.rich img{max-width:100%}" +
+      ".sigbox{padding:1.5mm 3mm;display:flex;justify-content:space-between;gap:8mm;align-items:flex-end;min-height:20mm}.sigbox .received{flex:1;padding-bottom:.6mm}.sigline{border-top:1px solid " + cbc + ";min-width:52mm;text-align:center;padding-top:.5mm;font-size:" + (fs * 0.72) + "px;color:" + lc + "}.handSig{width:62mm}" +
+      ".ruled{flex:1;line-height:5.1mm;min-height:24mm;padding:0 3mm;white-space:pre-wrap;background-image:linear-gradient(to bottom,transparent calc(5.1mm - 1px)," + ln + " calc(5.1mm - 1px));background-size:100% 5.1mm}" +
+      ".txt{padding:1.1mm 2.5mm;font-size:" + (fs * 0.76) + "px;line-height:1.25;color:" + vc + "}" +
+      ".sigrow{display:flex;justify-content:flex-end;gap:10mm;align-items:flex-end;padding:0 3mm 1.5mm}.sgcol{min-width:48mm;text-align:center}.sgcol img{display:block;margin:0 auto 0;height:12mm;max-width:100%;object-fit:contain}.sgcol .sn{font-size:" + (fs * 0.8) + "px;color:" + vc + "}.sgcol .sl{border-top:1px solid " + cbc + ";font-size:" + (fs * 0.72) + "px;padding-top:.5mm;color:" + lc + "}" +
+      ".foot{margin-top:auto;background:" + A + ";color:#fff;font-weight:800;font-size:" + (fs * 0.85) + "px;padding:1.6mm 3mm;display:flex;justify-content:space-between;gap:6mm}" +
+      ".sgs{flex:1 1 0;max-height:30mm;min-height:14mm;display:flex;flex-direction:column}.sgs .txt{flex:1;padding-bottom:2mm}" +
+      ".spacer{height:2.6mm}";
+    const parts = {};
+    parts.customer = sec("customer", "CUSTOMER PROFILE",
+      "<div class=\"gr\">" + cell("DATE / TIME", dtDisp, 1) + cell("JOB NO", j.jobNo || "", 1) + "</div>" +
+      "<div class=\"gr\">" + cell("CUSTOMER", custDisp, 1) + cell("MOBILE", j.mobile || "", 1) + "</div>" +
+      "<div class=\"gr\">" + cell("EMAIL", j.email || "", 1) + cell("WHATSAPP", j.whatsapp || "", 1) + "</div>" +
+      "<div class=\"gr\">" + cell("PURCHASING DATE", j.purchaseDate || "", 1) + cell("INVOICE NO", j.invoiceNo || "", 1) + "</div>" +
+      "<div class=\"gr\"><div class=\"gc\" style=\"flex:1\">" + lb("TECHNICIAN / HANDLER") + "<span class=\"v\" style=\"color:#111111;font-weight:700\">" + esc(selectedTech) + "</span></div></div>" +
+      ((j.supplier || j.supplierStatus) ? "<div class=\"gr\"><div class=\"gc\" style=\"flex:1\">" + lb("SUPPLIER / HAND-OVER") + "<span class=\"v\">" + esc([j.supplier || "", j.supplierStatus || ""].filter(Boolean).join(" — ")) + "</span></div></div>" : ""));
+    parts.product = sec("product", "PRODUCT PROFILE",
+      "<div class=\"chk2\">" + lb("PRODUCT") + ci(JOB_PRODUCT_OPTIONS, j.products, j.otherProduct) + "</div>" +
+      "<div class=\"gr\">" + cell("BRAND / MODEL", j.brandModel || j.product || "", 1) + cell("ITEM / REFERENCE", j.itemRef || "", 1) + "</div>" +
+      "<div class=\"gr\">" + cell("SERIAL NO.", j.serial || "", 1) + cell("PRODUCT ID", j.productId || "", 1) + "</div>" +
+      "<div class=\"is\">" + lb("ISSUE REPORTED") + "<div class=\"ruled rich\">" + rich(j.issue || "", "#d00000") + "</div></div>" +
+      "<div class=\"chk2\">" + lb("SERVICE TYPE") + ci(JOB_SERVICE_OPTIONS, j.serviceTypes, j.otherServiceType || "") + "</div>" +
+      "<div class=\"chk2\">" + lb("ACCESSORIES") + ci(JOB_ACCESSORY_OPTIONS, j.accessories, j.otherAccessories) + "</div>" +
+      "<div class=\"chk2\">" + lb("WORK TYPE") + ci(JOB_WORK_OPTIONS, j.workTypes, j.otherWorkType) + "</div>");
+    parts.remarks = sec("remarks", "REMARKS / CONDITION NOTES",
+      "<div class=\"ruled rich\" style=\"min-height:20mm;padding-top:0\">" + rich(j.remarks || "", "#d00000") + "</div>");
+    parts.rules = sec("rules", "RULES & REGULATIONS",
+      "<div class=\"txt\">" + esc(rulesTxt).replace(/\n/g, "<br>") + "</div>");
+    const staffSig = (j.signature && /^data:image\//.test(j.signature)) ? "<img src=\"" + j.signature + "\" alt=\"\">" : "";
+    parts.authorization = sec("authorization", "CUSTOMER AUTHORIZATION",
+      "<div class=\"txt\" style=\"display:flex;justify-content:space-between;gap:8mm;align-items:flex-end\"><span>" + esc("I agree to the conditions stated above and authorize inspection / repair.") + "</span>" +
+      "<span class=\"sigrow\" style=\"padding:0\">" +
+      "<div class=\"sgcol\">" + staffSig + "<div class=\"sl\">" + esc("RECEIVED BY (" + String(rbName || "STAFF").toUpperCase() + ")") + "</div></div>" +
+      "<div class=\"sgcol\"><div class=\"sl\">CUSTOMER SIGNATURE</div></div></span></div>", "sgs");
+    parts.delivery = sec("delivery", "DELIVERY ACKNOWLEDGEMENT",
+      "<div class=\"txt\">" + esc("I received the above item(s) in good condition.") + "</div>" +
+      "<div class=\"sigbox\"><div class=\"received\">" + lb("RECEIVED BY:") + " " + esc(j.receivedPerson || "") + "</div>" +
+      "<div class=\"sigline handSig\">RECEIVED PERSON SIGNATURE</div><div class=\"sigline\">DATE</div></div>", "sgs");
+    JOB_SECTION_DEFS.forEach(d => { if (fmt.showSections && fmt.showSections[d.key] === false) parts[d.key] = ""; });
+    const order = normalizeSectionOrder(fmt.sectionOrder, JOB_SECTION_DEFS);
+    const logoH = Math.min(Number(fmt.logoSize) || 60, 110);
+    const html = "<div class=\"sheet\"><div class=\"jp\">" +
+      "<div class=\"jh\"><div>" + (logo ? "<img src=\"" + logo + "\" style=\"height:" + logoH + "px\" alt=\"\">" : "") + "</div><div>" +
+      (titleTxt ? "<div class=\"t1\">" + esc(titleTxt) + "</div>" : "") +
+      (subtitleTxt ? "<div class=\"t2\">" + esc(subtitleTxt) + "</div>" : "") + "</div></div>" +
+      "<div class=\"jc\"><div><b>" + esc(coName) + "</b><div>" + esc(addr) + "</div>" +
+      (co.email ? "<div>Email: " + esc(co.email) + "</div>" : "") + "</div>" +
+      (contact ? "<div class=\"ct\">" + esc(contact) + "</div>" : "") + "</div>" +
+      order.map(k => parts[k] || "").join("") +
+      (fmt.showFooter === false ? "" : "<div class=\"spacer\"></div><div class=\"foot\"><span>" + esc(foot) + "</span></div>") +
+      "</div></div>";
+    return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + esc(j.jobNo || "Job note") + "</title>" + sysFontLink() + "<style>" + css + "</style></head><body>" + html + "</body></html>";
+  }
 
   // ================= lists =================
   function renderInvoices() {
@@ -2898,6 +3084,7 @@
     out.appendChild(sum);
   }
   function printDailySales() {
+    exitSysPreview();
     const from = $("dsFromInput").value, to = $("dsToInput").value;
     const rows = dailySalesRows(from, to);
     const sheet = $("printSheet");
@@ -2938,6 +3125,7 @@
     return { font: "Calibri, Arial, Helvetica, sans-serif", fontSize: 12, accent: "#323E4F", border: "#000000", headBg: "#f2f2f2", headText: "#000000", text: "#262626", title: "PROFORMA INVOICE", showLH: true, showLogo: true, terms: "This is a proforma invoice and not a tax invoice\nGoods will be released after payment\nPrices are valid until the date mentioned above", bankName: "", bankAcc: "", bankNo: "", showSign: true, sign1: "Customer signature", sign2: "Authorized by", aboutTitle: "DISCOVER US", about: "", banner: "" };
   }
   function showSheetPrint(html) {
+    exitSysPreview();
     const sheet = $("printSheet");
     if (!classicSheetHTML && sheet.querySelector("#printDocTitleEl")) classicSheetHTML = sheet.innerHTML;
     sheet.style.fontFamily = "Calibri, Arial, Helvetica, sans-serif";
@@ -3053,7 +3241,7 @@
     const models = String(doc.models || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
     const ln = '<div style="border-top:1px solid #bfbfbf;margin:' + (fs * 0.7) + 'px 0;"></div>';
     const row = (l, v) => v ? '<tr><td style="padding:2px 0;vertical-align:top;font-size:' + fs + 'px;width:34%;font-weight:700;color:' + fmt.accent + ';">' + jobEsc(l) + '</td><td style="padding:2px 0;vertical-align:top;font-size:' + fs + 'px;">' + jobEsc(String(v)).replace(/\n/g, ", ") + "</td></tr>" : "";
-    let h = '<div id="advFitBox" style="font-family:' + (fmt.font || "Calibri, Arial, sans-serif") + ";color:" + (fmt.text || "#262626") + ";font-size:" + fs + 'px;line-height:1.4;width:148mm;margin:0 auto;">';
+    let h = '<div id="advFitBox" style="font-family:' + (fmt.font || "Calibri, Arial, sans-serif") + ";color:" + (fmt.text || "#262626") + ";font-size:" + fs + 'px;line-height:1.4;width:100%;">';
     const logoHtml = (fmt.showLogo !== false && co.logo) ? '<img src="' + co.logo + '" alt="" style="display:block;height:38px;max-width:240px;object-fit:contain;">' : "";
     h += '<table style="width:100%;border-collapse:collapse;"><tr><td style="padding:0;vertical-align:middle;">' + logoHtml + '</td><td style="padding:0;vertical-align:middle;text-align:right;font-size:' + (fs * 1.7) + 'px;font-weight:700;color:' + fmt.accent + ';">' + jobEsc(fmt.title || "ADVANCE RECEIPT") + "</td></tr></table>";
     if (fmt.showLH !== false) {
@@ -3091,18 +3279,15 @@
   }
   function openPoPrint(doc) {
     const co = (bizDB && bizDB.company) || {};
-    showSheetPrint(buildPoHtml(doc, bizDB.poFormat || {}, co));
-    requestAnimationFrame(() => { fitOnePageBox($("printSheet"), "#poFitBox", 1031); setTimeout(() => fitOnePageBox($("printSheet"), "#poFitBox", 1031), 350); });
+    sysWrapPrint(buildPoHtml(doc, bizDB.poFormat || {}, co), 12, "PO " + (doc.number || ""));
   }
   function openPfPrint(doc) {
     const co = (bizDB && bizDB.company) || {};
-    showSheetPrint(buildPfHtml(doc, bizDB.pfFormat || {}, co));
-    requestAnimationFrame(() => { fitOnePageBox($("printSheet"), "#pfFitBox", 1031); setTimeout(() => fitOnePageBox($("printSheet"), "#pfFitBox", 1031), 350); });
+    sysWrapPrint(buildPfHtml(doc, bizDB.pfFormat || {}, co), 12, "Proforma " + (doc.number || ""));
   }
   function openAdvPrint(doc) {
     const co = (bizDB && bizDB.company) || {};
-    showSheetPrint(buildAdvHtml(doc, bizDB.advFormat || {}, co));
-    requestAnimationFrame(() => { fitOnePageBox($("printSheet"), "#advFitBox", 720); setTimeout(() => fitOnePageBox($("printSheet"), "#advFitBox", 720), 350); });
+    sysWrapPrint(buildAdvHtml(doc, bizDB.advFormat || {}, co), 8, "Advance " + (doc.number || ""));
   }
   // ---- purchase orders module ----
   let editingPoId = null;
@@ -6558,14 +6743,8 @@
   function openPrintJobNote(job) {
     if (!requirePerm("warranty", "print job notes")) return;
     migrateJobNotes(bizDB);
-    const fmt = getJobFormat();
-    const sheet = $("jobPrintSheet");
-    sheet.style.fontFamily = fmt.font;
-    sheet.innerHTML = buildJobNoteHtml(job || {}, fmt, {});
-    $("printModalEl").classList.remove("letterMode");
-    $("printModalEl").classList.add("jobMode");
-    $("printModalEl").hidden = false;
-    window.scrollTo({ top: 0 });
+    const co = (bizDB && bizDB.company) || {};
+    sysShowPreview(sysJobDoc(job || {}, getJobFormat(), co, true), sysJobDoc(job || {}, getJobFormat(), co, false));
   }
   $("printBlankJobBtn").addEventListener("click", () => openPrintJobNote(null));
 
