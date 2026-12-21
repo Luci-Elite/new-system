@@ -51,6 +51,7 @@
   let currentUser = null;
   let currentSection = "overview";
   let currentDocTab = "invoices";
+  let quoKindFilter = "lap";
 
   const USERS_KEY = "nova_users_v1";
   const SESSION_KEY = "nova_session_v1";
@@ -1089,28 +1090,51 @@
       node.hidden = !hasPerm(node.dataset.perm);
     });
     const docsBtn = $("documentsNavBtn");
-    if (docsBtn) docsBtn.hidden = !hasPerm("invoices") && !hasPerm("quotations");
+    if (docsBtn) docsBtn.hidden = !hasPerm("invoices") && !hasPerm("quotations") && !hasPerm("pf") && !hasPerm("adv");
     setDocTab(currentDocTab);
   }
+  const DOC_TAB_PERM = { invoices: "invoices", quotations: "quotations", accessories: "quotations", pf: "pf", adv: "adv" };
   function accessibleDocTab() {
     if (hasPerm("invoices")) return "invoices";
     if (hasPerm("quotations")) return "quotations";
+    if (hasPerm("pf")) return "pf";
+    if (hasPerm("adv")) return "adv";
     return null;
+  }
+  function syncQuoPanelChrome() {
+    const acc = quoKindFilter === "acc";
+    const t = $("quoPanelTitleEl"); if (t) t.textContent = acc ? "Accessories Quotations" : "Quotations";
+    const s = $("quoPanelSubEl"); if (s) s.textContent = acc ? "Accessories quotations \u2014 one-page format, with its own Export / Import below." : "Prepare price quotations and convert accepted ones into invoices in one click.";
+    const nb = $("newQuotationBtn"); if (nb) nb.textContent = acc ? "+ New Accessories Quotation" : "+ New Quotation";
+    const eb = $("quoExportBtn"); if (eb) eb.textContent = acc ? "Export Accessories" : "Export Quotations";
+    const ib = $("quoImportBtn"); if (ib && ib.firstChild) ib.firstChild.textContent = acc ? "Import Accessories" : "Import";
+    const kr = $("quoKindRow"); if (kr) kr.hidden = acc;
+    const hint = $("quoExportHintEl");
+    if (hint) hint.innerHTML = acc ? "Export downloads an <b>accessories_quotations_export</b> JSON file \u2014 Import reads it back in (existing quotation numbers are updated, new ones added)." : "Export downloads a <b>quotations_export</b> JSON file \u2014 Import reads that same file back in (existing quotation numbers are updated, new ones added).";
   }
   function setDocTab(tab) {
     const fallback = accessibleDocTab();
     if (!fallback) return;
-    if (tab !== "invoices" && tab !== "quotations") tab = fallback;
-    if (!hasPerm(tab)) tab = fallback;
+    if (!DOC_TAB_PERM[tab]) tab = fallback;
+    if (!hasPerm(DOC_TAB_PERM[tab])) tab = fallback;
     currentDocTab = tab;
+    if (tab === "accessories") quoKindFilter = "acc";
+    else if (tab === "quotations") quoKindFilter = "lap";
     const invPanel = $("section-invoices"), quoPanel = $("section-quotations");
     if (invPanel) invPanel.hidden = tab !== "invoices";
-    if (quoPanel) quoPanel.hidden = tab !== "quotations";
-    const invBtn = $("docTabInvoicesBtn"), quoBtn = $("docTabQuotationsBtn");
-    if (invBtn) { invBtn.classList.toggle("active", tab === "invoices"); invBtn.setAttribute("aria-selected", tab === "invoices" ? "true" : "false"); }
-    if (quoBtn) { quoBtn.classList.toggle("active", tab === "quotations"); quoBtn.setAttribute("aria-selected", tab === "quotations" ? "true" : "false"); }
+    if (quoPanel) quoPanel.hidden = tab !== "quotations" && tab !== "accessories";
+    const pfPanel = $("section-pf"), advPanel = $("section-adv");
+    if (pfPanel) pfPanel.hidden = tab !== "pf";
+    if (advPanel) advPanel.hidden = tab !== "adv";
+    document.querySelectorAll("[data-doc-tab]").forEach(b => {
+      const on = b.dataset.docTab === tab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    syncQuoPanelChrome();
     if (currentSection === "documents") {
-      $("dashSearchInput").placeholder = tab === "invoices" ? "Search invoices…" : "Search quotations…";
+      const ph = { invoices: "Search invoices\u2026", quotations: "Search quotations\u2026", accessories: "Search accessories quotations\u2026", pf: "Search proformas\u2026", adv: "Search advances\u2026" };
+      $("dashSearchInput").placeholder = ph[tab] || "Search documents\u2026";
     }
   }
   function showDocuments(tab) {
@@ -1224,7 +1248,7 @@
   // ---- sections / nav ----
   const SECTION_TITLES = {
     overview: "Overview",
-    documents: "Invoices & Quotations", stock: "Stock Management",
+    documents: "Documents", stock: "Stock Management",
     grn: "GRN", serial: "Serial Number Check", dailysales: "Daily Sales", customers: "Customers", categories: "Categories", reps: "Sales Reps", suppliers: "Suppliers",
     po: "Purchase Orders", adv: "Advance Receipts", pf: "Proforma Invoices", staff: "Staff Management", setoff: "Supplier Set-off", purchases: "Purchases",
     cheques: "Cheques Update", warranty: "Warranty", users: "Team Users", settings: "Settings"
@@ -1235,12 +1259,12 @@
     po: "Search purchase orders…", adv: "Search advances…", pf: "Search proformas…", staff: "Search staff…", setoff: "Search set-offs…", purchases: "Search purchases…"
   };
   function showSection(name) {
-    if (name === "invoices" || name === "quotations") {
-      setDocTab(name);
+    if (name === "invoices" || name === "quotations" || name === "accessories" || name === "accquotations" || name === "pf" || name === "adv") {
+      setDocTab(name === "accquotations" ? "accessories" : name);
       name = "documents";
     }
     if (name === "documents") {
-      if (!hasPerm("invoices") && !hasPerm("quotations")) {
+      if (!hasPerm("invoices") && !hasPerm("quotations") && !hasPerm("pf") && !hasPerm("adv")) {
         showToast("You don't have permission to open this section.");
         name = "overview";
       }
@@ -1280,8 +1304,11 @@
     renderAllBusiness();
   });
   function searchQueryFor(section) {
-    const active = (section === "invoices" || section === "quotations")
-      ? (currentSection === "documents" && currentDocTab === section)
+    const sec = section === "accessories" ? "quotations" : section;
+    const tabNow = currentDocTab === "accessories" ? "quotations" : currentDocTab;
+    const isDocSec = sec === "invoices" || sec === "quotations" || sec === "pf" || sec === "adv";
+    const active = isDocSec
+      ? ((currentSection === "documents" && tabNow === sec) || currentSection === sec)
       : currentSection === section;
     return active ? ($("dashSearchInput").value || "").trim().toLowerCase() : "";
   }
@@ -1398,7 +1425,10 @@
     const set = (id, n) => { const b = $(id); b.textContent = n; b.hidden = n === 0; };
     set("invCountBadgeEl", unpaid);
     const invCountEl = $("docTabInvCountEl"); if (invCountEl) invCountEl.textContent = bizDB.invoices.length;
-    const quoCountEl = $("docTabQuoCountEl"); if (quoCountEl) quoCountEl.textContent = bizDB.quotations.length;
+    const quoCountEl = $("docTabQuoCountEl"); if (quoCountEl) quoCountEl.textContent = bizDB.quotations.filter(d => d.qkind !== "acc").length;
+    const accCountEl = $("docTabAccCountEl"); if (accCountEl) accCountEl.textContent = bizDB.quotations.filter(d => d.qkind === "acc").length;
+    const pfCountEl = $("docTabPfCountEl"); if (pfCountEl) pfCountEl.textContent = (bizDB.proformas || []).length;
+    const advCountEl = $("docTabAdvCountEl"); if (advCountEl) advCountEl.textContent = (bizDB.advances || []).length;
     set("chqCountBadgeEl", pendingChq);
     set("stockCountBadgeEl", low);
   }
@@ -1967,7 +1997,6 @@
     }
   };
 
-  let quoKindFilter = "lap";
   function syncQuoKindUI(force) {
     const sel = $("quoKind"); if (!sel) return;
     const acc = sel.value === "acc";
@@ -2058,7 +2087,7 @@
   $("quoImportItemsBtn").addEventListener("click", () => importProductLines(EDITORS.quo, "quoPasteItems"));
 
   function openEditor(section, wrapId, focusId) {
-    if (section === "invoices" || section === "quotations") showDocuments(section);
+    if (section === "invoices" || section === "quotations") showDocuments(section === "quotations" && currentDocTab === "accessories" ? "accessories" : section);
     else showSection(section);
     $(wrapId).hidden = false;
     setTimeout(() => { const f = $(focusId); if (f) f.focus(); }, 80);
@@ -4201,11 +4230,8 @@
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
       .filter(d => quoKindFilter === "acc" ? d.qkind === "acc" : d.qkind !== "acc")
       .filter(d => !q || d.number.toLowerCase().includes(q) || (d.customer.name || "").toLowerCase().includes(q));
-    const lb = $("quoFilterLapBtn"), ab = $("quoFilterAccBtn");
-    if (lb) { lb.classList.toggle("active", quoKindFilter !== "acc"); lb.setAttribute("aria-selected", quoKindFilter !== "acc" ? "true" : "false"); }
-    if (ab) { ab.classList.toggle("active", quoKindFilter === "acc"); ab.setAttribute("aria-selected", quoKindFilter === "acc" ? "true" : "false"); }
-    if ($("quoLapCountEl")) $("quoLapCountEl").textContent = bizDB.quotations.filter(d => d.qkind !== "acc").length;
-    if ($("quoAccCountEl")) $("quoAccCountEl").textContent = bizDB.quotations.filter(d => d.qkind === "acc").length;
+    if ($("docTabQuoCountEl")) $("docTabQuoCountEl").textContent = bizDB.quotations.filter(d => d.qkind !== "acc").length;
+    if ($("docTabAccCountEl")) $("docTabAccCountEl").textContent = bizDB.quotations.filter(d => d.qkind === "acc").length;
     docs.forEach(doc => {
       const tr = el("tr");
       const cNum = el("td"); cNum.appendChild(el("span", "cellMain", doc.number));
@@ -4267,12 +4293,161 @@
       tbody.appendChild(tr);
     });
     $("quoEmptyEl").hidden = docs.length > 0;
-    $("quoEmptyEl").textContent = quoKindFilter === "acc" ? "No accessories quotations yet — click “New Quotation” and choose the Accessories type." : "No laptop quotations yet — click “New Quotation” to prepare one.";
+    $("quoEmptyEl").textContent = quoKindFilter === "acc" ? "No accessories quotations yet — click “New Accessories Quotation”." : "No laptop quotations yet — click “New Quotation” to prepare one.";
     $("quoTableCardEl").hidden = docs.length === 0;
   }
 
-  $("quoFilterLapBtn").addEventListener("click", () => { quoKindFilter = "lap"; renderQuotations(); });
-  $("quoFilterAccBtn").addEventListener("click", () => { quoKindFilter = "acc"; renderQuotations(); });
+  // ---- quotations export / import (quotations_export JSON format) ----
+  function quotationExportRow(doc) {
+    const isAcc = doc.qkind === "acc";
+    const cust = doc.customer || {};
+    const items = (doc.items || []).map(it => {
+      const specs = (it.specs || []).filter(sp => sp && (String(sp.k || "").trim() || String(sp.v || "").trim())).map(sp => [sp.k || "", sp.v || ""]);
+      let row;
+      if (isAcc) row = { qty: Number(it.qty) || 0, desc: it.name || "", model: it.name || "", price: String(it.rate != null ? it.rate : "") };
+      else row = { qty: it.qty != null ? it.qty : 1, url: it.url || "", desc: it.desc || "", model: it.name || "", price: String(it.rate != null ? it.rate : "") };
+      if (specs.length) row.specs = specs;
+      return row;
+    });
+    const data = {};
+    if (isAcc) {
+      data.kind = "acc";
+      data.note = doc.extraNote || "";
+      data.items = items;
+      data.terms = doc.notes || "";
+      data.valid = doc.validText || "";
+      data.discount = doc.discount ? String(doc.discount) : "";
+      data.customer_email = cust.email || "";
+    } else {
+      data.note = doc.extraNote || "";
+      data.items = items;
+      data.customer_email = cust.email || "";
+      if (doc.validText) data.valid = doc.validText;
+      if (doc.prep) data.prep = doc.prep;
+    }
+    const numM = /(\d+)\s*$/.exec(String(doc.number || ""));
+    const row = {
+      id: numM ? parseInt(numM[1], 10) : 0,
+      quote_no: doc.number || "",
+      q_date: doc.date || "",
+      customer_name: cust.name || "",
+      customer_address: cust.address || "",
+      subject: doc.subject || (isAcc ? "Accessories supply" : "LAPTOP SUPPLY PROPOSAL"),
+      data: data,
+      total: doc.total != null ? doc.total : 0
+    };
+    if (doc.createdAt) row.created_at = new Date(doc.createdAt).toISOString();
+    return row;
+  }
+  function exportQuotations(kind) {
+    if (!requirePerm("quotations", kind === "acc" ? "export accessories quotations" : "export quotations")) return;
+    const docs = bizDB.quotations.filter(d => kind === "acc" ? d.qkind === "acc" : d.qkind !== "acc").slice().sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
+    const payload = { app: "laptopcare-export", version: 1, table: "quotations", job_type: null, exported_at: new Date().toISOString(), count: docs.length, rows: docs.map(quotationExportRow) };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const aEl = document.createElement("a");
+    aEl.href = URL.createObjectURL(blob);
+    aEl.download = (kind === "acc" ? "accessories_quotations_export_" : "quotations_export_") + todayStr(0) + ".json";
+    document.body.appendChild(aEl); aEl.click(); aEl.remove();
+    setTimeout(() => URL.revokeObjectURL(aEl.href), 800);
+    showToast("Exported " + docs.length + (kind === "acc" ? " accessories quotation(s)." : " quotation(s)."));
+  }
+  function mapImportedQuotation(raw) {
+    const s = v => (v === undefined || v === null ? "" : String(v).trim());
+    const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(/,/g, "")); return isNaN(n) ? 0 : n; };
+    if (!raw || typeof raw !== "object") return null;
+    const data = (raw.data && typeof raw.data === "object") ? raw.data : {};
+    const custIn = (raw.customer && typeof raw.customer === "object") ? raw.customer : {};
+    const number = s(raw.quote_no || raw.number || raw.quoteNo || "").toUpperCase();
+    const subject = s(raw.subject);
+    let qkind = s(data.kind || raw.qkind || "").toLowerCase();
+    if (qkind !== "acc" && qkind !== "lap") qkind = (/^QTN-/i.test(number) || /accessor/i.test(subject)) ? "acc" : "lap";
+    const itemsIn = Array.isArray(data.items) ? data.items : (Array.isArray(raw.items) ? raw.items : []);
+    const items = [];
+    itemsIn.forEach(it => {
+      if (!it || typeof it !== "object") return;
+      const name = s(it.model || it.name || it.desc || "");
+      if (!name) return;
+      const specs = [];
+      (Array.isArray(it.specs) ? it.specs : []).forEach(sp => {
+        if (Array.isArray(sp)) { if (s(sp[0]) || s(sp[1])) specs.push({ k: String(sp[0] || ""), v: String(sp[1] || "") }); }
+        else if (sp && typeof sp === "object") { const k = sp.k || sp.label || sp.key || ""; const v = sp.v || sp.value || ""; if (s(k) || s(v)) specs.push({ k: String(k), v: String(v) }); }
+      });
+      items.push({ name: name, desc: s(it.desc || ""), qty: num(it.qty), rate: num(it.price != null ? it.price : it.rate), specs: specs, serials: Array.isArray(it.serials) ? it.serials : [] });
+    });
+    const discount = num(data.discount != null ? data.discount : raw.discount);
+    const totals = calcTotals(items, discount, num(data.taxRate != null ? data.taxRate : raw.taxRate));
+    const dateRaw = s(raw.q_date || raw.date || "").slice(0, 10);
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : todayStr(0);
+    const dp = dateParts(date);
+    const createdAt = Date.parse(raw.created_at || raw.created_at || "") || Date.parse(date) || Date.now();
+    return {
+      number: number,
+      qkind: qkind,
+      customer: {
+        name: s(raw.customer_name || custIn.name || raw.customerName || ""),
+        phone: s(custIn.phone || raw.customer_phone || raw.phone || ""),
+        email: s(data.customer_email || custIn.email || raw.customer_email || raw.email || ""),
+        address: s(raw.customer_address || custIn.address || raw.address || "")
+      },
+      date: date,
+      dueDate: toISODate(new Date(dp.y, dp.m, dp.d + 14)),
+      items: items,
+      notes: qkind === "acc" ? s(data.terms || raw.notes || "") : s(raw.notes || data.terms || ""),
+      extraNote: s(data.note || raw.extraNote || ""),
+      validText: s(data.valid || raw.validText || raw.valid || ""),
+      prep: s(data.prep || raw.prep || ""),
+      subject: subject,
+      subtotal: totals.subtotal, discount: totals.discount, taxRate: totals.taxRate, taxAmount: totals.taxAmount, total: totals.total,
+      status: "Draft",
+      createdAt: createdAt
+    };
+  }
+  function importQuotations(rows, accOnly) {
+    let added = 0, updated = 0, skipped = 0, skippedLap = 0;
+    rows.forEach(raw => {
+      const doc = mapImportedQuotation(raw);
+      if (!doc || !doc.customer.name || !doc.items.length) { skipped++; return; }
+      if (accOnly && doc.qkind !== "acc") { skippedLap++; return; }
+      if (!doc.number) doc.number = nextNumber("quotation");
+      const existing = bizDB.quotations.find(x => (x.number || "").toUpperCase() === doc.number);
+      if (existing) { Object.assign(existing, doc, { id: existing.id, status: existing.status || doc.status }); updated++; }
+      else { bizDB.quotations.push(Object.assign({ id: "quo" + Date.now() + Math.floor(Math.random() * 1000000) }, doc)); added++; }
+      const m = /^QUO-(\d+)$/.exec(doc.number);
+      if (m) bizDB.seq.quotation = Math.max(Number(bizDB.seq.quotation) || 0, parseInt(m[1], 10) + 1);
+      const cn = doc.customer.name.toLowerCase();
+      if (!(bizDB.customers || []).some(c => (c.name || "").toLowerCase() === cn)) {
+        bizDB.customers.unshift({ id: "cus" + Date.now() + Math.floor(Math.random() * 1000000), code: (typeof nextCustomerCode === "function" ? nextCustomerCode() : ""), name: doc.customer.name, phone: doc.customer.phone, email: doc.customer.email, address: doc.customer.address });
+      }
+    });
+    return { added: added, updated: updated, skipped: skipped, skippedLap: skippedLap };
+  }
+  if ($("quoExportBtn")) $("quoExportBtn").addEventListener("click", () => exportQuotations(quoKindFilter === "acc" ? "acc" : "lap"));
+  if ($("quoImportInput")) $("quoImportInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!requirePerm("quotations", "import quotations")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        let rows = null;
+        if (Array.isArray(parsed)) rows = parsed;
+        else if (parsed && Array.isArray(parsed.rows)) rows = parsed.rows;
+        else if (parsed && Array.isArray(parsed.quotations)) rows = parsed.quotations;
+        else if (parsed && parsed.bizDB && Array.isArray(parsed.bizDB.quotations)) rows = parsed.bizDB.quotations;
+        if (!rows) { showToast("That file is not a quotations export."); return; }
+        const res = importQuotations(rows, quoKindFilter === "acc");
+        saveBizDB();
+        renderAllBusiness();
+        let msg = "Imported " + res.added + " new, " + res.updated + " updated quotation(s)";
+        if (res.skipped) msg += ", " + res.skipped + " skipped";
+        if (res.skippedLap) msg += " (" + res.skippedLap + " laptop quotation(s) in the file were left out here \u2014 import them from the Quotations tab)";
+        showToast(msg + ".");
+      } catch (err) { console.error(err); showToast("Could not read that file \u2014 please use a quotations_export JSON file."); }
+    };
+    reader.readAsText(file);
+  });
 
   // ---- stock ----
   let editingStockId = null;
@@ -5613,11 +5788,6 @@
 
   function jobEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function jobTypeOf(w) { return (w && JOB_TYPES[w.type]) ? w.type : "warranty"; }
-  function normalizeJobNo(v) {
-    const jn = String(v == null ? "" : v).trim().toUpperCase().replace(/[\s_]+/g, "-").replace(/-{2,}/g, "-");
-    const m = /^(WR|RP|SV)-?(\d+)$/.exec(jn);
-    return m ? (m[1] + "-" + m[2].padStart(5, "0")) : jn;
-  }
   function jobDatePart(w) { const s = String((w && w.dateTime) || ""); return s.length >= 10 ? s.slice(0, 10) : ""; }
   function migrateJobNotes(db) {
     if (!db || !Array.isArray(db.warranties)) return;
@@ -5638,7 +5808,6 @@
         w.workTypes = Array.isArray(w.workTypes) ? w.workTypes : [];
         w.technicians = Array.isArray(w.technicians) ? w.technicians : [];
       }
-      if (w.jobNo) w.jobNo = normalizeJobNo(w.jobNo);
       const m = /^(WR|RP|SV)-(\d+)$/.exec(w.jobNo || "");
       if (m) db.seq[m[1]] = Math.max(Number(db.seq[m[1]]) || 0, parseInt(m[2], 10));
     });
@@ -6072,81 +6241,30 @@
     showToast("Exported " + rows.length + " " + currentJobTab + " job note(s).");
   });
 
-  function mapImportedJob(raw, idx2, fileType) {
+  function mapImportedJob(raw, idx2) {
     const s = (v) => (v === undefined || v === null ? "" : String(v).trim());
     const arr = (v) => Array.isArray(v) ? v.map(x => String(x)) : (typeof v === "string" && v.trim() ? v.split(/[,\n]/).map(x => x.trim()).filter(Boolean) : []);
-    const normType = (t) => {
-      t = s(t).toLowerCase();
-      if (t === "wr" || t.includes("warr")) return "warranty";
-      if (t === "rp" || t.includes("repair")) return "repair";
-      if (t === "sv" || t.includes("serv")) return "service";
-      return "";
-    };
-    const prefixJn = normalizeJobNo(raw.jobNo || raw.job_no || raw.jobNumber || raw.number);
-    const prefixType = prefixJn.startsWith("RP-") ? "repair" : prefixJn.startsWith("SV-") ? "service" : (prefixJn.startsWith("WR-") ? "warranty" : "");
-    let type = normType(raw.type || raw.jobType || raw.job_type || raw.kind) || prefixType || normType(fileType) || currentJobTab;
-    if (!JOB_TYPES[type]) type = currentJobTab;
+    let type = s(raw.type || raw.jobType || raw.kind).toLowerCase();
+    if (!JOB_TYPES[type]) {
+      const jn = s(raw.jobNo || raw.job_no || raw.number).toUpperCase();
+      type = jn.startsWith("RP-") ? "repair" : jn.startsWith("SV-") ? "service" : (jn.startsWith("WR-") ? "warranty" : currentJobTab);
+    }
     const statusRaw = s(raw.status).toLowerCase();
-    const status = statusRaw.includes("progress") || statusRaw.includes("working") ? "In progress" : statusRaw.includes("complet") || statusRaw.includes("done") || statusRaw.includes("fixed") ? "Completed" : statusRaw.includes("deliv") || statusRaw.includes("handed over") || statusRaw.includes("collected") || statusRaw.includes("picked") ? "Delivered" : "Received";
-    let dateTime = s(raw.dateTime || raw.date_time || raw.date || raw.job_date || raw.jobDate || raw.created_at || raw.createdAt);
-    const dm = /^(\d{2})\/(\d{2})\/(\d{4})(?:[T ](\d{2}):(\d{2}))?/.exec(dateTime);
-    if (dm) dateTime = dm[3] + "-" + dm[2] + "-" + dm[1] + "T" + (dm[4] || "09") + ":" + (dm[5] || "00");
-    else dateTime = dateTime.replace(/\//g, "-").replace(" ", "T");
+    const status = statusRaw.includes("progress") ? "In progress" : statusRaw.includes("complet") ? "Completed" : statusRaw.includes("deliv") ? "Delivered" : "Received";
+    let dateTime = s(raw.dateTime || raw.date_time || raw.date);
     if (dateTime.length === 10) dateTime += "T09:00";
     const nowTs = Date.now();
-    // --- Legacy LaptopCare exports: snake_case fields + nested checks.{product,service,work,accessories} ---
-    const checks = (raw.checks && typeof raw.checks === "object") ? raw.checks : {};
-    const hasKey = (obj, keys) => keys.some(k => obj && Object.prototype.hasOwnProperty.call(obj, k));
-    const firstVal = (...vals) => { for (const v of vals) { if (v !== undefined && v !== null && !(typeof v === "string" && !v.trim()) && !(Array.isArray(v) && !v.length)) return v; } return ""; };
-    const canonList = (list, options) => arr(list).map(v => { const t = String(v).trim(); if (!t) return ""; const hit = (options || []).find(o => o.toLowerCase() === t.toLowerCase()); return hit || t; }).filter(Boolean);
-    const legacyProductStr = typeof raw.product === "string" ? s(raw.product) : "";
-    const productIsKnownOption = JOB_PRODUCT_OPTIONS.some(o => o.toLowerCase() === legacyProductStr.toLowerCase());
-    raw.jobNo = normalizeJobNo(firstVal(raw.jobNo, raw.job_no, raw.jobNumber, raw.number, raw.jobNum));
-    raw.customer = firstVal(raw.customer, raw.customerName, raw.customer_name, raw.name);
-    raw.customerCode = firstVal(raw.customerCode, raw.customer_code, raw.code);
-    raw.mobile = firstVal(raw.mobile, raw.phone, raw.telephone, raw.mobileNo, raw.mobile_no);
-    const whatsappVal = hasKey(raw, ["whatsapp", "whatsApp", "whatsappNo", "whatsapp_no", "whats_app"]) ? s(firstVal(raw.whatsapp, raw.whatsApp, raw.whatsappNo, raw.whatsapp_no, raw.whats_app)) : s(raw.mobile);
-    raw.email = firstVal(raw.email, raw.emailAddress, raw.email_address);
-    raw.brandModel = firstVal(raw.brandModel, raw.brand_model, raw.brandModelName, raw.model, raw.brand, raw.productName, raw.product_name, (legacyProductStr && !productIsKnownOption && !hasKey(checks, ["product", "products"])) ? legacyProductStr : "");
-    raw.itemRef = firstVal(raw.itemRef, raw.item_ref, raw.itemNo, raw.item_no, raw.itemReference, raw.item_reference, raw.reference, (typeof raw.item === "string" ? raw.item : ""));
-    raw.serial = firstVal(raw.serial, raw.serialNo, raw.serial_no, raw.serialNumber, raw.serial_number);
-    raw.productId = firstVal(raw.productId, raw.product_id, raw.productID);
-    raw.issue = firstVal(raw.issue, raw.issueReported, raw.issue_reported, raw.problem, raw.problemReported, raw.problem_reported);
-    raw.purchaseDate = firstVal(raw.purchaseDate, raw.purchasingDate, raw.purchasing_date, raw.purchase_date);
-    const pdDm = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s(raw.purchaseDate));
-    if (pdDm) raw.purchaseDate = pdDm[3] + "-" + pdDm[2] + "-" + pdDm[1];
-    raw.invoiceNo = firstVal(raw.invoiceNo, raw.invoice_no, raw.invoiceNumber, raw.invoice_number, raw.invoice);
-    raw.otherProduct = firstVal(raw.otherProduct, raw.other_product, checks.product_other, checks.productOther, checks.otherProduct);
-    raw.otherAccessories = firstVal(raw.otherAccessories, raw.other_accessories, checks.accessories_other, checks.accessoriesOther, checks.otherAccessories);
-    raw.otherWorkType = firstVal(raw.otherWorkType, raw.other_work_type, checks.work_other, checks.workOther, checks.otherWorkType);
-    raw.remarks = firstVal(raw.remarks, raw.remark, raw.conditionNotes, raw.condition_notes, raw.notes, raw.note);
-    raw.receivedByName = firstVal(raw.receivedByName, raw.received_by_name, raw.receivedBy, raw.received_by);
-    raw.receivedPerson = firstVal(raw.receivedPerson, raw.received_person, raw.deliveredTo, raw.delivered_to, raw.collectedBy, raw.collected_by);
-    raw.signature = firstVal(raw.signature, raw.signatureData, raw.signature_data, raw.staffSignature);
-    if (raw.supplier && typeof raw.supplier === "object") raw.supplier = s(raw.supplier.name || raw.supplier.title || "");
-    raw.supplier = firstVal(raw.supplier, raw.supplierName, raw.supplier_name);
-    raw.supplierStatus = firstVal(raw.supplierStatus, raw.handOverStatus, raw.supplier_status, raw.hand_over_status, raw.supplierHandOver, raw.supplier_hand_over_status, raw.handoverStatus, raw.handOver);
-    raw.products = canonList(firstVal(raw.products, checks.product, checks.products, raw.productCategory, raw.product_category, (typeof raw.product === "string" || Array.isArray(raw.product)) ? raw.product : ""), JOB_PRODUCT_OPTIONS);
-    raw.serviceTypes = canonList(firstVal(raw.serviceTypes, raw.serviceType, raw.service_types, checks.service, checks.serviceTypes, checks.service_types, checks.services), JOB_SERVICE_OPTIONS);
-    raw.accessories = canonList(firstVal(raw.accessories, raw.accessoriesReceived, raw.accessories_received, checks.accessories, checks.accessory, checks.accessoriesReceived), JOB_ACCESSORY_OPTIONS);
-    raw.workTypes = canonList(firstVal(raw.workTypes, raw.workType, raw.work_types, checks.work, checks.workTypes, checks.work_types, checks.works), JOB_WORK_OPTIONS);
-    raw.technicians = canonList(firstVal(raw.technicians, raw.technician, checks.technicians, checks.technician, checks.handler, raw.handler, raw.handledBy, raw.handled_by, raw.assignedTo, raw.assigned_to), []);
-    if (raw.months === undefined) raw.months = firstVal(raw.warrantyMonths, raw.warranty_months, raw.warrantyPeriod);
-    const createdRaw = firstVal(raw.createdAt, raw.created_at, raw.createdDate, raw.created_date);
-    const createdEpoch = (typeof createdRaw === "number" && createdRaw > 0) ? createdRaw : (/^\d+$/.test(s(createdRaw)) ? Number(s(createdRaw)) : (Date.parse(s(createdRaw)) || 0));
-    if (createdEpoch) raw.createdAt = createdEpoch;
-    if (typeof raw.id === "number" || /^\d+$/.test(s(raw.id))) raw.id = "legacy-" + type + "-" + s(raw.id);
-    const brandModel = s(raw.brandModel);
-    return Object.assign({}, raw, {
+    const brandModel = s(raw.brandModel || raw.productName || raw.model || (typeof raw.product === "string" ? raw.product : ""));
+    return {
       id: s(raw.id) || ("war" + nowTs + "-" + idx2),
       type: type,
-      jobNo: normalizeJobNo(s(raw.jobNo || raw.job_no || raw.jobNumber || raw.number)),
+      jobNo: s(raw.jobNo || raw.job_no || raw.jobNumber || raw.number).toUpperCase(),
       dateTime: dateTime.slice(0, 16),
       status: status,
       customerCode: s(raw.customerCode || raw.code || raw.customer_code),
       customer: s(raw.customer || raw.customerName || raw.name),
       mobile: s(raw.mobile || raw.phone || raw.telephone),
-      whatsapp: whatsappVal,
+      whatsapp: s(raw.whatsapp || raw.mobile || raw.phone),
       email: s(raw.email),
       purchaseDate: s(raw.purchaseDate || raw.purchasingDate).slice(0, 10),
       invoiceNo: s(raw.invoiceNo || raw.invoice || raw.invoiceNumber),
@@ -6169,11 +6287,11 @@
       receivedPerson: s(raw.receivedPerson || raw.deliveredTo),
       supplier: s(raw.supplier || raw.supplierName),
       supplierStatus: s(raw.supplierStatus || raw.handOverStatus || raw.supplier_status || raw.hand_over_status || raw.supplierHandOver),
-      product: brandModel,
+      product: s(raw.product),
       months: Number(raw.months) || 0,
       createdAt: Number(raw.createdAt) || nowTs,
       updatedAt: nowTs
-    });
+    };
   }
   $("importJobsBtn").addEventListener("click", () => { if (!requirePerm("warranty", "import job notes")) return; $("importJobsInput").click(); });
   $("importJobsInput").addEventListener("change", (e) => {
@@ -6185,37 +6303,28 @@
       try {
         const parsed = JSON.parse(String(reader.result));
         let rows = null;
-        const fileTypeRaw = (parsed && !Array.isArray(parsed)) ? String(parsed.job_type || parsed.jobType || parsed.type || "").trim() : "";
         if (Array.isArray(parsed)) rows = parsed;
         else if (parsed && Array.isArray(parsed.jobNotes)) rows = parsed.jobNotes;
-        else if (parsed && Array.isArray(parsed.rows)) rows = parsed.rows; // old LaptopCare export: {app:"laptopcare-export", table:"job_notes", job_type:"repair", rows:[...]}
         else if (parsed && Array.isArray(parsed.warranties)) rows = parsed.warranties;
-        else if (parsed && Array.isArray(parsed.jobs)) rows = parsed.jobs;
-        else if (parsed && Array.isArray(parsed.records)) rows = parsed.records;
-        else if (parsed && Array.isArray(parsed.data)) rows = parsed.data;
         else if (parsed && parsed.bizDB && Array.isArray(parsed.bizDB.warranties)) rows = parsed.bizDB.warranties;
-        else if (parsed && parsed.bizDB && Array.isArray(parsed.bizDB.jobNotes)) rows = parsed.bizDB.jobNotes;
         if (!rows) { showToast("That file is not a job notes export."); return; }
-        if (!rows.length) { showToast("That export contains no job notes."); return; }
         migrateJobNotes(bizDB);
-        let added = 0, updated = 0, skipped = 0;
-        const importedTypes = new Set();
+        let added = 0, updated = 0;
         rows.forEach((raw, i2) => {
-          if (!raw || typeof raw !== "object") { skipped++; return; }
-          const job = mapImportedJob(raw, i2, fileTypeRaw);
-          if (!job.customer && !job.brandModel && !job.jobNo) { skipped++; return; }
+          if (!raw || typeof raw !== "object") return;
+          const job = mapImportedJob(raw, i2);
+          if (!job.customer && !job.brandModel && !job.jobNo) return;
           let existing = null;
-          if (job.jobNo) existing = bizDB.warranties.find(x => normalizeJobNo(x.jobNo) === job.jobNo);
+          if (job.jobNo) existing = bizDB.warranties.find(x => x.jobNo === job.jobNo);
           if (!existing && job.id) existing = bizDB.warranties.find(x => x.id === job.id);
           if (existing) { Object.assign(existing, job, { id: existing.id }); updated++; }
           else { bizDB.warranties.unshift(job); added++; }
-          importedTypes.add(job.type);
           const m = /^(WR|RP|SV)-(\d+)$/.exec(job.jobNo || "");
           if (m) bizDB.seq[m[1]] = Math.max(Number(bizDB.seq[m[1]]) || 0, parseInt(m[2], 10));
         });
         saveBizDB();
-        if (importedTypes.size === 1) setJobTab(importedTypes.values().next().value); else renderJobs();
-        showToast("Imported " + added + " new, updated " + updated + " job note(s)" + (skipped ? ", skipped " + skipped + " invalid" : "") + ".");
+        renderJobs();
+        showToast("Imported " + added + " new, updated " + updated + " job note(s).");
       } catch (err) { showToast("Could not read that file — please use a job notes JSON export."); }
     };
     reader.readAsText(file);
