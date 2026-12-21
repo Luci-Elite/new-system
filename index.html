@@ -65,11 +65,21 @@
             <div class="fieldError" id="nameErrorEl"></div>
           </div>
 
+          <div class="fieldWrap" id="usernameFieldWrapEl" hidden>
+            <label class="fieldLabel" for="usernameInput">Username</label>
+            <div class="inputRow">
+              <svg class="inputIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input class="textInput" id="usernameInput" type="text" placeholder="e.g. kamal123 - you will sign in with this" autocomplete="username">
+            </div>
+            <div style="font-size:12px;color:#888;margin-top:4px;">3-30 characters: letters, numbers, . _ - . You can log in later with this username or your email.</div>
+            <div class="fieldError" id="usernameErrorEl"></div>
+          </div>
+
           <div class="fieldWrap">
-            <label class="fieldLabel" for="emailInput">Email address</label>
+            <label class="fieldLabel" for="emailInput">Email address or username</label>
             <div class="inputRow">
               <svg class="inputIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-              <input class="textInput" id="emailInput" type="email" placeholder="you@example.com" autocomplete="email">
+              <input class="textInput" id="emailInput" type="text" placeholder="you@example.com or username" autocomplete="username">
             </div>
             <div class="fieldError" id="emailErrorEl"></div>
           </div>
@@ -1469,10 +1479,6 @@
                 <select class="bizInput" id="chqFilterSupplier"><option value="">All suppliers</option></select>
               </div>
               <div>
-                <label class="bizLabel" for="chqFilterStatus">Status</label>
-                <select class="bizInput" id="chqFilterStatus"><option value="">All</option><option>Pending</option><option>Cleared</option><option>Bounced</option><option>Hold</option><option>Stopped</option></select>
-              </div>
-              <div>
                 <label class="bizLabel" for="chqFilterNo">Cheque no. search</label>
                 <input class="bizInput" id="chqFilterNo" type="text" placeholder="Search">
               </div>
@@ -1491,6 +1497,13 @@
                 <h3>Cheque details</h3>
                 <p class="cardSub" id="chqDetailsNoteEl">Grouped by cheque date.</p>
               </div>
+            </div>
+            <div class="docTabs" role="tablist" aria-label="Cheque status tabs" style="margin:0 0 12px;">
+              <button type="button" class="docTabBtn active" data-chq-status-tab="Pending" role="tab" aria-selected="true">Pending <span class="docTabCount" id="chqStatusCountPendingEl">0</span></button>
+              <button type="button" class="docTabBtn" data-chq-status-tab="Hold" role="tab" aria-selected="false">Hold <span class="docTabCount" id="chqStatusCountHoldEl">0</span></button>
+              <button type="button" class="docTabBtn" data-chq-status-tab="Stopped" role="tab" aria-selected="false">Stopped <span class="docTabCount" id="chqStatusCountStoppedEl">0</span></button>
+              <button type="button" class="docTabBtn" data-chq-status-tab="Cleared" role="tab" aria-selected="false">Cleared <span class="docTabCount" id="chqStatusCountClearedEl">0</span></button>
+              <button type="button" class="docTabBtn" data-chq-status-tab="Bounced" role="tab" aria-selected="false">Bounced <span class="docTabCount" id="chqStatusCountBouncedEl">0</span></button>
             </div>
             <div class="chqDetailBar">
               <label class="chqSelectAllLbl"><input type="checkbox" id="chqSelectAllInput"> <span>Select all shown</span></label>
@@ -1578,6 +1591,13 @@
               <input class="bizInput" id="chqSearchInput" type="text" placeholder="Search cheque no. or supplier" style="width:260px; margin-bottom:0;">
             </div>
             <div id="chqSupplierFilterBarEl" class="chqFormHint" hidden></div>
+            <div class="docTabs" role="tablist" aria-label="Cheque status tabs" style="margin:14px 0 12px;">
+              <button type="button" class="docTabBtn active" data-chq-status-tab="Pending" role="tab" aria-selected="true">Pending</button>
+              <button type="button" class="docTabBtn" data-chq-status-tab="Hold" role="tab" aria-selected="false">Hold</button>
+              <button type="button" class="docTabBtn" data-chq-status-tab="Stopped" role="tab" aria-selected="false">Stopped</button>
+              <button type="button" class="docTabBtn" data-chq-status-tab="Cleared" role="tab" aria-selected="false">Cleared</button>
+              <button type="button" class="docTabBtn" data-chq-status-tab="Bounced" role="tab" aria-selected="false">Bounced</button>
+            </div>
             <div class="emptyDocs" id="chqEmptyEl" hidden>No cheques yet — add one above or import your JSON file.</div>
             <div id="chqTableWrapEl">
               <table class="bizTable">
@@ -1966,15 +1986,22 @@
                 <input class="bizInput" id="teamUserName" type="text" placeholder="e.g. Kamal Silva">
               </div>
               <div>
-                <label class="bizLabel" for="teamUserEmail">Email address *</label>
-                <input class="bizInput" id="teamUserEmail" type="email" placeholder="name@company.lk">
+                <label class="bizLabel" for="teamUserUsername">Username *</label>
+                <input class="bizInput" id="teamUserUsername" type="text" placeholder="e.g. kamal123">
+                <div style="font-size:12px;color:#888;margin-top:4px;">3-30 characters: letters, numbers, . _ - . They can log in with this username (or their email) + password.</div>
               </div>
             </div>
             <div class="formGrid2">
               <div>
+                <label class="bizLabel" for="teamUserEmail">Email address *</label>
+                <input class="bizInput" id="teamUserEmail" type="email" placeholder="name@company.lk">
+              </div>
+              <div>
                 <label class="bizLabel" for="teamUserPassword" id="teamUserPasswordLabel">Password *</label>
                 <input class="bizInput" id="teamUserPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
               </div>
+            </div>
+            <div class="formGrid2">
               <div>
                 <label class="bizLabel" for="teamUserRole">Account type</label>
                 <select class="bizInput" id="teamUserRole">
@@ -1982,6 +2009,7 @@
                   <option value="admin">Admin (all permissions)</option>
                 </select>
               </div>
+              <div></div>
             </div>
             <label class="bizLabel">Permissions — tick to allow</label>
             <div class="presetRow">
@@ -2784,6 +2812,7 @@ Rejected by supplier"></textarea>
     <div class="printFoot" id="printFootEl">Thank you for your business.</div>
   </div>
   <div id="letterSheet">
+    <img id="letterLogoEl" class="letterLogo" alt="" hidden>
     <div class="letterCompany" id="letterCompanyEl">Your Company</div>
     <div class="letterMeta" id="letterMetaEl"></div>
     <div class="letterBody">
