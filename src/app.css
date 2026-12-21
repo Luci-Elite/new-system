@@ -623,6 +623,11 @@
   .payModalCard { background: #fff; border-radius: 18px; padding: 22px; width: 100%; max-width: 640px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
   .printToolbar { max-width: 794px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .printToolbar .ghostBtn, .printToolbar .primaryBtn { box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  /* SYSTEM standalone-doc preview (hidden-iframe print engine) */
+  #sysPrintPreviewEl { width: min(794px, 96%); height: calc(100vh - 150px); min-height: 460px; margin: 0 auto; display: block; background: #dfe3e8; border: 0; border-radius: 6px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  #sysPrintPreviewEl[hidden] { display: none !important; }
+  .printModal.sysMode #printSheet, .printModal.sysMode:not(.jobMode) #jobPrintSheet, .printModal.sysMode:not(.letterMode) #letterSheet { display: none !important; }
+  .printModal.letterMode #sysPrintPreviewEl, .printModal.jobMode #sysPrintPreviewEl { display: none !important; }
   #printSheet {
     background: #fff; width: 210mm; max-width: 210mm; min-height: 297mm; margin: 0 auto; border-radius: 4px;
     padding: 14mm 13mm; box-shadow: 0 24px 60px rgba(0,0,0,.35); color: #131a2e;
@@ -651,7 +656,8 @@
     body > * { display: none !important; }
     #printModalEl { display: block !important; position: static !important; background: #fff !important; padding: 0 !important; overflow: visible !important; backdrop-filter: none; }
     .printToolbar { display: none !important; }
-    #printSheet { box-shadow: none !important; max-width: 210mm !important; width: 210mm !important; min-height: 296mm !important; padding: 12mm 13mm !important; margin: 0 !important; border-radius: 0 !important; animation: none !important; }
+    #sysPrintPreviewEl { display: none !important; }
+    #printSheet { box-shadow: none !important; max-width: 210mm !important; width: 210mm !important; min-height: 0 !important; height: auto !important; padding: 12mm 13mm !important; margin: 0 !important; border-radius: 0 !important; animation: none !important; }
     @page { size: A4; margin: 0; }
     .printModal.letterMode #printSheet { display: none !important; }
     .printModal.letterMode #letterSheet { display: flex !important; box-shadow: none !important; width: 210mm !important; max-width: 210mm !important; min-height: 296mm !important; padding: 14mm 15mm !important; margin: 0 !important; }
