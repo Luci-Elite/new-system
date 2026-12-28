@@ -5735,7 +5735,7 @@
     let docs = chqApplyFilters(bizDB.cheques);
     docs = docs.filter(c => (c.status || "Pending") === chqStatusTab);
     const topQ = searchQueryFor("cheques");
-    if (topQ) docs = docs.filter(c => (c.number || "").toLowerCase().includes(topQ) || chqSupplierName(c).toLowerCase().includes(topQ));
+    if (topQ) docs = docs.filter(c => (c.number || "").toLowerCase().includes(topQ) || chqSupplierName(c).toLowerCase().includes(topQ) || (c.bank || "").toLowerCase().includes(topQ));
     // Pending/unpaid first (nearest date at top, later dates below), then Stopped/Bounced, cleared cheques at the very bottom.
     docs = docs.slice().sort((a, b) => (chqDetailTier(a) - chqDetailTier(b)) || chqGroupDate(a).localeCompare(chqGroupDate(b)) || String(a.number || "").localeCompare(String(b.number || ""), undefined, { numeric: true }));
     chqDetailsShown = docs.map(c => c.id);
@@ -5770,7 +5770,7 @@
       dateTd.colSpan = 2;
       const balSum = list.reduce((acc, c) => acc + (chqIsUnpaid(c) ? chqBalance(c) : 0), 0);
       const subTd = el("td", "", list.length + " cheque(s) \u00b7 Balance " + fmtMoney2(balSum));
-      subTd.colSpan = 5;
+      subTd.colSpan = 6;
       subTd.style.textAlign = "right";
       subTd.style.fontWeight = "600";
       subTd.style.color = "#5b6478";
@@ -5795,6 +5795,9 @@
         const cSup = el("td", "", chqSupplierName(c) || "\u2014");
         cSup.title = chqSupplierName(c) || "";
         tr.appendChild(cSup);
+        const cBank = el("td", "", c.bank || "\u2014");
+        cBank.title = c.bank || "";
+        tr.appendChild(cBank);
         const cAmt = el("td", "chqDetailsNum");
         cAmt.appendChild(el("span", "cellMain", fmtMoney2(c.amount).replace(/^Rs\. /, "")));
         tr.appendChild(cAmt);
